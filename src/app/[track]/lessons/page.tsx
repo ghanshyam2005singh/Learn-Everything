@@ -17,14 +17,15 @@ export default async function LessonsPage({ params }: { params: Promise<{ track:
 
   return (
     <div>
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold text-white mb-2">Lessons</h1>
-        <p className="text-slate-400">{lessons.length} lessons from beginner to advanced.</p>
+      <div className="mb-8 border-b border-slate-800 pb-6">
+        <p className="mb-2 font-mono text-xs font-semibold uppercase tracking-[0.18em] text-cyan-200">Study guide</p>
+        <h1 className="mb-2 text-3xl font-semibold tracking-tight text-white">Lessons</h1>
+        <p className="text-slate-300">{lessons.length} lessons from beginner to advanced.</p>
       </div>
 
       {Object.entries(grouped).map(([category, catLessons]) => (
         <div key={category} className="mb-8">
-          <h2 className="text-sm font-semibold text-slate-500 uppercase tracking-wider mb-3 px-1">
+          <h2 className="mb-3 px-1 text-xs font-semibold uppercase tracking-wider text-slate-300">
             {category}
           </h2>
           <div className="space-y-2">
@@ -32,23 +33,24 @@ export default async function LessonsPage({ params }: { params: Promise<{ track:
               <Link
                 key={lesson.id}
                 href={`/${track}/lessons/${lesson.slug}`}
-                className="flex items-center justify-between p-4 bg-slate-900/40 border border-slate-800/60 hover:border-slate-700 rounded-xl transition-all group hover:bg-slate-900/70"
+                prefetch={false}
+                className="group flex items-center justify-between rounded-xl border border-slate-800 bg-slate-900/55 p-4 transition-all hover:border-cyan-300/40 hover:bg-slate-900"
               >
                 <div className="flex items-center gap-4">
-                  <span className="w-8 h-8 rounded-lg bg-slate-800 flex items-center justify-center text-sm font-mono text-slate-500 flex-shrink-0">
+                  <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg border border-slate-700 bg-slate-800 text-sm font-mono text-slate-300">
                     {lesson.order}
                   </span>
                   <div>
-                    <span className="text-slate-200 font-medium group-hover:text-white transition-colors">
+                    <span className="font-medium text-slate-100 transition-colors group-hover:text-cyan-100">
                       {lesson.title}
                     </span>
-                    <p className="text-slate-500 text-xs mt-0.5 hidden sm:block">{lesson.description}</p>
+                    <p className="mt-0.5 hidden text-xs leading-5 text-slate-400 sm:block">{lesson.description}</p>
                   </div>
                 </div>
                 <div className="flex items-center gap-2 flex-shrink-0 ml-4">
                   <Badge variant={lesson.difficulty}>{lesson.difficulty}</Badge>
-                  <span className="text-xs text-slate-600 hidden sm:block">{formatTime(lesson.estimatedTime)}</span>
-                  <span className="text-slate-600">→</span>
+                  <span className="hidden text-xs text-slate-400 sm:block">{formatTime(lesson.estimatedTime)}</span>
+                  <span className="text-slate-400 transition-colors group-hover:text-cyan-200">→</span>
                 </div>
               </Link>
             ))}

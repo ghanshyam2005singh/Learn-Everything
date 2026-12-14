@@ -7,12 +7,12 @@ interface ProgressBarProps {
   color?: string;
 }
 
-export function ProgressBar({ value, className, showLabel, color = 'bg-violet-500' }: ProgressBarProps) {
+export function ProgressBar({ value, className, showLabel, color = 'bg-cyan-300' }: ProgressBarProps) {
   const pct = Math.min(100, Math.max(0, value));
   return (
     <div className={cn('space-y-1', className)}>
       {showLabel && (
-        <div className="flex justify-between text-xs text-slate-500">
+        <div className="flex justify-between text-xs text-slate-300">
           <span>Progress</span>
           <span>{pct}%</span>
         </div>

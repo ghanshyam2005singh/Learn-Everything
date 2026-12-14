@@ -10,17 +10,19 @@ interface TrackLayoutProps {
   children: React.ReactNode;
   track: string;
   lessons: Lesson[];
+  visibleSections: string[];
 }
 
-export function TrackLayout({ children, track, lessons }: TrackLayoutProps) {
+export function TrackLayout({ children, track, lessons, visibleSections }: TrackLayoutProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const pathname = usePathname();
+  const [previousPathname, setPreviousPathname] = useState(pathname);
   const overlayRef = useRef<HTMLDivElement>(null);
 
-  // Auto-close sidebar on navigation
-  useEffect(() => {
+  if (pathname !== previousPathname) {
+    setPreviousPathname(pathname);
     setSidebarOpen(false);
-  }, [pathname]);
+  }
 
   // Close on outside click (touch + mouse)
   useEffect(() => {
@@ -65,7 +67,7 @@ export function TrackLayout({ children, track, lessons }: TrackLayoutProps) {
             <line x1="1" y1="13" x2="17" y2="13" />
           </svg>
         </button>
-        <Link href="/" className="flex items-center gap-2">
+        <Link href="/" prefetch={false} className="flex items-center gap-2">
           <img src="/favicon.ico" alt="Logo" className="w-7 h-7 rounded-lg" />
           <span className="font-bold text-white text-sm">Learning</span>
         </Link>
@@ -75,7 +77,7 @@ export function TrackLayout({ children, track, lessons }: TrackLayoutProps) {
       <div className="flex flex-1 overflow-hidden min-h-0">
         {/* Desktop sidebar */}
         <div className="hidden lg:flex flex-col shrink-0">
-          <Sidebar track={track} lessons={lessons} />
+          <Sidebar track={track} lessons={lessons} visibleSections={visibleSections} />
         </div>
 
         {/* Mobile sidebar overlay */}
@@ -92,12 +94,12 @@ export function TrackLayout({ children, track, lessons }: TrackLayoutProps) {
               sidebarOpen ? 'translate-x-0' : '-translate-x-full'
             }`}
           >
-            <Sidebar track={track} lessons={lessons} onCloseMobile={() => setSidebarOpen(false)} />
+            <Sidebar track={track} lessons={lessons} visibleSections={visibleSections} onCloseMobile={() => setSidebarOpen(false)} />
           </div>
         </div>
 
         {/* Main content */}
-        <main className="flex-1 overflow-y-auto overflow-x-hidden min-w-0">
+        <main className="min-w-0 flex-1 overflow-y-auto overflow-x-hidden bg-[radial-gradient(ellipse_at_55%_-20%,rgba(34,211,238,0.055),transparent_55%)]">
           <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
             {children}
           </div>

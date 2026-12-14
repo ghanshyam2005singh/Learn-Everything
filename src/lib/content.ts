@@ -17,6 +17,10 @@ import { lessons as typescriptLessons } from '@/content/typescript/lessons';
 import { challenges as typescriptChallenges } from '@/content/typescript/challenges';
 import { projects as typescriptProjects } from '@/content/typescript/projects';
 import { lessons as nodejsLessons } from '@/content/nodejs/lessons';
+import { backendFirstPrinciplesLessons } from '@/content/nodejs/lessons/backend-from-first-principles';
+import { backendReferenceLessons01To09 } from '@/content/nodejs/lessons/backend-reference-01-09';
+import { backendReferenceLessons10To18 } from '@/content/nodejs/lessons/backend-reference-10-18';
+import { backendReferenceLessons19To27 } from '@/content/nodejs/lessons/backend-reference-19-27';
 import { challenges as nodejsChallenges } from '@/content/nodejs/challenges';
 import { projects as nodejsProjects } from '@/content/nodejs/projects';
 import { lessons as nextjsLessons } from '@/content/nextjs/lessons';
@@ -43,6 +47,8 @@ import { aiEngineeringLessons } from '@/content/ai-engineering/lessons';
 import { aiEngineeringChallenges } from '@/content/ai-engineering/challenges';
 import { aiEngineeringInterviewQuestions } from '@/content/ai-engineering/interview';
 import { aiEngineeringProjects } from '@/content/ai-engineering/projects';
+import { lessons as engineeringPracticeLessons } from '@/content/engineering-practice/lessons';
+import { projects as engineeringPracticeProjects } from '@/content/engineering-practice/projects';
 import type { Lesson, Challenge, Project, InterviewQuestion } from '@/types';
 
 export function getLessons(track: string): Lesson[] {
@@ -51,13 +57,22 @@ export function getLessons(track: string): Lesson[] {
   if (track === 'devops') return devopsLessons;
   if (track === 'system-design') return systemDesignLessons;
   if (track === 'typescript') return typescriptLessons;
-  if (track === 'nodejs') return nodejsLessons;
+  if (track === 'nodejs') {
+    return [
+      ...nodejsLessons,
+      ...backendFirstPrinciplesLessons,
+      ...backendReferenceLessons01To09,
+      ...backendReferenceLessons10To18,
+      ...backendReferenceLessons19To27,
+    ];
+  }
   if (track === 'nextjs') return nextjsLessons;
   if (track === 'react') return reactLessons;
   if (track === 'webdev') return webdevLessons;
   if (track === 'placement') return placementLessons;
   if (track === 'behavioral') return behavioralLessons;
   if (track === 'ai-engineering') return aiEngineeringLessons;
+  if (track === 'engineering-practice') return engineeringPracticeLessons;
   return [];
 }
 
@@ -107,6 +122,7 @@ export function getProjects(track: string): Project[] {
   if (track === 'placement') return placementProjects;
   if (track === 'behavioral') return behavioralProjects;
   if (track === 'ai-engineering') return aiEngineeringProjects;
+  if (track === 'engineering-practice') return engineeringPracticeProjects;
   return [];
 }
 

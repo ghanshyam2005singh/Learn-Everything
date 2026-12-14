@@ -9,42 +9,44 @@ export default async function ProjectsPage({ params }: { params: Promise<{ track
   if (!projects.length) notFound();
 
   const grouped = projects.reduce((acc, p) => {
-    const key = p.difficulty;
+    const key = p.phase ?? p.difficulty;
     if (!acc[key]) acc[key] = [];
     acc[key].push(p);
     return acc;
   }, {} as Record<string, typeof projects>);
 
-  const order = ['beginner', 'intermediate', 'advanced', 'expert'];
+  const order = Array.from(new Set(projects.map((project) => project.phase ?? project.difficulty)));
 
   return (
     <div>
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold text-white mb-2">Projects</h1>
-        <p className="text-slate-400">Build real projects from scratch. Step-by-step guides with hints and solutions.</p>
+      <div className="mb-8 border-b border-slate-800 pb-6">
+        <p className="mb-2 font-mono text-xs font-semibold uppercase tracking-[0.18em] text-cyan-200">Build and apply</p>
+        <h1 className="mb-2 text-3xl font-semibold tracking-tight text-white">Projects</h1>
+        <p className="text-slate-300">Build real projects from scratch. Step-by-step guides with hints and solutions.</p>
       </div>
 
-      {order.filter(o => grouped[o]).map((level) => (
-        <div key={level} className="mb-10">
-          <h2 className="text-sm font-semibold text-slate-500 uppercase tracking-wider mb-4">{level}</h2>
+      {order.filter((section) => grouped[section]).map((section) => (
+        <div key={section} className="mb-10">
+          <h2 className="mb-4 text-xs font-semibold uppercase tracking-wider text-slate-300">{section}</h2>
           <div className="grid sm:grid-cols-2 gap-4">
-            {grouped[level].map((project) => (
+            {grouped[section].map((project) => (
               <Link
                 key={project.id}
                 href={`/${track}/projects/${project.slug}`}
-                className="group p-5 bg-slate-900/40 border border-slate-800/60 hover:border-slate-600 rounded-xl transition-all hover:bg-slate-900/70"
+                prefetch={false}
+                className="group rounded-xl border border-slate-800 bg-slate-900/55 p-5 transition-all hover:-translate-y-0.5 hover:border-cyan-300/40 hover:bg-slate-900"
               >
                 <div className="flex items-start justify-between mb-3">
-                  <h3 className="font-semibold text-slate-100 group-hover:text-white">{project.title}</h3>
+                  <h3 className="font-semibold text-slate-100 group-hover:text-cyan-100">{project.title}</h3>
                   <Badge variant={project.difficulty}>{project.difficulty}</Badge>
                 </div>
-                <p className="text-slate-400 text-sm mb-4 leading-relaxed">{project.description}</p>
+                <p className="mb-4 text-sm leading-relaxed text-slate-300">{project.description}</p>
                 <div className="flex flex-wrap gap-1.5 mb-4">
                   {project.techStack.map((tech) => (
-                    <span key={tech} className="text-xs px-2 py-0.5 rounded bg-slate-800 text-slate-400">{tech}</span>
+                    <span key={tech} className="rounded border border-slate-700/80 bg-slate-800 px-2 py-0.5 text-xs text-slate-300">{tech}</span>
                   ))}
                 </div>
-                <div className="flex items-center justify-between text-xs text-slate-500">
+                <div className="flex items-center justify-between text-xs text-slate-400">
                   <span>⏱ {project.estimatedTime}</span>
                   <span>{project.steps.length} steps →</span>
                 </div>

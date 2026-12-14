@@ -25,7 +25,7 @@ const mdComponents = {
     <h2 className="text-xl font-bold text-white mt-7 mb-3 border-b border-slate-800 pb-2">{children}</h2>
   ),
   h3: ({ children }: React.HTMLAttributes<HTMLHeadingElement>) => (
-    <h3 className="text-base font-semibold text-sky-300 mt-5 mb-2">{children}</h3>
+    <h3 className="text-base font-semibold text-cyan-100 mt-5 mb-2">{children}</h3>
   ),
   h4: ({ children }: React.HTMLAttributes<HTMLHeadingElement>) => (
     <h4 className="text-sm font-semibold text-slate-300 mt-4 mb-1 uppercase tracking-wide">{children}</h4>
@@ -50,7 +50,7 @@ const mdComponents = {
   ),
   hr: () => <hr className="border-slate-700 my-6" />,
   blockquote: ({ children }: React.HTMLAttributes<HTMLElement>) => (
-    <blockquote className="border-l-4 border-violet-500 pl-4 my-4 text-slate-400 italic">{children}</blockquote>
+    <blockquote className="border-l-4 border-amber-300/70 pl-4 my-4 text-slate-300 italic">{children}</blockquote>
   ),
   code: ({ className, children, ...props }: React.HTMLAttributes<HTMLElement>) => {
     const isBlock = className?.startsWith('language-');
@@ -92,7 +92,7 @@ const mdComponents = {
     }
 
     return (
-      <code className="px-1.5 py-0.5 rounded bg-slate-800 text-violet-300 text-[0.85em] font-mono" {...props}>
+      <code className="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[0.85em] text-cyan-100" {...props}>
         {children}
       </code>
     );
@@ -130,7 +130,8 @@ export function LessonContent({ lesson, track, isComplete, onToggleComplete }: L
   function toggleQuestion(i: number) {
     setOpenQuestions((prev) => {
       const next = new Set(prev);
-      next.has(i) ? next.delete(i) : next.add(i);
+      if (next.has(i)) next.delete(i);
+      else next.add(i);
       return next;
     });
   }
@@ -138,14 +139,14 @@ export function LessonContent({ lesson, track, isComplete, onToggleComplete }: L
   return (
     <article className="max-w-3xl mx-auto">
       {/* Header */}
-      <div className="mb-8">
+      <div className="mb-8 rounded-2xl border border-slate-800 bg-[radial-gradient(ellipse_at_top_right,rgba(34,211,238,0.08),transparent_55%),linear-gradient(135deg,#111827,#0b1019)] p-6">
         <div className="flex flex-wrap items-center gap-2 mb-3">
           <Badge variant={lesson.difficulty}>{lesson.difficulty}</Badge>
           <Badge variant="default">{lesson.category}</Badge>
-          <span className="text-xs text-slate-500">{formatTime(lesson.estimatedTime)}</span>
+          <span className="text-xs text-slate-300">{formatTime(lesson.estimatedTime)}</span>
         </div>
-        <h1 className="text-3xl font-bold text-white mb-3">{lesson.title}</h1>
-        <p className="text-slate-400 text-lg leading-relaxed">{lesson.description}</p>
+        <h1 className="mb-3 text-3xl font-semibold tracking-tight text-white">{lesson.title}</h1>
+        <p className="text-lg leading-relaxed text-slate-200">{lesson.description}</p>
       </div>
 
       {/* Content */}
@@ -201,7 +202,7 @@ export function LessonContent({ lesson, track, isComplete, onToggleComplete }: L
                   <div className="px-4 py-4 border-t border-slate-700/60 bg-slate-900/40">
                     <p className="text-slate-300 text-sm leading-relaxed">{q.answer}</p>
                     {q.tip && (
-                      <p className="mt-3 text-violet-400 text-xs">
+                      <p className="mt-3 text-amber-200 text-xs">
                         💡 Tip: {q.tip}
                       </p>
                     )}
@@ -239,10 +240,10 @@ export function LessonContent({ lesson, track, isComplete, onToggleComplete }: L
       {lesson.keyTakeaways.length > 0 && (
         <section className="mb-10">
           <h2 className="text-xl font-bold text-white mb-4">Key Takeaways</h2>
-          <div className="bg-violet-500/5 border border-violet-500/20 rounded-xl p-5 space-y-2">
+          <div className="space-y-2 rounded-xl border border-cyan-300/20 bg-cyan-300/[0.04] p-5">
             {lesson.keyTakeaways.map((point, i) => (
               <div key={i} className="flex items-start gap-3">
-                <span className="text-violet-400 mt-0.5 shrink-0">✓</span>
+                <span className="mt-0.5 shrink-0 text-cyan-200">✓</span>
                 <p className="text-slate-300 text-sm">{point}</p>
               </div>
             ))}
@@ -257,7 +258,7 @@ export function LessonContent({ lesson, track, isComplete, onToggleComplete }: L
           className={`px-5 py-2.5 rounded-xl font-semibold text-sm transition-colors ${
             isComplete
               ? 'bg-green-500/10 text-green-400 border border-green-500/30 hover:bg-green-500/20'
-              : 'bg-violet-600 text-white hover:bg-violet-500'
+              : 'bg-cyan-300 text-slate-950 hover:bg-cyan-200'
           }`}
         >
           {isComplete ? '✓ Completed' : 'Mark as Complete'}
@@ -267,6 +268,7 @@ export function LessonContent({ lesson, track, isComplete, onToggleComplete }: L
           {lesson.prevLesson && (
             <Link
               href={`/${track}/lessons/${lesson.prevLesson}`}
+              prefetch={false}
               className="px-4 py-2 text-sm text-slate-400 border border-slate-700 hover:border-slate-500 hover:text-slate-200 rounded-xl transition-colors"
             >
               ← Previous
@@ -275,6 +277,7 @@ export function LessonContent({ lesson, track, isComplete, onToggleComplete }: L
           {lesson.nextLesson && (
             <Link
               href={`/${track}/lessons/${lesson.nextLesson}`}
+              prefetch={false}
               className="px-4 py-2 text-sm text-white bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-xl transition-colors"
             >
               Next →

@@ -39,16 +39,17 @@ export default function AWSPage() {
             <span className="text-slate-600">/</span>
             <span className="text-slate-300 text-sm">AWS Notes</span>
           </div>
-          <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-orange-400 to-amber-500 flex items-center justify-center text-white text-xl font-bold mb-4">
+          <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-xl border border-amber-200/20 bg-amber-300/10 font-mono text-xl font-semibold text-amber-100">
             AW
           </div>
-          <h1 className="text-4xl font-bold text-white mb-2">AWS Notes</h1>
-          <p className="text-slate-400 text-lg">
+          <p className="mb-2 font-mono text-xs font-semibold uppercase tracking-[0.18em] text-amber-200">Cloud fundamentals</p>
+          <h1 className="mb-2 text-3xl font-semibold tracking-tight text-white sm:text-4xl">AWS Notes</h1>
+          <p className="text-slate-300 text-lg">
             Core AWS services explained — click any topic to read the notes.
           </p>
           <Link
             href="/aws/interview"
-            className="inline-flex items-center gap-2 mt-5 px-5 py-2.5 bg-orange-500 hover:bg-orange-400 text-white font-semibold rounded-xl transition-colors text-sm"
+            className="mt-5 inline-flex items-center gap-2 rounded-lg bg-amber-300 px-5 py-2.5 text-sm font-semibold text-slate-950 transition-colors hover:bg-amber-200"
           >
             Interview Questions →
           </Link>
@@ -64,14 +65,14 @@ export default function AWSPage() {
                   onClick={() => setSelected(selected?.file === note.file ? null : note)}
                   className={`text-left p-4 rounded-xl border transition-all ${
                     selected?.file === note.file
-                      ? 'border-orange-500 bg-orange-500/10'
-                      : 'border-slate-800 bg-slate-900 hover:border-orange-500/50 hover:bg-slate-800'
+                      ? 'border-amber-200/60 bg-amber-300/[0.08]'
+                      : 'border-slate-800 bg-slate-900/75 hover:border-amber-200/40 hover:bg-slate-900'
                   }`}
                 >
-                  <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-orange-400 to-amber-500 flex items-center justify-center text-white text-xs font-bold mb-3">
+                  <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-lg border border-amber-200/20 bg-amber-300/10 font-mono text-xs font-semibold text-amber-100">
                     {note.icon}
                   </div>
-                  <p className="text-sm font-medium text-white leading-snug">{note.title}</p>
+                  <p className="text-sm font-medium leading-snug text-slate-100">{note.title}</p>
                 </button>
               ))}
             </div>

@@ -10,6 +10,7 @@ import { ProgressBar } from '@/components/ui/ProgressBar';
 interface SidebarProps {
   track: string;
   lessons: Lesson[];
+  visibleSections: string[];
   onCloseMobile?: () => void;
 }
 
@@ -23,7 +24,7 @@ const NAV = [
   { href: (t: string) => `/${t}/playground`, label: 'Playground', icon: '▶' },
 ];
 
-export function Sidebar({ track, lessons, onCloseMobile }: SidebarProps) {
+export function Sidebar({ track, lessons, visibleSections, onCloseMobile }: SidebarProps) {
   const pathname = usePathname();
   const [completed, setCompleted] = useState<string[]>(() => getCompletedLessons(track));
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
@@ -45,30 +46,31 @@ export function Sidebar({ track, lessons, onCloseMobile }: SidebarProps) {
   function toggleCategory(cat: string) {
     setCollapsed((prev) => {
       const next = new Set(prev);
-      next.has(cat) ? next.delete(cat) : next.add(cat);
+      if (next.has(cat)) next.delete(cat);
+      else next.add(cat);
       return next;
     });
   }
 
   return (
-    <aside className="w-60 shrink-0 bg-[#07070b] border-r border-slate-800/50 h-screen flex flex-col overflow-hidden">
+    <aside className="flex h-screen w-60 shrink-0 flex-col overflow-hidden border-r border-slate-800 bg-[#090d14]">
       {/* Brand + track header */}
-      <div className="px-4 pt-4 pb-3 border-b border-slate-800/50 shrink-0">
-        <Link href="/" onClick={onCloseMobile} className="flex items-center gap-2 mb-4">
+      <div className="shrink-0 border-b border-slate-800 px-4 pb-3 pt-4">
+        <Link href="/" prefetch={false} onClick={onCloseMobile} className="flex items-center gap-2 mb-4">
           <div className="w-7 h-7 rounded-lg flex items-center justify-center text-white font-bold text-xs shadow-md shadow-violet-500/20">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/favicon.ico" alt="Logo" className="w-7 h-7" />
           </div>
-          <span className="text-sm font-semibold text-slate-300">Learning</span>
+          <span className="text-sm font-semibold text-slate-100">Learning</span>
         </Link>
 
-        <ProgressBar value={progress} showLabel color="bg-violet-500" />
-        <p className="text-[11px] text-slate-600 mt-1">{completed.length} of {lessons.length} lessons done</p>
+        <ProgressBar value={progress} showLabel color="bg-cyan-300" />
+        <p className="mt-1 text-[11px] text-slate-400">{completed.length} of {lessons.length} lessons done</p>
       </div>
 
       {/* Quick nav */}
-      <div className="px-2 py-2 border-b border-slate-800/50 shrink-0">
-        {NAV.map(({ href, label, icon }) => {
+      <div className="shrink-0 border-b border-slate-800 px-2 py-2">
+        {NAV.filter(({ label }) => label === 'Overview' || visibleSections.includes(label)).map(({ href, label, icon }) => {
           const path = href(track);
           const isActive =
             pathname === path ||
@@ -77,11 +79,12 @@ export function Sidebar({ track, lessons, onCloseMobile }: SidebarProps) {
             <Link
               key={path}
               href={path}
+              prefetch={false}
               onClick={onCloseMobile}
               className={`flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs transition-colors mb-0.5 touch-manipulation ${
                 isActive
-                  ? 'bg-violet-500/15 text-violet-300 font-medium'
-                  : 'text-slate-500 hover:text-slate-200 hover:bg-slate-800/50'
+                  ? 'bg-cyan-300/10 text-cyan-100 font-medium'
+                  : 'text-slate-300 hover:text-white hover:bg-slate-800/70'
               }`}
             >
               <span className="text-sm w-4 text-center shrink-0">{icon}</span>
@@ -92,67 +95,71 @@ export function Sidebar({ track, lessons, onCloseMobile }: SidebarProps) {
       </div>
 
       {/* Lessons tree */}
-      <div className="flex-1 overflow-y-auto px-2 py-2">
-        <p className="text-[10px] font-semibold text-slate-600 uppercase tracking-widest px-3 mb-2">Lessons</p>
-        {Object.entries(grouped).map(([category, catLessons]) => {
-          const isCollapsed = collapsed.has(category);
-          const catDone = catLessons.filter((l) => completed.includes(l.id)).length;
-          return (
-            <div key={category} className="mb-1">
-              <button
-                onClick={() => toggleCategory(category)}
-                className="w-full flex items-center justify-between px-3 py-1.5 rounded-lg text-[11px] font-semibold text-slate-600 hover:text-slate-400 uppercase tracking-wider transition-colors touch-manipulation"
-              >
-                <span>{category}</span>
-                <span className="flex items-center gap-1.5">
-                  <span className="text-slate-700">{catDone}/{catLessons.length}</span>
-                  <span className="text-slate-700">{isCollapsed ? '▶' : '▼'}</span>
-                </span>
-              </button>
-              {!isCollapsed && (
-                <div className="space-y-0.5 mb-1">
-                  {catLessons.map((lesson) => {
-                    const isActive = pathname === `/${track}/lessons/${lesson.slug}`;
-                    const isDone = completed.includes(lesson.id);
-                    return (
-                      <Link
-                        key={lesson.id}
-                        href={`/${track}/lessons/${lesson.slug}`}
-                        onClick={onCloseMobile}
-                        className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs transition-colors touch-manipulation ${
-                          isActive
-                            ? 'bg-violet-500/15 text-violet-300 font-medium'
-                            : 'text-slate-500 hover:text-slate-200 hover:bg-slate-800/50'
-                        }`}
-                      >
-                        <span
-                          className={`w-4 h-4 rounded-full border shrink-0 flex items-center justify-center text-[9px] ${
-                            isDone
-                              ? 'bg-green-500/20 border-green-500/40 text-green-400'
-                              : isActive
-                              ? 'border-violet-500/50 text-violet-400'
-                              : 'border-slate-700 text-slate-600'
+      {lessons.length > 0 && (
+        <div className="flex-1 overflow-y-auto px-2 py-2">
+          <p className="mb-2 px-3 text-[10px] font-semibold uppercase tracking-widest text-slate-400">Lessons</p>
+          {Object.entries(grouped).map(([category, catLessons]) => {
+            const isCollapsed = collapsed.has(category);
+            const catDone = catLessons.filter((l) => completed.includes(l.id)).length;
+            return (
+              <div key={category} className="mb-1">
+                <button
+                  onClick={() => toggleCategory(category)}
+                  className="w-full flex items-center justify-between px-3 py-1.5 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-slate-200 uppercase tracking-wider transition-colors touch-manipulation"
+                >
+                  <span>{category}</span>
+                  <span className="flex items-center gap-1.5">
+                    <span className="text-slate-500">{catDone}/{catLessons.length}</span>
+                    <span className="text-slate-500">{isCollapsed ? '▶' : '▼'}</span>
+                  </span>
+                </button>
+                {!isCollapsed && (
+                  <div className="space-y-0.5 mb-1">
+                    {catLessons.map((lesson) => {
+                      const isActive = pathname === `/${track}/lessons/${lesson.slug}`;
+                      const isDone = completed.includes(lesson.id);
+                      return (
+                        <Link
+                          key={lesson.id}
+                          href={`/${track}/lessons/${lesson.slug}`}
+                          prefetch={false}
+                          onClick={onCloseMobile}
+                          className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs transition-colors touch-manipulation ${
+                            isActive
+                              ? 'bg-cyan-300/10 text-cyan-100 font-medium'
+                              : 'text-slate-300 hover:text-white hover:bg-slate-800/70'
                           }`}
                         >
-                          {isDone ? '✓' : lesson.order}
-                        </span>
-                        <span className="truncate leading-tight">{lesson.title}</span>
-                      </Link>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-          );
-        })}
-      </div>
+                          <span
+                            className={`w-4 h-4 rounded-full border shrink-0 flex items-center justify-center text-[9px] ${
+                              isDone
+                                ? 'bg-green-500/20 border-green-500/40 text-green-400'
+                                : isActive
+                                ? 'border-violet-500/50 text-violet-400'
+                                : 'border-slate-600 text-slate-400'
+                            }`}
+                          >
+                            {isDone ? '✓' : lesson.order}
+                          </span>
+                          <span className="truncate leading-tight">{lesson.title}</span>
+                        </Link>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      )}
 
       {/* Back link */}
-      <div className="px-4 py-3 border-t border-slate-800/50 shrink-0">
+      <div className="shrink-0 border-t border-slate-800 px-4 py-3">
         <Link
           href="/"
+          prefetch={false}
           onClick={onCloseMobile}
-          className="text-[11px] text-slate-600 hover:text-slate-400 transition-colors flex items-center gap-1.5 touch-manipulation"
+          className="flex items-center gap-1.5 text-[11px] text-slate-400 transition-colors hover:text-cyan-100 touch-manipulation"
         >
           ← All Tracks
         </Link>

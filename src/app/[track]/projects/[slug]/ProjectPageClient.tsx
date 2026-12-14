@@ -21,15 +21,15 @@ export function ProjectPageClient({ project, track }: { project: Project; track:
       </Link>
 
       {/* Header */}
-      <div className="mb-6">
+      <div className="mb-6 rounded-2xl border border-slate-800 bg-[radial-gradient(ellipse_at_top_right,rgba(34,211,238,0.08),transparent_55%),linear-gradient(135deg,#111827,#0b1019)] p-6">
         <div className="flex flex-wrap items-center gap-2 mb-3">
           <Badge variant={project.difficulty}>{project.difficulty}</Badge>
-          <span className="text-xs text-slate-500">⏱ {project.estimatedTime}</span>
+          <span className="text-xs text-slate-300">⏱ {project.estimatedTime}</span>
           <span className="text-xs text-slate-600">|</span>
-          <span className="text-xs text-slate-500">{project.steps.length} steps</span>
+          <span className="text-xs text-slate-300">{project.steps.length} steps</span>
         </div>
-        <h1 className="text-2xl sm:text-3xl font-bold text-white mb-3">{project.title}</h1>
-        <p className="text-slate-400 leading-relaxed text-sm sm:text-base">{project.description}</p>
+        <h1 className="mb-3 text-2xl font-semibold tracking-tight text-white sm:text-3xl">{project.title}</h1>
+        <p className="text-sm leading-relaxed text-slate-200 sm:text-base">{project.description}</p>
       </div>
 
       {/* Tech stack */}
@@ -55,7 +55,7 @@ export function ProjectPageClient({ project, track }: { project: Project; track:
           onClick={() => setTab('code')}
           className={`px-5 py-2 rounded-lg text-sm font-medium transition-all ${
             tab === 'code'
-              ? 'bg-violet-600 text-white shadow-sm'
+              ? 'bg-cyan-300 text-slate-950 shadow-sm'
               : 'text-slate-500 hover:text-slate-300'
           }`}
         >
@@ -96,7 +96,7 @@ export function ProjectPageClient({ project, track }: { project: Project; track:
                     onClick={() => setOpenStep(openStep === i ? null : i)}
                     className="w-full flex items-center gap-3 px-4 py-3.5 text-left hover:bg-slate-800/40 transition-colors"
                   >
-                    <span className="w-6 h-6 rounded-full bg-violet-500/20 border border-violet-500/30 text-violet-400 text-xs font-bold flex items-center justify-center flex-shrink-0">
+                    <span className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full border border-cyan-200/25 bg-cyan-300/10 text-xs font-bold text-cyan-100">
                       {i + 1}
                     </span>
                     <span className="font-medium text-slate-100 text-sm">{step.title}</span>

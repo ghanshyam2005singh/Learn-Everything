@@ -6,14 +6,15 @@ export default function DSAOverviewPage() {
   const stats = getDSAStats();
 
   return (
-    <div className="p-6 max-w-6xl mx-auto">
+    <div className="mx-auto max-w-6xl p-6">
       {/* Header */}
-      <div className="mb-8">
-        <div className="flex items-center gap-3 mb-2">
-          <span className="text-4xl">🧠</span>
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white">DSA Mastery</h1>
+      <div className="mb-8 rounded-2xl border border-slate-800 bg-[radial-gradient(ellipse_at_top_right,rgba(34,211,238,0.12),transparent_55%),linear-gradient(135deg,#111827,#0b1019)] p-6 sm:p-8">
+        <p className="mb-3 font-mono text-xs font-semibold uppercase tracking-[0.18em] text-cyan-200">Structured practice path</p>
+        <div className="mb-2 flex items-center gap-3">
+          <span className="text-3xl">🧠</span>
+          <h1 className="text-3xl font-semibold tracking-tight text-white">DSA Mastery</h1>
         </div>
-        <p className="text-gray-600 dark:text-gray-400 max-w-2xl">
+        <p className="max-w-2xl leading-7 text-slate-300">
           A structured path from C++ and complexity fundamentals to core DSA patterns,
           graph and dynamic-programming problems, and advanced interview techniques.
           Learn the idea, trace examples, then practise with explained C++ solutions.
@@ -28,10 +29,10 @@ export default function DSAOverviewPage() {
           { label: 'Lessons', value: stats.lessons, icon: '📖' },
           { label: 'Problems', value: stats.problems, icon: '⚡' },
         ].map((s) => (
-          <div key={s.label} className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 p-4 text-center">
+          <div key={s.label} className="rounded-xl border border-slate-800 bg-slate-900/65 p-4 text-center">
             <div className="text-2xl mb-1">{s.icon}</div>
-            <div className="text-2xl font-bold text-gray-900 dark:text-white">{s.value}</div>
-            <div className="text-sm text-gray-500 dark:text-gray-400">{s.label}</div>
+            <div className="text-2xl font-semibold text-white">{s.value}</div>
+            <div className="text-sm text-slate-300">{s.label}</div>
           </div>
         ))}
       </div>
@@ -49,25 +50,26 @@ export default function DSAOverviewPage() {
             <Link
               key={section.id}
               href={firstTopic ? `/dsa/topic/${firstTopic.slug}` : '/dsa'}
-              className="group bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 p-5 hover:border-indigo-300 dark:hover:border-indigo-700 hover:shadow-md transition-all"
+              prefetch={false}
+              className="group rounded-xl border border-slate-800 bg-slate-900/65 p-5 transition-all hover:-translate-y-0.5 hover:border-cyan-300/40 hover:bg-slate-900"
             >
               <div className="flex items-start gap-4">
-                <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${section.color} flex items-center justify-center text-2xl flex-shrink-0`}>
+                <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-xl bg-indigo-700 text-2xl text-white">
                   {section.icon}
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-1">
-                    <span className="text-xs text-gray-400 dark:text-gray-500 font-mono">#{String(idx + 1).padStart(2, '0')}</span>
-                    <h3 className="font-semibold text-gray-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors truncate text-sm">
+                    <span className="font-mono text-xs text-slate-400">#{String(idx + 1).padStart(2, '0')}</span>
+                    <h3 className="truncate text-sm font-semibold text-slate-100 transition-colors group-hover:text-cyan-100">
                       {section.title}
                     </h3>
                   </div>
-                  <p className="text-xs text-gray-500 dark:text-gray-400 mb-3 line-clamp-2">{section.description}</p>
+                  <p className="mb-3 line-clamp-2 text-xs leading-5 text-slate-300">{section.description}</p>
                   <div className="flex items-center gap-3 text-xs">
-                    <span className="text-gray-500 dark:text-gray-400">{topics.length} topics</span>
-                    {easy > 0 && <span className="text-green-600 dark:text-green-400">{easy}E</span>}
-                    {medium > 0 && <span className="text-yellow-600 dark:text-yellow-400">{medium}M</span>}
-                    {hard > 0 && <span className="text-red-600 dark:text-red-400">{hard}H</span>}
+                    <span className="text-slate-300">{topics.length} topics</span>
+                    {easy > 0 && <span className="text-green-300">{easy}E</span>}
+                    {medium > 0 && <span className="text-amber-200">{medium}M</span>}
+                    {hard > 0 && <span className="text-red-300">{hard}H</span>}
                   </div>
                 </div>
               </div>

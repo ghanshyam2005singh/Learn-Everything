@@ -3,11 +3,13 @@ import { ChallengeClient } from './ChallengeClient';
 import { notFound } from 'next/navigation';
 
 export function generateStaticParams() {
-  const tracks = ['javascript', 'typescript', 'databases', 'devops', 'system-design', 'nodejs', 'nextjs', 'react', 'placement'];
+  const tracks = ['javascript', 'typescript', 'databases', 'devops', 'system-design', 'nodejs', 'nextjs', 'react', 'placement', 'webdev', 'behavioral', 'ai-engineering'];
   return tracks.flatMap((track) =>
     getChallenges(track).map((c) => ({ track, slug: c.slug }))
   );
 }
+
+export const dynamicParams = false;
 
 export default async function ChallengePage({ params }: { params: Promise<{ track: string; slug: string }> }) {
   const { track, slug } = await params;

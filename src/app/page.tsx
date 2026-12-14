@@ -2,265 +2,219 @@ import Link from 'next/link';
 import { tracks } from '@/content/tracks';
 import type { Track } from '@/types';
 
+const ROADMAP_IDS = [
+  'javascript',
+  'nodejs',
+  'system-design',
+  'databases',
+  'dsa',
+  'typescript',
+  'react',
+  'nextjs',
+  'webdev',
+  'devops',
+  'placement',
+  'behavioral',
+  'ai-engineering',
+  'engineering-practice',
+];
+
+const features = [
+  {
+    number: '01',
+    title: 'Understand the fundamentals',
+    description: 'Learn concepts, the problems they solve, and the trade-offs behind common engineering choices.',
+  },
+  {
+    number: '02',
+    title: 'Practise by building',
+    description: 'Work from small command-line tools to APIs, real-time systems, and production-style projects.',
+  },
+  {
+    number: '03',
+    title: 'Measure and improve',
+    description: 'Use tests, profiling, latency measurements, and debugging to make changes based on evidence.',
+  },
+];
+
 function TrackCard({ track }: { track: Track }) {
-  const card = (
-    <div
-      className={`group relative h-full rounded-2xl border transition-all duration-300 overflow-hidden ${
-        track.available
-          ? 'border-slate-700/60 hover:border-violet-500/60 bg-slate-900/60 hover:bg-slate-900 cursor-pointer'
-          : 'border-slate-800/40 bg-slate-900/20 opacity-50 cursor-not-allowed'
-      }`}
-    >
-      {/* Gradient glow on hover */}
-      {track.available && (
-        <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none bg-gradient-to-br from-violet-600/5 to-transparent" />
-      )}
-
-      <div className="p-5">
-        {/* Icon */}
-        <div className={`w-11 h-11 rounded-xl flex items-center justify-center text-sm font-bold bg-gradient-to-br ${track.color} text-white mb-4 shadow-lg`}>
-          {track.icon}
-        </div>
-
-        {/* Name + badge */}
-        <div className="flex items-center gap-2 mb-2">
-          <h3 className="font-semibold text-slate-100 group-hover:text-white transition-colors">{track.name}</h3>
-          {!track.available && (
-            <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-slate-800 text-slate-500">Soon</span>
-          )}
-          {track.available && (
-            <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-violet-500/15 text-violet-400">Live</span>
-          )}
-        </div>
-
-        <p className="text-xs text-slate-500 leading-relaxed mb-4">{track.description}</p>
-
-        {track.available && track.lessonCount && (
-          <div className="flex items-center justify-between">
-            <span className="text-xs text-slate-600">{track.lessonCount}+ lessons</span>
-            <span className="text-xs text-violet-400 opacity-0 group-hover:opacity-100 transition-opacity">Start →</span>
-          </div>
-        )}
+  const content = (
+    <div className="h-full rounded-xl border border-slate-800 bg-slate-900/80 p-5 transition-all hover:-translate-y-0.5 hover:border-cyan-300/40 hover:bg-slate-900">
+      <div className="mb-5 flex items-center justify-between">
+        <span className="font-mono text-xs font-semibold tracking-widest text-cyan-300">{track.icon}</span>
+        <span className="text-xs text-slate-400">{track.lessonCount ? `${track.lessonCount}+ lessons` : 'Explore'}</span>
       </div>
+      <h3 className="mb-2 font-semibold text-slate-100">{track.name}</h3>
+      <p className="text-sm leading-6 text-slate-300">{track.description}</p>
+      <span className="mt-5 inline-flex text-sm font-medium text-slate-200">
+        Open track <span className="ml-2" aria-hidden="true">→</span>
+      </span>
     </div>
   );
 
-  if (track.available) {
-    return <Link href={`/${track.id}`} className="block h-full">{card}</Link>;
-  }
-  return card;
+  return track.available ? (
+    <Link href={`/${track.id}`} prefetch={false} className="block h-full rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-200">
+      {content}
+    </Link>
+  ) : (
+    <div className="h-full opacity-60">{content}</div>
+  );
 }
-
-// Tracks shown in the numbered roadmap on the home page (in order)
-const ROADMAP_IDS = [
-  'javascript', 'typescript', 'react', 'databases', 'nodejs',
-  'nextjs', 'webdev', 'devops', 'system-design', 'dsa',
-  'placement', 'behavioral', 'ai-engineering',
-];
 
 export default function HomePage() {
   const roadmapTracks = ROADMAP_IDS
-    .map((id) => tracks.find((t) => t.id === id))
-    .filter(Boolean) as typeof tracks;
-  const supplementaryTracks = tracks.filter((t) => !ROADMAP_IDS.includes(t.id));
-  const firstTrack = roadmapTracks[0];
+    .map((id) => tracks.find((track) => track.id === id))
+    .filter((track): track is Track => Boolean(track));
+  const supplementaryTracks = tracks.filter((track) => !ROADMAP_IDS.includes(track.id));
 
   const stats = [
     { label: 'Lessons', value: '400+' },
     { label: 'Challenges', value: '50+' },
-    { label: 'Projects', value: '20+' },
-    { label: 'Interview Q&A', value: '200+' },
-  ];
-
-  const features = [
-    {
-      icon: '⚡',
-      title: 'Run Code in Browser',
-      desc: 'Monaco editor (VS Code engine) with live output. Write code, see results instantly.',
-    },
-    {
-      icon: '🎯',
-      title: 'Interview Ready',
-      desc: 'Every topic includes beginner → advanced questions with detailed answers and follow-ups.',
-    },
-    {
-      icon: '🛠',
-      title: 'Build Real Projects',
-      desc: 'Code along side-by-side while building real projects — from Todo apps to JWT auth.',
-    },
-    {
-      icon: '📊',
-      title: 'Track Progress',
-      desc: 'Mark lessons complete. Progress saved locally — picks up where you left off.',
-    },
-    {
-      icon: '📋',
-      title: 'Quick Revision',
-      desc: 'Cheat sheets and revision cards for every topic. Perfect for interview day.',
-    },
-    {
-      icon: '🚀',
-      title: 'Structured Path',
-      desc: 'Carefully ordered from zero to advanced. Follow the roadmap or jump to any topic.',
-    },
+    { label: 'Projects', value: '50+' },
+    { label: 'Interview questions', value: '200+' },
   ];
 
   return (
-    <div className="min-h-screen bg-[#050508] selection:bg-violet-500/30">
-      {/* Dot grid background */}
-      <div
-        className="fixed inset-0 pointer-events-none"
-        style={{
-          backgroundImage: 'radial-gradient(circle, #1e1b4b 1px, transparent 1px)',
-          backgroundSize: '32px 32px',
-          opacity: 0.25,
-        }}
-      />
-
-      {/* Gradient orbs */}
-      <div className="fixed top-0 left-1/4 w-[600px] h-[600px] bg-violet-900/10 rounded-full blur-3xl pointer-events-none" />
-      <div className="fixed bottom-0 right-1/4 w-[400px] h-[400px] bg-blue-900/10 rounded-full blur-3xl pointer-events-none" />
-
-      {/* Header */}
-      <header className="relative z-10 border-b border-slate-800/60 bg-[#050508]/80 backdrop-blur-sm sticky top-0">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-lg flex items-center justify-center text-white font-bold text-sm shadow-lg shadow-violet-500/20">
-              <img src="/favicon.ico" alt="Logo" className="w-8 h-8" />
-            </div>
-            <span className="font-bold text-base text-white tracking-tight">Learning</span>
-          </div>
-          <nav className="hidden sm:flex items-center gap-6 text-sm text-slate-500">
-            <a href="#tracks" className="hover:text-slate-200 transition-colors">Tracks</a>
-            <a href="#features" className="hover:text-slate-200 transition-colors">Features</a>
-            <a href="https://github.com" className="hover:text-slate-200 transition-colors">GitHub</a>
+    <div className="relative min-h-screen overflow-hidden bg-[#080b12] text-slate-100 selection:bg-cyan-300/30">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[34rem] bg-[radial-gradient(ellipse_at_50%_-20%,rgba(34,211,238,0.16),transparent_65%)]" />
+      <div aria-hidden="true" className="pointer-events-none absolute right-[-12rem] top-[35rem] h-96 w-96 rounded-full bg-amber-400/[0.06] blur-3xl" />
+      <header className="relative border-b border-slate-800/80 bg-[#080b12]/85 backdrop-blur-xl">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-4 sm:px-8">
+          <Link href="/" className="flex items-center gap-3 font-semibold tracking-tight text-slate-100">
+            <span className="flex h-8 w-8 items-center justify-center rounded-md bg-cyan-300 font-mono text-xs font-bold text-slate-950">L/</span>
+            Learning
+          </Link>
+          <nav aria-label="Main navigation" className="flex items-center gap-5 text-sm text-slate-300">
+            <a href="#roadmap" className="transition-colors hover:text-cyan-200">Roadmap</a>
+            <a href="#approach" className="transition-colors hover:text-cyan-200">Approach</a>
+            <a href="#supplementary" className="hidden transition-colors hover:text-cyan-200 sm:inline">More tracks</a>
           </nav>
         </div>
       </header>
 
-      <main className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6">
-        {/* Hero */}
-        <section className="pt-20 pb-16 text-center">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-violet-500/10 border border-violet-500/20 text-violet-400 text-xs font-medium mb-8">
-            <span className="w-1.5 h-1.5 rounded-full bg-violet-400 animate-pulse" />
-            Your personal developer learning platform
+      <main className="mx-auto max-w-6xl px-5 sm:px-8">
+        <section className="relative grid gap-10 border-b border-slate-800/80 py-16 sm:py-24 md:grid-cols-[1.4fr_0.6fr] md:items-end">
+          <div>
+            <p className="mb-5 font-mono text-xs font-semibold uppercase tracking-[0.18em] text-cyan-200">
+              A practical engineering curriculum
+            </p>
+            <h1 className="max-w-3xl text-4xl font-semibold leading-tight tracking-tight text-white sm:text-6xl">
+              Learn the craft.
+              <br />
+              Build the instincts.
+            </h1>
+            <p className="mt-6 max-w-2xl text-base leading-7 text-slate-300 sm:text-lg">
+              A structured path from JavaScript and backend fundamentals through databases, algorithms, system design, and hands-on engineering practice.
+            </p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link
+                href="/javascript"
+                prefetch={false}
+                className="inline-flex items-center rounded-md bg-cyan-300 px-5 py-3 text-sm font-semibold text-slate-950 transition-colors hover:bg-cyan-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-200"
+              >
+                Begin with JavaScript <span className="ml-3" aria-hidden="true">→</span>
+              </Link>
+              <Link
+                href="/engineering-practice"
+                prefetch={false}
+                className="inline-flex items-center rounded-md border border-slate-700 px-5 py-3 text-sm font-medium text-slate-100 transition-colors hover:border-amber-300/60 hover:bg-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-200"
+              >
+                Browse projects
+              </Link>
+            </div>
           </div>
-
-          <h1 className="text-4xl sm:text-6xl md:text-7xl font-bold text-white mb-5 leading-[1.1] tracking-tight">
-            Learn. Build.{' '}
-            <br className="hidden sm:block" />
-            <span className="bg-gradient-to-r from-violet-400 via-purple-400 to-blue-400 bg-clip-text text-transparent">
-              Get hired.
-            </span>
-          </h1>
-
-          <p className="text-lg sm:text-xl text-slate-500 max-w-xl mx-auto mb-10 leading-relaxed">
-            A structured roadmap from JavaScript fundamentals to AI Engineering — with lessons, projects, challenges, and interview prep.
-          </p>
-
-          <div className="flex flex-wrap items-center justify-center gap-3">
-            <Link
-              href="/javascript"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-violet-600 hover:bg-violet-500 text-white font-semibold text-sm transition-all shadow-xl shadow-violet-600/25 hover:shadow-violet-500/30 hover:-translate-y-0.5"
-            >
-              Start the Roadmap →
-            </Link>
-            <Link
-              href="#roadmap"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl border border-slate-700 hover:border-slate-600 text-slate-400 hover:text-slate-200 font-semibold text-sm transition-all"
-            >
-              View Roadmap
-            </Link>
-          </div>
+          <aside className="rounded-r-xl border-l-2 border-amber-300/80 bg-slate-900/45 py-4 pl-5 pr-4 md:mb-1">
+            <p className="font-mono text-xs uppercase tracking-widest text-amber-200">Suggested starting sequence</p>
+            <ol className="mt-4 space-y-2 text-sm text-slate-200">
+              {['JavaScript', 'Node.js', 'System Design', 'Databases', 'DSA', 'TypeScript'].map((step, index) => (
+                <li key={step} className="flex gap-3">
+                  <span className="font-mono text-xs text-slate-500">{String(index + 1).padStart(2, '0')}</span>
+                  {step}
+                </li>
+              ))}
+            </ol>
+          </aside>
         </section>
 
-        {/* Stats */}
-        <section className="mb-20">
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-2xl mx-auto">
-            {stats.map((s) => (
-              <div key={s.label} className="text-center p-4 rounded-xl bg-slate-900/50 border border-slate-800/60">
-                <div className="text-2xl sm:text-3xl font-bold text-white mb-1">{s.value}</div>
-                <div className="text-xs text-slate-500">{s.label}</div>
-              </div>
-            ))}
-          </div>
+        <section aria-label="Platform overview" className="grid grid-cols-2 border-b border-slate-800/80 sm:grid-cols-4">
+          {stats.map((stat, index) => (
+            <div key={stat.label} className={`py-6 ${index > 0 ? 'border-l border-slate-800 pl-5 sm:pl-7' : ''}`}>
+              <p className="text-2xl font-semibold tracking-tight text-white sm:text-3xl">{stat.value}</p>
+              <p className="mt-1 text-xs text-slate-400 sm:text-sm">{stat.label}</p>
+            </div>
+          ))}
         </section>
 
-        {/* Roadmap */}
-        <section id="roadmap" className="mb-20 scroll-mt-20">
-          <div className="mb-8">
-            <h2 className="text-2xl sm:text-3xl font-bold text-white mb-2">The Roadmap</h2>
-            <p className="text-slate-500 text-sm sm:text-base">
-              13 tracks in the order they build on each other. Start at 1, end at 13.
+        <section id="roadmap" className="scroll-mt-8 py-16 sm:py-20">
+          <div className="mb-8 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+            <div>
+              <p className="mb-2 font-mono text-xs font-semibold uppercase tracking-[0.18em] text-cyan-200">01 / Learning path</p>
+              <h2 className="text-3xl font-semibold tracking-tight text-white">The roadmap</h2>
+            </div>
+            <p className="max-w-md text-sm leading-6 text-slate-300">
+              Start with programming and backend foundations, then move into design, data, algorithms, and broader specializations.
             </p>
           </div>
-
-          {/* Numbered list for roadmap tracks */}
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-10">
-            {roadmapTracks.map((track, i) => (
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {roadmapTracks.map((track, index) => (
               <Link
                 key={track.id}
                 href={`/${track.id}`}
-                className="group flex items-start gap-4 p-5 sm:p-6 rounded-2xl bg-slate-900/50 border border-slate-800/60 hover:border-violet-500/40 hover:bg-slate-900 transition-all"
+                prefetch={false}
+                className="group flex min-h-40 gap-4 rounded-xl border border-slate-800 bg-slate-900/65 p-5 transition-all hover:-translate-y-0.5 hover:border-cyan-300/40 hover:bg-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-200"
               >
-                {/* Step number */}
-                <span className="shrink-0 w-9 h-9 rounded-xl flex items-center justify-center text-sm font-bold bg-slate-800 text-slate-500 group-hover:bg-violet-500/20 group-hover:text-violet-400 transition-colors mt-0.5">
-                  {i + 1}
+                <span className="pt-1 font-mono text-xs text-slate-500">{String(index + 1).padStart(2, '0')}</span>
+                <span className="min-w-0">
+                  <span className="flex items-center justify-between gap-3">
+                    <span className="font-semibold text-slate-100">{track.name}</span>
+                    <span className="font-mono text-xs text-cyan-200">{track.icon}</span>
+                  </span>
+                  <span className="mt-2 block text-sm leading-6 text-slate-300">{track.description}</span>
+                  <span className="mt-4 block text-xs font-medium text-slate-400 group-hover:text-cyan-200">
+                    {track.lessonCount ? `${track.lessonCount}+ lessons` : 'Open track'} <span aria-hidden="true">→</span>
+                  </span>
                 </span>
-                <div className="min-w-0 flex-1">
-                  {/* Icon + name */}
-                  <div className="flex items-center gap-2.5 mb-2">
-                    <span className={`inline-flex w-8 h-8 rounded-lg items-center justify-center text-sm font-bold bg-linear-to-br ${track.color} text-white shrink-0`}>
-                      {track.icon}
-                    </span>
-                    <span className="font-semibold text-slate-100 group-hover:text-white text-base truncate transition-colors">
-                      {track.name}
-                    </span>
-                  </div>
-                  <p className="text-sm text-slate-500 leading-relaxed line-clamp-2">{track.description}</p>
-                  {track.lessonCount && (
-                    <span className="inline-block mt-2.5 text-xs text-slate-600 group-hover:text-violet-400 transition-colors font-medium">
-                      {track.lessonCount}+ lessons →
-                    </span>
-                  )}
-                </div>
               </Link>
             ))}
           </div>
-
-          {/* Supplementary tracks */}
-          {supplementaryTracks.length > 0 && (
-            <div>
-              <p className="text-xs font-semibold text-slate-600 uppercase tracking-widest mb-4">Supplementary</p>
-              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                {supplementaryTracks.map((track) => (
-                  <TrackCard key={track.id} track={track} />
-                ))}
-              </div>
-            </div>
-          )}
         </section>
 
-        {/* Features */}
-        <section id="features" className="mb-24 scroll-mt-20">
-          <div className="text-center mb-10">
-            <h2 className="text-2xl sm:text-3xl font-bold text-white mb-2">Everything You Need</h2>
-            <p className="text-slate-500 text-sm sm:text-base">Built for developers who want to learn deeply, not just follow tutorials.</p>
+        <section id="approach" className="scroll-mt-8 border-t border-slate-800/80 py-16 sm:py-20">
+          <div className="mb-8">
+            <p className="mb-2 font-mono text-xs font-semibold uppercase tracking-[0.18em] text-cyan-200">02 / How to learn</p>
+            <h2 className="text-3xl font-semibold tracking-tight text-white">Knowledge that transfers to real work</h2>
           </div>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {features.map((f) => (
-              <div key={f.title} className="p-5 rounded-2xl bg-slate-900/40 border border-slate-800/50 hover:border-slate-700/80 transition-colors">
-                <div className="text-2xl mb-3">{f.icon}</div>
-                <h3 className="font-semibold text-slate-100 mb-1.5 text-sm">{f.title}</h3>
-                <p className="text-slate-500 text-xs leading-relaxed">{f.desc}</p>
-              </div>
+          <div className="grid gap-3 md:grid-cols-3">
+            {features.map((feature) => (
+              <article key={feature.number} className="rounded-xl border border-slate-800 bg-slate-900/65 p-6">
+                <p className="font-mono text-xs text-amber-200">{feature.number}</p>
+                <h3 className="mt-5 font-semibold text-slate-100">{feature.title}</h3>
+                <p className="mt-2 text-sm leading-6 text-slate-300">{feature.description}</p>
+              </article>
             ))}
           </div>
         </section>
+
+        {supplementaryTracks.length > 0 && (
+          <section id="supplementary" className="scroll-mt-8 border-t border-slate-800/80 py-16 sm:py-20">
+            <div className="mb-8">
+              <p className="mb-2 font-mono text-xs font-semibold uppercase tracking-[0.18em] text-cyan-200">03 / Additional study</p>
+              <h2 className="text-3xl font-semibold tracking-tight text-white">More tracks</h2>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {supplementaryTracks.map((track) => <TrackCard key={track.id} track={track} />)}
+            </div>
+          </section>
+        )}
       </main>
 
-      <footer className="relative z-10 border-t border-slate-800/60 py-8 text-center text-xs text-slate-600">
-        <p>Learning Platform — Built by <a href="https://ghanshyam-singh.me" target="_blank" rel="noopener noreferrer" className="text-violet-400 hover:text-violet-300">Ghanshyam Singh</a>.</p>
+      <footer className="relative border-t border-slate-800/80">
+        <div className="mx-auto flex max-w-6xl flex-col gap-2 px-5 py-7 text-xs text-slate-400 sm:flex-row sm:items-center sm:justify-between sm:px-8">
+          <p>Learning Platform</p>
+          <a href="https://ghanshyam-singh.me" target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-cyan-200">
+            Built by Ghanshyam Singh
+          </a>
+        </div>
       </footer>
     </div>
   );

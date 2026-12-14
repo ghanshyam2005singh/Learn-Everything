@@ -64,6 +64,7 @@ export interface Project {
   slug: string;
   title: string;
   description: string;
+  phase?: string;
   difficulty: Difficulty;
   estimatedTime: string;
   techStack: string[];

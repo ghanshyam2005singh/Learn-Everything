@@ -18,26 +18,20 @@ export default function InterviewPage() {
   const filtered = filter === 'all' ? questions : questions.filter((q) => q.difficulty === filter);
 
   function toggle(i: number) {
-    if (practiceMode) {
-      setOpen((prev) => {
-        const next = new Set(prev);
-        next.has(i) ? next.delete(i) : next.add(i);
-        return next;
-      });
-    } else {
-      setOpen((prev) => {
-        const next = new Set(prev);
-        next.has(i) ? next.delete(i) : next.add(i);
-        return next;
-      });
-    }
+    setOpen((prev) => {
+      const next = new Set(prev);
+      if (next.has(i)) next.delete(i);
+      else next.add(i);
+      return next;
+    });
   }
 
   return (
     <div>
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-white mb-2">Interview Prep</h1>
-        <p className="text-slate-400">{questions.length} questions with detailed answers. Toggle Practice Mode to hide answers.</p>
+        <p className="mb-2 font-mono text-xs font-semibold uppercase tracking-[0.18em] text-cyan-200">Explain what you know</p>
+        <h1 className="mb-2 text-3xl font-semibold tracking-tight text-white">Interview Prep</h1>
+        <p className="text-slate-300">{questions.length} questions with detailed answers. Toggle Practice Mode to hide answers.</p>
       </div>
 
       {/* Controls */}
@@ -45,7 +39,7 @@ export default function InterviewPage() {
         <div className="flex items-center gap-2">
           <button
             onClick={() => setFilter('all')}
-            className={`px-3 py-1.5 text-xs rounded-lg transition-colors ${filter === 'all' ? 'bg-violet-600 text-white' : 'bg-slate-800 text-slate-400 hover:text-slate-200'}`}
+            className={`rounded-lg px-3 py-1.5 text-xs transition-colors ${filter === 'all' ? 'bg-cyan-300 text-slate-950' : 'border border-slate-700 bg-slate-900 text-slate-300 hover:text-white'}`}
           >
             All ({questions.length})
           </button>
@@ -55,7 +49,7 @@ export default function InterviewPage() {
               <button
                 key={d}
                 onClick={() => setFilter(d)}
-                className={`px-3 py-1.5 text-xs rounded-lg transition-colors ${filter === d ? 'bg-violet-600 text-white' : 'bg-slate-800 text-slate-400 hover:text-slate-200'}`}
+                className={`rounded-lg px-3 py-1.5 text-xs transition-colors ${filter === d ? 'bg-cyan-300 text-slate-950' : 'border border-slate-700 bg-slate-900 text-slate-300 hover:text-white'}`}
               >
                 {d} ({count})
               </button>
@@ -64,43 +58,43 @@ export default function InterviewPage() {
         </div>
         <button
           onClick={() => { setPracticeMode((m) => !m); setOpen(new Set()); }}
-          className={`px-4 py-1.5 text-xs font-semibold rounded-lg transition-colors ${practiceMode ? 'bg-yellow-500/20 text-yellow-300 border border-yellow-500/30' : 'bg-slate-800 text-slate-400 hover:text-slate-200'}`}
+          className={`rounded-lg px-4 py-1.5 text-xs font-semibold transition-colors ${practiceMode ? 'border border-amber-300/40 bg-amber-300/10 text-amber-100' : 'border border-slate-700 bg-slate-900 text-slate-300 hover:text-white'}`}
         >
           {practiceMode ? '📖 Practice Mode ON' : '📝 Practice Mode'}
         </button>
       </div>
 
       {practiceMode && (
-        <div className="mb-4 p-3 bg-yellow-500/10 border border-yellow-500/20 rounded-xl text-xs text-yellow-300">
+        <div className="mb-4 rounded-xl border border-amber-300/25 bg-amber-300/[0.07] p-3 text-xs text-amber-100">
           Practice mode: answers are hidden. Click a question to reveal its answer.
         </div>
       )}
 
       <div className="space-y-3">
         {filtered.map((q, i) => (
-          <div key={i} className="border border-slate-700/60 rounded-xl overflow-hidden">
+          <div key={i} className="overflow-hidden rounded-xl border border-slate-800 bg-slate-900/55">
             <button
               onClick={() => toggle(i)}
-              className="w-full flex items-start justify-between px-4 py-4 text-left hover:bg-slate-800/40 transition-colors"
+              className="flex w-full items-start justify-between px-4 py-4 text-left transition-colors hover:bg-slate-800/70"
             >
               <div className="flex items-start gap-3 flex-1">
                 <Badge variant={q.difficulty}>{q.difficulty}</Badge>
-                <span className="text-slate-200 text-sm leading-relaxed">{q.question}</span>
+                <span className="text-sm leading-relaxed text-slate-100">{q.question}</span>
               </div>
               <span className="text-slate-500 flex-shrink-0 ml-3 mt-0.5">{open.has(i) ? '▲' : '▼'}</span>
             </button>
             {open.has(i) && (
-              <div className="border-t border-slate-700/60 px-4 py-4 bg-slate-900/40 space-y-3">
+              <div className="space-y-3 border-t border-slate-800 bg-slate-950/35 px-4 py-4">
                 <p className="text-slate-300 text-sm leading-relaxed">{q.answer}</p>
                 {q.tip && (
-                  <p className="text-violet-400 text-xs">💡 {q.tip}</p>
+                  <p className="text-amber-200 text-xs">💡 {q.tip}</p>
                 )}
                 {q.followUp && q.followUp.length > 0 && (
                   <div>
-                    <p className="text-xs text-slate-500 mb-1">Follow-up:</p>
+                    <p className="mb-1 text-xs text-slate-300">Follow-up:</p>
                     <ul className="space-y-0.5">
                       {q.followUp.map((fu, j) => (
-                        <li key={j} className="text-xs text-slate-400">• {fu}</li>
+                        <li key={j} className="text-xs text-slate-300">• {fu}</li>
                       ))}
                     </ul>
                   </div>

@@ -3,11 +3,10 @@
 import { useState, useRef, useEffect } from 'react';
 
 interface FloatingActionButtonProps {
-  onOpenAI: () => void;
   onOpenNotes: () => void;
 }
 
-export function FloatingActionButton({ onOpenAI, onOpenNotes }: FloatingActionButtonProps) {
+export function FloatingActionButton({ onOpenNotes }: FloatingActionButtonProps) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -20,11 +19,6 @@ export function FloatingActionButton({ onOpenAI, onOpenNotes }: FloatingActionBu
     document.addEventListener('mousedown', handleClick);
     return () => document.removeEventListener('mousedown', handleClick);
   }, []);
-
-  function handleAI() {
-    setOpen(false);
-    onOpenAI();
-  }
 
   function handleNotes() {
     setOpen(false);
@@ -62,19 +56,6 @@ export function FloatingActionButton({ onOpenAI, onOpenNotes }: FloatingActionBu
           Notes
         </button>
 
-        <button
-          onClick={handleAI}
-          className="flex items-center gap-2.5 pl-3 pr-4 py-2 bg-[#0f172a] border border-slate-700/70 rounded-full text-sm font-medium text-slate-200 hover:bg-slate-800 hover:border-slate-600 transition-colors shadow-xl shadow-black/40 focus:outline-none focus:ring-2 focus:ring-violet-500/50 whitespace-nowrap"
-          tabIndex={open ? 0 : -1}
-          aria-label="Open AI Assistant"
-        >
-          <span className="flex items-center justify-center w-6 h-6 rounded-full bg-violet-500/15 text-violet-400 shrink-0">
-            <svg width="12" height="12" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24">
-              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-            </svg>
-          </span>
-          AI Assistant
-        </button>
       </div>
 
       {/* Main FAB button */}

@@ -94,6 +94,7 @@ function TopicLink({ num, slug, title, type, difficulty }: { num: number; slug: 
   return (
     <Link
       href={`/dsa/topic/${slug}`}
+      prefetch={false}
       className={`block px-3 py-1.5 rounded text-xs transition-colors ${
         isActive
           ? 'bg-indigo-100 text-indigo-800 dark:bg-indigo-900/50 dark:text-indigo-200 font-medium'
@@ -134,7 +135,7 @@ export default function DSASidebar({ sections }: Props) {
   return (
     <aside className="w-72 shrink-0 bg-white dark:bg-gray-900 border-r border-gray-200 dark:border-gray-800 flex flex-col h-full overflow-hidden">
       <div className="p-4 border-b border-gray-200 dark:border-gray-800 shrink-0">
-        <Link href="/" className="flex items-center gap-2">
+        <Link href="/" prefetch={false} className="flex items-center gap-2">
           <img src="/favicon.ico" alt="Logo" className="w-7 h-7 rounded-lg" />
           <div>
             <p className="font-bold text-gray-900 dark:text-white text-sm">DSA Mastery</p>
@@ -146,6 +147,7 @@ export default function DSASidebar({ sections }: Props) {
       <nav className="flex-1 overflow-y-auto p-3 space-y-0.5">
         <Link
           href="/dsa"
+          prefetch={false}
           className={`flex items-center gap-2 px-3 py-2 rounded-lg text-sm transition-colors ${
             pathname === '/dsa'
               ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300 font-medium'
@@ -169,6 +171,7 @@ export default function DSASidebar({ sections }: Props) {
       <div className="px-4 py-3 border-t border-gray-200 dark:border-gray-800 shrink-0">
         <Link
           href="/"
+          prefetch={false}
           className="text-[11px] text-gray-500 dark:text-gray-500 hover:text-gray-800 dark:hover:text-gray-300 transition-colors flex items-center gap-1.5"
         >
           ← Back to Home

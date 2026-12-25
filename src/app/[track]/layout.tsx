@@ -2,7 +2,7 @@ import { getChallenges, getInterviewQuestions, getLessons, getProjects } from '@
 import { TrackLayout } from '@/components/layout/TrackLayout';
 import { notFound } from 'next/navigation';
 
-const VALID_TRACKS = ['javascript', 'typescript', 'databases', 'devops', 'system-design', 'nodejs', 'nextjs', 'react', 'webdev', 'placement', 'behavioral', 'ai-engineering', 'engineering-practice'];
+const VALID_TRACKS = ['javascript', 'typescript', 'databases', 'operating-systems', 'dbms', 'oops', 'computer-networks', 'devops', 'system-design', 'nodejs', 'nextjs', 'react', 'webdev', 'placement', 'behavioral', 'ai-engineering', 'engineering-practice'];
 
 export function generateStaticParams() {
   return VALID_TRACKS.map((track) => ({ track }));

@@ -3,7 +3,7 @@ import { ChallengeClient } from './ChallengeClient';
 import { notFound } from 'next/navigation';
 
 export function generateStaticParams() {
-  const tracks = ['javascript', 'typescript', 'databases', 'devops', 'system-design', 'nodejs', 'nextjs', 'react', 'placement', 'webdev', 'behavioral', 'ai-engineering'];
+  const tracks = ['javascript', 'typescript', 'databases', 'operating-systems', 'dbms', 'oops', 'computer-networks', 'devops', 'system-design', 'nodejs', 'nextjs', 'react', 'placement', 'webdev', 'behavioral', 'ai-engineering'];
   return tracks.flatMap((track) =>
     getChallenges(track).map((c) => ({ track, slug: c.slug }))
   );

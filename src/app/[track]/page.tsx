@@ -5,7 +5,11 @@ import { notFound } from 'next/navigation';
 const TRACK_META: Record<string, { name: string; icon: string; color: string }> = {
   javascript:       { name: 'JavaScript',                  icon: 'JS',  color: 'from-yellow-500 to-amber-500'   },
   nodejs:           { name: 'Node.js',                     icon: 'ND',  color: 'from-green-600 to-emerald-600'  },
-  'system-design':  { name: 'System Design',               icon: 'SD',  color: 'from-teal-500 to-cyan-600'      },
+  'system-design':  { name: 'System Design (HLD, LLD)',     icon: 'SD',  color: 'from-teal-500 to-cyan-600'      },
+  'operating-systems': { name: 'Operating Systems',       icon: 'OS',  color: 'from-emerald-500 to-teal-600'   },
+  dbms:             { name: 'DBMS Fundamentals',           icon: 'DB',  color: 'from-blue-500 to-indigo-600'    },
+  oops:             { name: 'Object-Oriented Programming', icon: 'OO',  color: 'from-fuchsia-500 to-purple-600' },
+  'computer-networks': { name: 'Computer Networks',        icon: 'CN',  color: 'from-cyan-500 to-blue-600'      },
   databases:        { name: 'Databases',                   icon: 'DB',  color: 'from-sky-500 to-blue-600'       },
   dsa:              { name: 'DSA',                         icon: 'DS',  color: 'from-violet-500 to-purple-600'  },
   typescript:       { name: 'TypeScript',                  icon: 'TS',  color: 'from-blue-500 to-blue-600'      },
@@ -55,7 +59,7 @@ export default async function TrackOverviewPage({ params }: { params: Promise<{ 
         <p className="mb-2 font-mono text-xs font-semibold uppercase tracking-[0.18em] text-cyan-200">Learning path</p>
         <h1 className="mb-3 text-3xl font-semibold tracking-tight text-white sm:text-4xl">{meta.name} Track</h1>
         <p className="max-w-xl text-base leading-7 text-slate-300 sm:text-lg">
-          Everything you need to master {meta.name} — from your first variable to advanced patterns and interview prep.
+          Learn {meta.name} through guided lessons, practical examples, common mistakes, and interview-focused revision.
         </p>
 
         {firstLesson && (

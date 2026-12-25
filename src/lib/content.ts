@@ -8,6 +8,10 @@ import { interviewQuestions as systemDesignInterviewQuestions } from '@/content/
 import { interviewQuestions as typescriptInterviewQuestions } from '@/content/typescript/interview';
 import { interviewQuestions as nodejsInterviewQuestions } from '@/content/nodejs/interview';
 import { lessons as databaseLessons } from '@/content/databases/lessons';
+import { lessons as operatingSystemsLessons } from '@/content/operating-systems/lessons';
+import { lessons as dbmsLessons } from '@/content/dbms/lessons';
+import { lessons as oopsLessons } from '@/content/oops/lessons';
+import { lessons as computerNetworksLessons } from '@/content/computer-networks/lessons';
 import { challenges as databaseChallenges } from '@/content/databases/challenges';
 import { lessons as devopsLessons } from '@/content/devops/lessons';
 import { challenges as devopsChallenges } from '@/content/devops/challenges';
@@ -54,6 +58,10 @@ import type { Lesson, Challenge, Project, InterviewQuestion } from '@/types';
 export function getLessons(track: string): Lesson[] {
   if (track === 'javascript') return lessons;
   if (track === 'databases') return databaseLessons;
+  if (track === 'operating-systems') return operatingSystemsLessons;
+  if (track === 'dbms') return dbmsLessons;
+  if (track === 'oops') return oopsLessons;
+  if (track === 'computer-networks') return computerNetworksLessons;
   if (track === 'devops') return devopsLessons;
   if (track === 'system-design') return systemDesignLessons;
   if (track === 'typescript') return typescriptLessons;

@@ -25,7 +25,7 @@ const notes = [
 ];
 
 export default function AWSPage() {
-  const [selected, setSelected] = useState<(typeof notes)[0] | null>(null);
+  const [selected, setSelected] = useState<(typeof notes)[0] | null>(notes[0]);
 
   return (
     <div className="min-h-screen bg-slate-950 text-white">
@@ -55,9 +55,9 @@ export default function AWSPage() {
           </Link>
         </div>
 
-        <div className={`flex gap-6 ${selected ? 'items-start' : ''}`}>
+        <div className={`flex gap-6 ${selected ? 'flex-col items-start md:flex-row' : ''}`}>
           {/* Notes grid */}
-          <div className={`${selected ? 'w-72 shrink-0' : 'w-full'}`}>
+          <div className={`${selected ? 'w-full shrink-0 md:w-72' : 'w-full'}`}>
             <div className={`grid gap-3 ${selected ? 'grid-cols-1' : 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5'}`}>
               {notes.map((note) => (
                 <button
@@ -93,10 +93,17 @@ export default function AWSPage() {
                 </div>
                 <iframe
                   src={`/aws-notes/${encodeURIComponent(selected.file)}`}
-                  className="w-full rounded-xl border border-slate-700"
-                  style={{ height: 'calc(100vh - 160px)' }}
+                  className="h-[70vh] w-full rounded-xl border border-slate-700 md:h-[75vh]"
                   title={selected.title}
                 />
+                <a
+                  href={`/aws-notes/${encodeURIComponent(selected.file)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-3 inline-flex text-sm text-amber-200 underline underline-offset-4 hover:text-amber-100"
+                >
+                  Open PDF in a new tab
+                </a>
               </div>
             </div>
           )}

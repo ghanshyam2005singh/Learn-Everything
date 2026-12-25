@@ -1,4 +1,4 @@
-import type { DSASection } from '@/types/dsa';
+import type { DSASection, DSATopic } from '@/types/dsa';
 
 export const bstSection: DSASection = {
   id: 'bst', slug: 'bst',
@@ -11,7 +11,7 @@ export const bstSection: DSASection = {
       topics: [
         { id:'bst-intro', slug:'bst-intro', title:'Introduction to BST', type:'lesson', difficulty:'easy',
           introduction:'A Binary Search Tree (BST) has the property: all nodes in left subtree < current < all nodes in right subtree. Enables O(log N) search, insert, delete for balanced BSTs.',
-          theory:`**BST Property:** For any node N: left subtree values < N.val < right subtree values.\n\n**Inorder of BST = sorted array.** This is the key insight.\n\n**Operations:**\n- Search: compare and go left/right. O(H)\n- Insert: search to find position, insert. O(H)\n- Delete: 3 cases — leaf, one child, two children (replace with inorder successor)\n- Min/Max: go left/right till null\n\n**Height H:** O(log N) for balanced BST, O(N) worst case for degenerate (sorted input).\n\n**Self-balancing BSTs:** AVL tree (|balance|≤1), Red-Black tree (used in std::map). Both guarantee O(log N).`,
+          theory:`**BST Property:** For any node N: left subtree values < N.val < right subtree values.\n\n**Inorder of BST = sorted array.** This is the key insight.\n\n**Operations:**\n- Search: compare and go left/right. O(H)\n- Insert: search to find position, insert. O(H)\n- Delete: 3 cases — leaf, one child, two children (replace with inorder successor)\n- Min/Max: go left/right till null\n- **Successor:** the next larger value. If a right subtree exists, take its minimum; otherwise walk upward to the first ancestor reached from its left side. Predecessor is symmetric (maximum of left subtree, or first ancestor reached from its right side).\n\n**Height H:** O(log N) for balanced BST, O(N) worst case for degenerate (sorted input).\n\n**Self-balancing BSTs:** AVL tree (|balance|≤1), Red-Black tree (used in std::map). Both guarantee O(log N).`,
           codeExamples:[{title:'BST operations',language:'cpp',code:`struct TreeNode{int val;TreeNode*left,*right;};\n\nTreeNode* search(TreeNode*r,int x){\n    if(!r||r->val==x) return r;\n    if(x<r->val) return search(r->left,x);\n    return search(r->right,x);\n}\n\nTreeNode* insert(TreeNode*r,int x){\n    if(!r) return new TreeNode{x,nullptr,nullptr};\n    if(x<r->val) r->left=insert(r->left,x);\n    else r->right=insert(r->right,x);\n    return r;\n}\n\nTreeNode* findMin(TreeNode*r){\n    while(r->left) r=r->left; return r;\n}\n\nTreeNode* deleteNode(TreeNode*r,int x){\n    if(!r) return nullptr;\n    if(x<r->val) r->left=deleteNode(r->left,x);\n    else if(x>r->val) r->right=deleteNode(r->right,x);\n    else{\n        if(!r->left) return r->right;\n        if(!r->right) return r->left;\n        TreeNode*succ=findMin(r->right);\n        r->val=succ->val;\n        r->right=deleteNode(r->right,succ->val);\n    }\n    return r;\n}`}],
           keyTakeaways:['BST inorder = sorted sequence.','BST ops: O(log N) balanced, O(N) skewed.','Delete: replace with inorder successor (smallest in right subtree).'] },
         { id:'bst-search', slug:'bst-search', title:'Search in a BST', type:'problem', difficulty:'easy', pattern:'BST',
@@ -97,3 +97,25 @@ export const bstSection: DSASection = {
     },
   ],
 };
+
+const bstProblem = (
+  id: string, title: string, difficulty: DSATopic['difficulty'], statement: string,
+  input: string, output: string, idea: string, steps: string[], time: string, space: string, code: string,
+): DSATopic => ({
+  id, slug: id, title, type: 'problem', difficulty, pattern: 'Binary Search Tree',
+  problemStatement: statement, examples: [{ input, output }],
+  approaches: [{ name: 'Use the BST ordering invariant', intuition: idea, steps, complexity: { time, space }, code }],
+  hints: [idea, ...steps.slice(0, 2)], solution: code,
+  leetcodeUrl: `https://leetcode.com/problems/${id}/`, keyTakeaways: [idea],
+});
+
+const bstChecklistProblems: DSATopic[] = [
+  bstProblem('minimum-absolute-difference-in-bst', 'Minimum Absolute Difference in BST', 'easy', 'Find the minimum absolute difference between values of any two distinct nodes in a BST.', 'root=[4,2,6,1,3]', '1', 'Inorder traversal lists BST values in sorted order, so the minimum gap occurs between adjacent values.', ['Traverse inorder.', 'Compare each value with its predecessor.', 'Return the smallest difference.'], 'O(n)', 'O(h)', `long long best=LLONG_MAX; long long prev=LLONG_MIN;\nvoid inorder(TreeNode* r){if(!r)return;inorder(r->left);if(prev!=LLONG_MIN)best=min(best,(long long)r->val-prev);prev=r->val;inorder(r->right);}\nint getMinimumDifference(TreeNode* root){best=LLONG_MAX;prev=LLONG_MIN;inorder(root);return (int)best;}`),
+  bstProblem('convert-sorted-array-to-binary-search-tree', 'Convert Sorted Array to Binary Search Tree', 'easy', 'Construct a height-balanced BST from a sorted array.', 'nums=[-10,-3,0,5,9]', '[0,-3,9,-10,null,5]', 'Choose the middle element as the root, then recursively build each half.', ['Base case: empty range gives null.', 'Create a node at the middle index.', 'Build left and right ranges around that index.'], 'O(n)', 'O(log n) recursion for balanced output', `TreeNode* build(vector<int>& a,int l,int r){if(l>r)return nullptr;int m=l+(r-l)/2;auto n=new TreeNode(a[m]);n->left=build(a,l,m-1);n->right=build(a,m+1,r);return n;}\nTreeNode* sortedArrayToBST(vector<int>& nums){return build(nums,0,(int)nums.size()-1);}`),
+  bstProblem('binary-search-tree-iterator', 'Binary Search Tree Iterator', 'medium', 'Implement next() and hasNext() for an iterator that yields BST values in ascending order.', 'BST=[7,3,15,null,null,9,20], calls=next(),next(),hasNext()', '3, 7, true', 'An explicit stack simulates the left spine of recursive inorder traversal without storing every value.', ['Initialize stack by pushing the root and its left chain.', 'next pops the smallest node and pushes the left chain of its right child.', 'hasNext checks whether the stack is nonempty.'], 'O(1) amortized next, O(n) total', 'O(h)', `class BSTIterator {\n    stack<TreeNode*> st;\n    void pushLeft(TreeNode* n){while(n){st.push(n);n=n->left;}}\npublic:\n    BSTIterator(TreeNode* root){pushLeft(root);}\n    int next(){auto n=st.top();st.pop();pushLeft(n->right);return n->val;}\n    bool hasNext(){return !st.empty();}\n};`),
+];
+const keepBstIds = new Set(['bst-search','insert-into-bst','delete-node-bst','validate-bst','lca-bst','recover-bst','kth-smallest-bst']);
+for (const subsection of bstSection.subsections ?? []) {
+  subsection.topics = subsection.topics.filter(topic => topic.type !== 'problem' || keepBstIds.has(topic.id));
+}
+bstSection.subsections?.find(section => section.id === 'bst-problems')?.topics.push(...bstChecklistProblems);

@@ -79,62 +79,9 @@ export const binarySearchSection: DSASection = {
           ],
           hints: ['Use lo + (hi-lo)/2 to avoid integer overflow.', 'The search space halves each iteration, giving O(log N).', 'Always include both lo and hi in the search range (lo <= hi).'],
           solution: `int search(vector<int>& nums, int target) { int lo=0,hi=nums.size()-1; while(lo<=hi){int m=lo+(hi-lo)/2;if(nums[m]==target)return m;nums[m]<target?lo=m+1:hi=m-1;} return -1; }`,
-        },
-        {
-          id: 'lower-bound',
-          slug: 'lower-bound',
-          title: 'Lower Bound',
-          type: 'problem',
-          difficulty: 'easy',
-          pattern: 'Binary Search',
-          conceptsRequired: ['arrays', 'binary search'],
-          approaches: [
-            {
-              name: 'Binary Search for First >= target',
-              intuition: 'Lower bound is the first index where arr[index] >= target. Binary search maintaining ans = hi+1 as default.',
-              steps: ['ans = n (default: not found).', 'While lo <= hi: if arr[mid] >= target: ans=mid, hi=mid-1. Else: lo=mid+1.', 'Return ans.'],
-              complexity: { time: 'O(log N)', space: 'O(1)' },
-              code: `int lowerBound(vector<int>& arr, int target) {
-    int lo = 0, hi = arr.size() - 1, ans = arr.size();
-    while (lo <= hi) {
-        int mid = lo + (hi - lo) / 2;
-        if (arr[mid] >= target) { ans = mid; hi = mid - 1; }
-        else lo = mid + 1;
-    }
-    return ans;
-}`,
-            },
-          ],
-          hints: ['Lower bound = first position where arr[i] >= target.', 'Keep updating ans whenever condition is met, then shrink the window left.', 'Default answer is n (beyond the array) when target is larger than all elements.'],
-          solution: `int lowerBound(vector<int>& a, int t){int lo=0,hi=a.size()-1,ans=a.size();while(lo<=hi){int m=lo+(hi-lo)/2;if(a[m]>=t){ans=m;hi=m-1;}else lo=m+1;}return ans;}`,
-        },
-        {
-          id: 'upper-bound',
-          slug: 'upper-bound',
-          title: 'Upper Bound',
-          type: 'problem',
-          difficulty: 'easy',
-          pattern: 'Binary Search',
-          conceptsRequired: ['arrays', 'binary search'],
-          approaches: [
-            {
-              name: 'Binary Search for First > target',
-              intuition: 'Upper bound is the first index where arr[index] > target.',
-              steps: ['ans = n.', 'While lo <= hi: if arr[mid] > target: ans=mid, hi=mid-1. Else: lo=mid+1.', 'Return ans.'],
-              complexity: { time: 'O(log N)', space: 'O(1)' },
-              code: `int upperBound(vector<int>& arr, int target) {
-    int lo = 0, hi = arr.size() - 1, ans = arr.size();
-    while (lo <= hi) {
-        int mid = lo + (hi - lo) / 2;
-        if (arr[mid] > target) { ans = mid; hi = mid - 1; }
-        else lo = mid + 1;
-    }
-    return ans;
-}`,
-            },
-          ],
-          hints: ['Upper bound = first position where arr[i] > target (strictly greater).', 'The only difference from lower bound is the condition: > instead of >=.', 'Elements in [lower_bound, upper_bound) are equal to target.'],
-          solution: `int upperBound(vector<int>&a,int t){int lo=0,hi=a.size()-1,ans=a.size();while(lo<=hi){int m=lo+(hi-lo)/2;if(a[m]>t){ans=m;hi=m-1;}else lo=m+1;}return ans;}`,
+
+          problemStatement: "Given a sorted integer array and a target, return the target index if present or -1 otherwise.",
+          examples: [{ input: "nums = [-1,0,3,5,9,12], target = 9", output: "4" }]
         },
         {
           id: 'search-insert-position',
@@ -164,43 +111,9 @@ export const binarySearchSection: DSASection = {
           ],
           hints: ['This is exactly the lower bound problem.', 'If target exists, return its index. If not, return where it would be inserted.', 'The answer is the first index where nums[i] >= target.'],
           solution: `int searchInsert(vector<int>&a,int t){int lo=0,hi=a.size()-1,ans=a.size();while(lo<=hi){int m=lo+(hi-lo)/2;if(a[m]>=t){ans=m;hi=m-1;}else lo=m+1;}return ans;}`,
-        },
-        {
-          id: 'floor-and-ceil',
-          slug: 'floor-and-ceil',
-          title: 'Floor and Ceil in Sorted Array',
-          type: 'problem',
-          difficulty: 'easy',
-          pattern: 'Binary Search',
-          conceptsRequired: ['arrays', 'binary search'],
-          approaches: [
-            {
-              name: 'Two Separate Binary Searches',
-              intuition: 'Floor = largest element <= target (search from right). Ceil = smallest element >= target (lower bound).',
-              steps: ['For floor: track ans when arr[mid] <= target, move right.', 'For ceil: track ans when arr[mid] >= target, move left.'],
-              complexity: { time: 'O(log N)', space: 'O(1)' },
-              code: `pair<int,int> floorCeil(vector<int>& arr, int target) {
-    int lo = 0, hi = arr.size() - 1, floor = -1, ceil = -1;
-    // Floor
-    int l = lo, r = hi;
-    while (l <= r) {
-        int mid = l + (r - l) / 2;
-        if (arr[mid] <= target) { floor = arr[mid]; l = mid + 1; }
-        else r = mid - 1;
-    }
-    // Ceil
-    l = lo; r = hi;
-    while (l <= r) {
-        int mid = l + (r - l) / 2;
-        if (arr[mid] >= target) { ceil = arr[mid]; r = mid - 1; }
-        else l = mid + 1;
-    }
-    return {floor, ceil};
-}`,
-            },
-          ],
-          hints: ['Floor is the largest value <= target; ceil is the smallest value >= target.', 'Run two independent binary searches.', 'Floor moves the window right when condition is met; ceil moves left.'],
-          solution: `pair<int,int> floorCeil(vector<int>&a,int t){int l=0,r=a.size()-1,fl=-1,cl=-1;while(l<=r){int m=l+(r-l)/2;if(a[m]<=t){fl=a[m];l=m+1;}else r=m-1;}l=0;r=a.size()-1;while(l<=r){int m=l+(r-l)/2;if(a[m]>=t){cl=a[m];r=m-1;}else l=m+1;}return{fl,cl};}`,
+
+          problemStatement: "Given a sorted array of distinct integers and a target, return its index if present or the index where it should be inserted to preserve order.",
+          examples: [{ input: "nums = [1,3,5,6], target = 2", output: "1" }]
         },
         {
           id: 'first-last-occurrence',
@@ -236,30 +149,9 @@ export const binarySearchSection: DSASection = {
           ],
           hints: ['Run two binary searches: one biased left (first), one biased right (last).', 'On finding the target, do not stop — narrow the window further.', 'First: narrow right (hi=mid-1). Last: narrow left (lo=mid+1).'],
           solution: `vector<int> searchRange(vector<int>&a,int t){auto f=[&](bool first){int lo=0,hi=a.size()-1,ans=-1;while(lo<=hi){int m=lo+(hi-lo)/2;if(a[m]==t){ans=m;first?hi=m-1:lo=m+1;}else if(a[m]<t)lo=m+1;else hi=m-1;}return ans;};return{f(true),f(false)};}`,
-        },
-        {
-          id: 'count-occurrences',
-          slug: 'count-occurrences',
-          title: 'Count Occurrences in Sorted Array',
-          type: 'problem',
-          difficulty: 'easy',
-          pattern: 'Binary Search',
-          conceptsRequired: ['arrays', 'binary search'],
-          approaches: [
-            {
-              name: 'Upper Bound - Lower Bound',
-              intuition: 'Count = upperBound(target) - lowerBound(target). This gives the number of elements equal to target in O(log N).',
-              steps: ['Find lower bound (first >= target).', 'Find upper bound (first > target).', 'Return upperBound - lowerBound.'],
-              complexity: { time: 'O(log N)', space: 'O(1)' },
-              code: `int countOccurrences(vector<int>& arr, int target) {
-    auto lb = lower_bound(arr.begin(), arr.end(), target);
-    auto ub = upper_bound(arr.begin(), arr.end(), target);
-    return ub - lb;
-}`,
-            },
-          ],
-          hints: ['Count = last_occurrence - first_occurrence + 1.', 'Equivalently: upper_bound - lower_bound.', 'Both bounds can be found with binary search in O(log N) each.'],
-          solution: `int countOcc(vector<int>&a,int t){return upper_bound(a.begin(),a.end(),t)-lower_bound(a.begin(),a.end(),t);}`,
+
+          problemStatement: "Given a sorted array that may contain duplicates, return the first and last index of target, or [-1,-1] when absent.",
+          examples: [{ input: "nums = [5,7,7,8,8,10], target = 8", output: "[3,4]" }]
         },
         {
           id: 'search-rotated-1',
@@ -295,6 +187,9 @@ export const binarySearchSection: DSASection = {
           ],
           hints: ['One of the two halves is always sorted after a rotation.', 'Check if the left half is sorted: arr[lo] <= arr[mid].', 'If target falls in the sorted half, search there; otherwise search the other half.'],
           solution: `int search(vector<int>&a,int t){int lo=0,hi=a.size()-1;while(lo<=hi){int m=lo+(hi-lo)/2;if(a[m]==t)return m;if(a[lo]<=a[m]){if(t>=a[lo]&&t<a[m])hi=m-1;else lo=m+1;}else{if(t>a[m]&&t<=a[hi])lo=m+1;else hi=m-1;}}return -1;}`,
+
+          problemStatement: "Search for target in a sorted array rotated at an unknown pivot; values are distinct. Return its index or -1.",
+          examples: [{ input: "nums = [4,5,6,7,0,1,2], target = 0", output: "4" }]
         },
         {
           id: 'search-rotated-2',
@@ -331,6 +226,9 @@ export const binarySearchSection: DSASection = {
           ],
           hints: ['Duplicates break the "one half is always sorted" invariant.', 'When arr[lo] == arr[mid] == arr[hi], cannot determine sorted half — increment lo and decrement hi.', 'Worst case degenerates to O(N) when all elements are the same.'],
           solution: `bool search(vector<int>&a,int t){int lo=0,hi=a.size()-1;while(lo<=hi){int m=lo+(hi-lo)/2;if(a[m]==t)return true;if(a[lo]==a[m]&&a[m]==a[hi]){lo++;hi--;continue;}if(a[lo]<=a[m]){if(t>=a[lo]&&t<a[m])hi=m-1;else lo=m+1;}else{if(t>a[m]&&t<=a[hi])lo=m+1;else hi=m-1;}}return false;}`,
+
+          problemStatement: "Search for target in a sorted array rotated at an unknown pivot; duplicates may occur. Return whether target exists.",
+          examples: [{ input: "nums = [2,5,6,0,0,1,2], target = 0", output: "true" }]
         },
         {
           id: 'find-min-rotated',
@@ -361,65 +259,9 @@ export const binarySearchSection: DSASection = {
           ],
           hints: ['If the current segment is not rotated (arr[lo] <= arr[hi]), the minimum is arr[lo].', 'The minimum always lies in the unsorted half.', 'Track the candidate minimum whenever a sorted portion is found.'],
           solution: `int findMin(vector<int>&a){int lo=0,hi=a.size()-1,ans=INT_MAX;while(lo<=hi){if(a[lo]<=a[hi]){ans=min(ans,a[lo]);break;}int m=lo+(hi-lo)/2;if(a[lo]<=a[m]){ans=min(ans,a[lo]);lo=m+1;}else{ans=min(ans,a[m]);hi=m-1;}}return ans;}`,
-        },
-        {
-          id: 'count-rotations',
-          slug: 'count-rotations',
-          title: 'Count Rotations in Rotated Sorted Array',
-          type: 'problem',
-          difficulty: 'easy',
-          pattern: 'Binary Search on Rotated Array',
-          conceptsRequired: ['arrays', 'binary search'],
-          approaches: [
-            {
-              name: 'Find Index of Minimum Element',
-              intuition: 'The number of rotations equals the index of the minimum element. Find it with binary search.',
-              steps: ['Find the index of the minimum element (same as findMin but return index).', 'Return that index.'],
-              complexity: { time: 'O(log N)', space: 'O(1)' },
-              code: `int countRotations(vector<int>& arr) {
-    int lo = 0, hi = arr.size() - 1, idx = 0;
-    while (lo <= hi) {
-        if (arr[lo] <= arr[hi]) { if (arr[lo] < arr[idx]) idx = lo; break; }
-        int mid = lo + (hi - lo) / 2;
-        if (arr[lo] <= arr[mid]) { if (arr[lo] < arr[idx]) idx = lo; lo = mid + 1; }
-        else { if (arr[mid] < arr[idx]) idx = mid; hi = mid - 1; }
-    }
-    return idx;
-}`,
-            },
-          ],
-          hints: ['The rotation count equals the index of the minimum element.', 'Use the same binary search as findMin but return the index.', 'For 0 rotations, the array is fully sorted and the minimum is at index 0.'],
-          solution: `int countRotations(vector<int>&a){int lo=0,hi=a.size()-1,mi=0;while(lo<=hi){if(a[lo]<=a[hi]){if(a[lo]<a[mi])mi=lo;break;}int m=lo+(hi-lo)/2;if(a[lo]<=a[m]){if(a[lo]<a[mi])mi=lo;lo=m+1;}else{if(a[m]<a[mi])mi=m;hi=m-1;}}return mi;}`,
-        },
-        {
-          id: 'single-element-sorted',
-          slug: 'single-element-sorted',
-          title: 'Single Element in a Sorted Array',
-          type: 'problem',
-          difficulty: 'medium',
-          pattern: 'Binary Search / XOR',
-          conceptsRequired: ['arrays', 'binary search', 'bit manipulation'],
-          leetcodeUrl: 'https://leetcode.com/problems/single-element-in-a-sorted-array/',
-          approaches: [
-            {
-              name: 'Binary Search on Pair Index',
-              intuition: 'Before the single element, pairs occupy (even,odd) index positions. After it, pairs occupy (odd,even). Use this to determine which side the single element is on.',
-              steps: ['lo=0, hi=n-2 (work on even indices).', 'mid = lo+(hi-lo)/2. Make mid even if odd.', 'If arr[mid]==arr[mid+1]: single is to the right, lo=mid+2.', 'Else: single is at mid or left, hi=mid.', 'Return arr[lo].'],
-              complexity: { time: 'O(log N)', space: 'O(1)' },
-              code: `int singleNonDuplicate(vector<int>& nums) {
-    int lo = 0, hi = nums.size() - 1;
-    while (lo < hi) {
-        int mid = lo + (hi - lo) / 2;
-        if (mid % 2 == 1) mid--;
-        if (nums[mid] == nums[mid + 1]) lo = mid + 2;
-        else hi = mid;
-    }
-    return nums[lo];
-}`,
-            },
-          ],
-          hints: ['Before the single element: pair at even index pairs with index+1.', 'After the single element: pair at even index pairs with index-1.', 'Adjust mid to always be even to check which side the single element is on.'],
-          solution: `int singleNonDuplicate(vector<int>&a){int lo=0,hi=a.size()-1;while(lo<hi){int m=lo+(hi-lo)/2;if(m%2)m--;if(a[m]==a[m+1])lo=m+2;else hi=m;}return a[lo];}`,
+
+          problemStatement: "A sorted array of distinct values was rotated. Return its minimum element.",
+          examples: [{ input: "nums = [3,4,5,1,2]", output: "1" }]
         },
         {
           id: 'find-peak-element',
@@ -449,7 +291,148 @@ export const binarySearchSection: DSASection = {
           ],
           hints: ['If the slope is rising at mid (arr[mid] < arr[mid+1]), the peak must be to the right.', 'If falling, the peak is at mid or to the left.', 'The boundary condition guarantees a peak always exists (imaginary -inf at both ends).'],
           solution: `int findPeakElement(vector<int>&a){int lo=0,hi=a.size()-1;while(lo<hi){int m=lo+(hi-lo)/2;if(a[m]<a[m+1])lo=m+1;else hi=m;}return lo;}`,
+
+          problemStatement: "Return any index i whose value is greater than its neighbors. Treat missing boundary neighbors as negative infinity.",
+          examples: [{ input: "nums = [1,2,3,1]", output: "2" }]
         },
+        {
+          "id": "first-bad-version",
+          "slug": "first-bad-version",
+          "title": "First Bad Version",
+          "type": "problem",
+          "difficulty": "easy",
+          "pattern": "Binary Search on a Monotonic Predicate",
+          "conceptsRequired": [
+            "binary search",
+            "monotonic predicate"
+          ],
+          "problemStatement": "Versions are numbered 1 through n. Once a version is bad, every later version is bad. Using the isBadVersion API, return the first bad version.",
+          "examples": [
+            {
+              "input": "n = 5, first bad = 4",
+              "output": "4",
+              "explanation": "Versions 4 and 5 are bad, so the boundary is version 4."
+            }
+          ],
+          "leetcodeUrl": "https://leetcode.com/problems/first-bad-version/",
+          "approaches": [
+            {
+              "name": "Lower-bound binary search",
+              "intuition": "The API result changes once from false to true. Binary search locates that transition boundary.",
+              "steps": [
+                "Search inclusive range [1,n].",
+                "If mid is bad, keep it and search left.",
+                "If mid is good, discard mid and everything left.",
+                "Return lo when lo equals hi."
+              ],
+              "complexity": {
+                "time": "O(log N)",
+                "space": "O(1)"
+              },
+              "code": "int firstBadVersion(int n) { int lo=1, hi=n; while(lo<hi) { int mid=lo+(hi-lo)/2; if(isBadVersion(mid)) hi=mid; else lo=mid+1; } return lo; }"
+            }
+          ],
+          "hints": [
+            "Treat isBadVersion as a monotonic predicate.",
+            "A bad mid remains a candidate, so set hi=mid."
+          ],
+          "solution": "int firstBadVersion(int n){int l=1,r=n;while(l<r){int m=l+(r-l)/2;if(isBadVersion(m))r=m;else l=m+1;}return l;}",
+          "keyTakeaways": [
+            "A sorted boundary can be found even when values are hidden behind a monotonic API."
+          ]
+        },
+        {
+          "id": "find-k-closest-elements",
+          "slug": "find-k-closest-elements",
+          "title": "Find K Closest Elements",
+          "type": "problem",
+          "difficulty": "medium",
+          "pattern": "Binary Search on a Window",
+          "conceptsRequired": [
+            "binary search",
+            "sorted arrays"
+          ],
+          "problemStatement": "Given a sorted array and integers k and x, return the k values closest to x in ascending order. If distances tie, prefer the smaller values.",
+          "examples": [
+            {
+              "input": "arr = [1,2,3,4,5], k = 4, x = 3",
+              "output": "[1,2,3,4]",
+              "explanation": "The contiguous length-4 window starting at 1 is preferred in the tie."
+            }
+          ],
+          "leetcodeUrl": "https://leetcode.com/problems/find-k-closest-elements/",
+          "approaches": [
+            {
+              "name": "Search the window start",
+              "intuition": "The selected k values form a contiguous window. Compare the value just outside its left edge with the value just beyond its right edge to move toward the better window.",
+              "steps": [
+                "Possible window starts are [0,n-k].",
+                "Compare x-arr[mid] and arr[mid+k]-x.",
+                "If the left edge is farther, shift right; otherwise keep the left half.",
+                "Return the window beginning at lo."
+              ],
+              "complexity": {
+                "time": "O(log(N-K)+K)",
+                "space": "O(K) for output"
+              },
+              "code": "vector<int> findClosestElements(vector<int>& a,int k,int x){int l=0,r=(int)a.size()-k;while(l<r){int m=l+(r-l)/2;if(x-a[m]>a[m+k]-x)l=m+1;else r=m;}return vector<int>(a.begin()+l,a.begin()+l+k);}"
+            }
+          ],
+          "hints": [
+            "Binary-search window positions rather than individual values.",
+            "Use a strict greater-than so ties retain the smaller, left-side values."
+          ],
+          "solution": "vector<int> findClosestElements(vector<int>&a,int k,int x){int l=0,r=(int)a.size()-k;while(l<r){int m=l+(r-l)/2;if(x-a[m]>a[m+k]-x)l=m+1;else r=m;}return vector<int>(a.begin()+l,a.begin()+l+k);}",
+          "keyTakeaways": [
+            "A fixed-size optimal segment can itself be the binary-search answer."
+          ]
+        },
+        {
+          "id": "find-in-mountain-array",
+          "slug": "find-in-mountain-array",
+          "title": "Find in Mountain Array",
+          "type": "problem",
+          "difficulty": "hard",
+          "pattern": "Peak Search + Binary Search",
+          "conceptsRequired": [
+            "binary search",
+            "mountain array"
+          ],
+          "problemStatement": "A mountain array strictly increases to one peak, then strictly decreases. Using MountainArray.get and length, return the smallest index whose value equals target, or -1.",
+          "examples": [
+            {
+              "input": "mountain = [1,2,3,4,5,3,1], target = 3",
+              "output": "2",
+              "explanation": "The value appears on both slopes; the ascending-side match has the smaller index."
+            }
+          ],
+          "leetcodeUrl": "https://leetcode.com/problems/find-in-mountain-array/",
+          "approaches": [
+            {
+              "name": "Find peak and search each slope",
+              "intuition": "The peak divides the mountain into two sorted ranges. Search the increasing range first, then the decreasing range.",
+              "steps": [
+                "Binary search for the peak using adjacent slope comparisons.",
+                "Search indices [0,peak] in ascending order.",
+                "If absent, search [peak+1,n-1] in descending order.",
+                "Return the first match or -1."
+              ],
+              "complexity": {
+                "time": "O(log N) API calls",
+                "space": "O(1)"
+              },
+              "code": "int findInMountainArray(int target, MountainArray& a){int n=a.length(),l=0,r=n-1;while(l<r){int m=l+(r-l)/2;if(a.get(m)<a.get(m+1))l=m+1;else r=m;}int p=l;l=0;r=p;while(l<=r){int m=l+(r-l)/2,v=a.get(m);if(v==target)return m;if(v<target)l=m+1;else r=m-1;}l=p+1;r=n-1;while(l<=r){int m=l+(r-l)/2,v=a.get(m);if(v==target)return m;if(v>target)l=m+1;else r=m-1;}return -1;}"
+            }
+          ],
+          "hints": [
+            "Locate the peak to separate the two sorted portions.",
+            "Search ascending first to guarantee the smallest matching index."
+          ],
+          "solution": "int findInMountainArray(int t,MountainArray& a){int n=a.length(),l=0,r=n-1;while(l<r){int m=l+(r-l)/2;if(a.get(m)<a.get(m+1))l=m+1;else r=m;}int p=l;l=0;r=p;while(l<=r){int m=l+(r-l)/2,v=a.get(m);if(v==t)return m;if(v<t)l=m+1;else r=m-1;}l=p+1;r=n-1;while(l<=r){int m=l+(r-l)/2,v=a.get(m);if(v==t)return m;if(v>t)l=m+1;else r=m-1;}return -1;}",
+          "keyTakeaways": [
+            "For repeated values on opposite slopes, search the ascending side first."
+          ]
+        }
       ],
     },
     {
@@ -484,45 +467,9 @@ export const binarySearchSection: DSASection = {
           ],
           hints: ['Search for the largest integer whose square is <= x.', 'Use long to avoid overflow when computing mid*mid.', 'The search space is [0, x].'],
           solution: `int mySqrt(int x){long lo=0,hi=x,ans=0;while(lo<=hi){long m=lo+(hi-lo)/2;if(m*m<=x){ans=m;lo=m+1;}else hi=m-1;}return ans;}`,
-        },
-        {
-          id: 'nth-root',
-          slug: 'nth-root',
-          title: 'Nth Root of a Number',
-          type: 'problem',
-          difficulty: 'medium',
-          pattern: 'Binary Search on Answer',
-          conceptsRequired: ['binary search', 'math'],
-          approaches: [
-            {
-              name: 'Binary Search on [1..m]',
-              intuition: 'Binary search on potential answer. Compute mid^n and compare with m. Avoid overflow by checking during multiplication.',
-              steps: ['lo=1, hi=m.', 'mid^n < m: lo=mid+1. mid^n == m: return mid. mid^n > m: hi=mid-1.', 'Return -1 if no exact integer root.'],
-              complexity: { time: 'O(N log M)', space: 'O(1)' },
-              code: `// Returns -1 if no exact integer nth root exists
-int nthRoot(int n, long long m) {
-    auto power = [&](long long base, int exp, long long limit) -> long long {
-        long long res = 1;
-        for (int i = 0; i < exp; i++) {
-            res *= base;
-            if (res > limit) return limit + 1;
-        }
-        return res;
-    };
-    long long lo = 1, hi = m;
-    while (lo <= hi) {
-        long long mid = lo + (hi - lo) / 2;
-        long long val = power(mid, n, m);
-        if (val == m) return mid;
-        else if (val < m) lo = mid + 1;
-        else hi = mid - 1;
-    }
-    return -1;
-}`,
-            },
-          ],
-          hints: ['Search space is [1..m]. For each candidate mid, check if mid^n == m.', 'Use a safe power function that returns early to avoid overflow.', 'If mid^n < m search right; if > m search left; if == m return mid.'],
-          solution: `int nthRoot(int n,long long m){auto pw=[&](long long b,int e,long long lim)->long long{long long r=1;for(int i=0;i<e;i++){r*=b;if(r>lim)return lim+1;}return r;};long long lo=1,hi=m;while(lo<=hi){long long mid=lo+(hi-lo)/2;long long v=pw(mid,n,m);if(v==m)return mid;else if(v<m)lo=mid+1;else hi=mid-1;}return -1;}`,
+
+          problemStatement: "Given a non-negative integer x, return floor(sqrt(x)) without using a built-in square-root function.",
+          examples: [{ input: "x = 8", output: "2" }]
         },
         {
           id: 'koko-eating-bananas',
@@ -554,77 +501,9 @@ int nthRoot(int n, long long m) {
           ],
           hints: ['Binary search on the answer: the eating speed k.', 'The feasibility check: for speed k, hours = sum(ceil(pile/k)).', 'If feasible, try a smaller speed (search left). Otherwise search right.'],
           solution: `int minEatingSpeed(vector<int>&p,int h){int lo=1,hi=*max_element(p.begin(),p.end());while(lo<hi){int m=lo+(hi-lo)/2;long long hr=0;for(int x:p)hr+=(x+m-1)/m;if(hr<=h)hi=m;else lo=m+1;}return lo;}`,
-        },
-        {
-          id: 'min-days-bouquets',
-          slug: 'min-days-bouquets',
-          title: 'Minimum Days to Make M Bouquets',
-          type: 'problem',
-          difficulty: 'medium',
-          pattern: 'Binary Search on Answer',
-          conceptsRequired: ['binary search', 'arrays'],
-          leetcodeUrl: 'https://leetcode.com/problems/minimum-number-of-days-to-make-m-bouquets/',
-          approaches: [
-            {
-              name: 'Binary Search on Days',
-              intuition: 'Binary search on the number of days. For a given day d, check if we can make m bouquets of k consecutive bloomed flowers.',
-              steps: ['lo=min(bloomDay), hi=max(bloomDay).', 'For each mid: count consecutive flowers bloomed by day mid. Count complete bouquets.', 'If bouquets>=m: try fewer days (hi=mid-1). Else: lo=mid+1.'],
-              complexity: { time: 'O(N log(max_day))', space: 'O(1)' },
-              code: `int minDays(vector<int>& bloomDay, int m, int k) {
-    long long need = (long long)m * k;
-    if (need > bloomDay.size()) return -1;
-    auto canMake = [&](int day) {
-        int bouquets = 0, consecutive = 0;
-        for (int d : bloomDay) {
-            if (d <= day) { if (++consecutive == k) { bouquets++; consecutive = 0; } }
-            else consecutive = 0;
-        }
-        return bouquets >= m;
-    };
-    int lo = *min_element(bloomDay.begin(), bloomDay.end());
-    int hi = *max_element(bloomDay.begin(), bloomDay.end());
-    while (lo < hi) {
-        int mid = lo + (hi - lo) / 2;
-        if (canMake(mid)) hi = mid;
-        else lo = mid + 1;
-    }
-    return lo;
-}`,
-            },
-          ],
-          hints: ['If total flowers n < m*k, it is impossible — return -1.', 'Binary search on the number of days between min and max of bloomDay.', 'For a given day, greedily count complete bouquets of k consecutive bloomed flowers.'],
-          solution: `int minDays(vector<int>&bd,int m,int k){if((long long)m*k>bd.size())return -1;auto ok=[&](int d){int b=0,c=0;for(int x:bd){if(x<=d){if(++c==k){b++;c=0;}}else c=0;}return b>=m;};int lo=*min_element(bd.begin(),bd.end()),hi=*max_element(bd.begin(),bd.end());while(lo<hi){int mid=lo+(hi-lo)/2;ok(mid)?hi=mid:lo=mid+1;}return lo;}`,
-        },
-        {
-          id: 'smallest-divisor',
-          slug: 'smallest-divisor',
-          title: 'Find the Smallest Divisor Given a Threshold',
-          type: 'problem',
-          difficulty: 'medium',
-          pattern: 'Binary Search on Answer',
-          conceptsRequired: ['binary search', 'arrays', 'math'],
-          leetcodeUrl: 'https://leetcode.com/problems/find-the-smallest-divisor-given-a-threshold/',
-          approaches: [
-            {
-              name: 'Binary Search on Divisor',
-              intuition: 'Binary search on the divisor from 1 to max(nums). For a given divisor d, the sum is sum(ceil(num/d)). Find the smallest d where this sum <= threshold.',
-              steps: ['lo=1, hi=max(nums).', 'For each mid: sum=sum(ceil(n/mid)).', 'If sum<=threshold: hi=mid. Else: lo=mid+1.', 'Return lo.'],
-              complexity: { time: 'O(N log(max_val))', space: 'O(1)' },
-              code: `int smallestDivisor(vector<int>& nums, int threshold) {
-    int lo = 1, hi = *max_element(nums.begin(), nums.end());
-    while (lo < hi) {
-        int mid = lo + (hi - lo) / 2;
-        int sum = 0;
-        for (int x : nums) sum += (x + mid - 1) / mid;
-        if (sum <= threshold) hi = mid;
-        else lo = mid + 1;
-    }
-    return lo;
-}`,
-            },
-          ],
-          hints: ['Binary search on the divisor value.', 'For divisor d, the sum = sum(ceil(nums[i]/d)).', 'Smaller divisor → larger sum. Find minimum divisor where sum <= threshold.'],
-          solution: `int smallestDivisor(vector<int>&a,int t){int lo=1,hi=*max_element(a.begin(),a.end());while(lo<hi){int m=lo+(hi-lo)/2,s=0;for(int x:a)s+=(x+m-1)/m;s<=t?hi=m:lo=m+1;}return lo;}`,
+
+          problemStatement: "Koko has piles of bananas and h hours. Find the minimum integer eating speed that lets her finish all piles within h hours.",
+          examples: [{ input: "piles = [3,6,7,11], h = 8", output: "4" }]
         },
         {
           id: 'capacity-ship-packages',
@@ -659,107 +538,9 @@ int nthRoot(int n, long long m) {
           ],
           hints: ['Lower bound of capacity = max single weight (must carry each package).', 'Upper bound = total weight (ship all in 1 day).', 'For a given capacity, greedily compute days needed.'],
           solution: `int shipWithinDays(vector<int>&w,int d){int lo=*max_element(w.begin(),w.end()),hi=accumulate(w.begin(),w.end(),0);while(lo<hi){int m=lo+(hi-lo)/2,days=1,cur=0;for(int x:w){if(cur+x>m){days++;cur=0;}cur+=x;}days<=d?hi=m:lo=m+1;}return lo;}`,
-        },
-        {
-          id: 'kth-missing-positive',
-          slug: 'kth-missing-positive',
-          title: 'Kth Missing Positive Number',
-          type: 'problem',
-          difficulty: 'easy',
-          pattern: 'Binary Search',
-          conceptsRequired: ['arrays', 'binary search', 'math'],
-          leetcodeUrl: 'https://leetcode.com/problems/kth-missing-positive-number/',
-          approaches: [
-            {
-              name: 'Binary Search on Index',
-              intuition: 'At index i, the number of missing positives is arr[i] - (i+1). Binary search for the first index where missing count >= k, then derive the kth missing.',
-              steps: ['lo=0, hi=n-1.', 'While lo<=hi: missing = arr[mid]-(mid+1).', 'If missing<k: lo=mid+1. Else: hi=mid-1.', 'Answer = lo+k (lo elements are less than answer, k more needed).'],
-              complexity: { time: 'O(log N)', space: 'O(1)' },
-              code: `int findKthPositive(vector<int>& arr, int k) {
-    int lo = 0, hi = arr.size() - 1;
-    while (lo <= hi) {
-        int mid = lo + (hi - lo) / 2;
-        if (arr[mid] - (mid + 1) < k) lo = mid + 1;
-        else hi = mid - 1;
-    }
-    return lo + k;
-}`,
-            },
-          ],
-          hints: ['At index i (0-based), missing count = arr[i] - (i+1).', 'Binary search for the insertion point where missing count first reaches k.', 'Answer = lo + k where lo is the result index after binary search.'],
-          solution: `int findKthPositive(vector<int>&a,int k){int lo=0,hi=a.size()-1;while(lo<=hi){int m=lo+(hi-lo)/2;if(a[m]-(m+1)<k)lo=m+1;else hi=m-1;}return lo+k;}`,
-        },
-        {
-          id: 'aggressive-cows',
-          slug: 'aggressive-cows',
-          title: 'Aggressive Cows (Maximize Minimum Distance)',
-          type: 'problem',
-          difficulty: 'hard',
-          pattern: 'Binary Search on Answer',
-          conceptsRequired: ['binary search', 'arrays', 'greedy'],
-          approaches: [
-            {
-              name: 'Binary Search on Minimum Distance',
-              intuition: 'Binary search on the minimum distance between any two cows. For a given distance d, greedily place cows: place first cow at stall[0], then the next cow at the first stall at least d away.',
-              steps: ['Sort stalls. lo=1, hi=stalls[n-1]-stalls[0].', 'For each mid: greedily place cows. If we can place all k cows: hi=mid-1 (try larger distance: ans=mid). Else: lo=mid+1.'],
-              complexity: { time: 'O(N log N + N log(max_dist))', space: 'O(1)' },
-              code: `int aggressiveCows(vector<int>& stalls, int k) {
-    sort(stalls.begin(), stalls.end());
-    int n = stalls.size();
-    auto canPlace = [&](int minDist) {
-        int count = 1, last = stalls[0];
-        for (int i = 1; i < n; i++) {
-            if (stalls[i] - last >= minDist) { count++; last = stalls[i]; }
-        }
-        return count >= k;
-    };
-    int lo = 1, hi = stalls[n-1] - stalls[0], ans = 1;
-    while (lo <= hi) {
-        int mid = lo + (hi - lo) / 2;
-        if (canPlace(mid)) { ans = mid; lo = mid + 1; }
-        else hi = mid - 1;
-    }
-    return ans;
-}`,
-            },
-          ],
-          hints: ['Sort the stalls first.', 'Binary search on the answer: minimum distance between cows.', 'Feasibility: greedily place cows maintaining at least the minimum distance.'],
-          solution: `int aggressiveCows(vector<int>&s,int k){sort(s.begin(),s.end());int n=s.size();auto ok=[&](int d){int c=1,last=s[0];for(int i=1;i<n;i++)if(s[i]-last>=d){c++;last=s[i];}return c>=k;};int lo=1,hi=s[n-1]-s[0],ans=1;while(lo<=hi){int m=lo+(hi-lo)/2;if(ok(m)){ans=m;lo=m+1;}else hi=m-1;}return ans;}`,
-        },
-        {
-          id: 'book-allocation',
-          slug: 'book-allocation',
-          title: 'Book Allocation Problem',
-          type: 'problem',
-          difficulty: 'hard',
-          pattern: 'Binary Search on Answer',
-          conceptsRequired: ['binary search', 'arrays', 'greedy'],
-          approaches: [
-            {
-              name: 'Binary Search on Maximum Pages',
-              intuition: 'Binary search on the maximum pages a student can read. For a given max, greedily assign books to students. Find the minimum such max.',
-              steps: ['lo=max(pages), hi=sum(pages).', 'For each mid: greedily assign; count students needed.', 'If students<=k: hi=mid (feasible, try smaller). Else: lo=mid+1.'],
-              complexity: { time: 'O(N log(sum))', space: 'O(1)' },
-              code: `int allocateBooks(vector<int>& pages, int k) {
-    if (k > pages.size()) return -1;
-    int lo = *max_element(pages.begin(), pages.end());
-    int hi = accumulate(pages.begin(), pages.end(), 0);
-    int ans = hi;
-    while (lo <= hi) {
-        int mid = lo + (hi - lo) / 2, students = 1, curPages = 0;
-        for (int p : pages) {
-            if (curPages + p > mid) { students++; curPages = 0; }
-            curPages += p;
-        }
-        if (students <= k) { ans = mid; hi = mid - 1; }
-        else lo = mid + 1;
-    }
-    return ans;
-}`,
-            },
-          ],
-          hints: ['Binary search on the answer: maximum pages allocated to a student.', 'The lower bound is max(pages) — each student must read at least the largest book.', 'For a given limit, greedily assign consecutive books to minimize students used.'],
-          solution: `int allocateBooks(vector<int>&p,int k){if(k>(int)p.size())return -1;int lo=*max_element(p.begin(),p.end()),hi=accumulate(p.begin(),p.end(),0),ans=hi;while(lo<=hi){int m=lo+(hi-lo)/2,s=1,c=0;for(int x:p){if(c+x>m){s++;c=0;}c+=x;}if(s<=k){ans=m;hi=m-1;}else lo=m+1;}return ans;}`,
+
+          problemStatement: "Find the minimum ship capacity that ships packages in order within the given number of days.",
+          examples: [{ input: "weights = [1,2,3,4,5,6,7,8,9,10], days = 5", output: "15" }]
         },
         {
           id: 'split-array-largest-sum',
@@ -794,179 +575,63 @@ int nthRoot(int n, long long m) {
           ],
           hints: ['Minimize the maximum subarray sum — binary search on the answer.', 'For a given maximum allowed sum, greedily split into minimum parts.', 'This is identical to the book allocation / painters partition problem.'],
           solution: `int splitArray(vector<int>&a,int k){int lo=*max_element(a.begin(),a.end()),hi=accumulate(a.begin(),a.end(),0);while(lo<hi){int m=lo+(hi-lo)/2,p=1,c=0;for(int x:a){if(c+x>m){p++;c=0;}c+=x;}p<=k?hi=m:lo=m+1;}return lo;}`,
+
+          problemStatement: "Split a non-negative array into k non-empty contiguous parts, minimizing the largest part sum.",
+          examples: [{ input: "nums = [7,2,5,10,8], k = 2", output: "18" }]
         },
         {
-          id: 'painters-partition',
-          slug: 'painters-partition',
-          title: "Painter's Partition Problem",
-          type: 'problem',
-          difficulty: 'hard',
-          pattern: 'Binary Search on Answer',
-          conceptsRequired: ['binary search', 'arrays', 'greedy'],
-          approaches: [
+          "id": "median-two-sorted-arrays",
+          "slug": "median-two-sorted-arrays",
+          "title": "Median of Two Sorted Arrays",
+          "type": "problem",
+          "difficulty": "hard",
+          "pattern": "Binary Search on Partition",
+          "conceptsRequired": [
+            "binary search",
+            "sorted arrays"
+          ],
+          "problemStatement": "Given two sorted arrays, find the median of their combined sorted values in O(log(min(m,n))) time.",
+          "examples": [
             {
-              name: 'Binary Search on Maximum Time',
-              intuition: 'Same structure as book allocation — minimize the maximum work assigned to any painter. Binary search on the answer.',
-              steps: ['lo=max(boards), hi=sum(boards).', 'Check: can k painters finish in mid time?', 'Greedy: assign boards greedily, count painters needed.'],
-              complexity: { time: 'O(N log(sum))', space: 'O(1)' },
-              code: `int paintersPartition(vector<int>& boards, int k) {
-    int lo = *max_element(boards.begin(), boards.end());
-    int hi = accumulate(boards.begin(), boards.end(), 0);
-    int ans = hi;
-    while (lo <= hi) {
-        int mid = lo + (hi - lo) / 2, painters = 1, cur = 0;
-        for (int b : boards) {
-            if (cur + b > mid) { painters++; cur = 0; }
-            cur += b;
+              "input": "nums1 = [1,3], nums2 = [2]",
+              "output": "2.0",
+              "explanation": "The merged order is [1,2,3], whose middle value is 2."
+            }
+          ],
+          "approaches": [
+            {
+              "name": "Binary-search a balanced partition",
+              "intuition": "Choose a cut in the shorter array and a complementary cut in the other. A valid partition has every left value <= every right value and contains half the total elements.",
+              "steps": [
+                "Binary search i in the shorter array; set j=(m+n+1)/2-i.",
+                "Read the four values around the cuts, using infinities at array boundaries.",
+                "If left A > right B, move i left; if left B > right A, move i right.",
+                "For a valid cut, return the max left value (odd length) or average of max-left and min-right (even length)."
+              ],
+              "complexity": {
+                "time": "O(log(min(M,N)))",
+                "space": "O(1)"
+              },
+              "code": "double findMedianSortedArrays(vector<int>& a,vector<int>& b){if(a.size()>b.size())return findMedianSortedArrays(b,a);int m=a.size(),n=b.size(),lo=0,hi=m;while(lo<=hi){int i=lo+(hi-lo)/2,j=(m+n+1)/2-i;int al=i? a[i-1]:INT_MIN, ar=i<m?a[i]:INT_MAX;int bl=j?b[j-1]:INT_MIN, br=j<n?b[j]:INT_MAX;if(al<=br&&bl<=ar){if((m+n)%2)return max(al,bl);return ((long long)max(al,bl)+min(ar,br))/2.0;}if(al>br)hi=i-1;else lo=i+1;}return 0.0;}"
+            }
+          ],
+          "hints": [
+            "Always binary-search the shorter array.",
+            "The left partition must contain (m+n+1)/2 values.",
+            "Use sentinels at the boundaries so edge cuts need no special branch."
+          ],
+          "solution": "double findMedianSortedArrays(vector<int>&a,vector<int>&b){if(a.size()>b.size())return findMedianSortedArrays(b,a);int m=a.size(),n=b.size(),l=0,r=m;while(l<=r){int i=l+(r-l)/2,j=(m+n+1)/2-i;int al=i?a[i-1]:INT_MIN,ar=i<m?a[i]:INT_MAX,bl=j?b[j-1]:INT_MIN,br=j<n?b[j]:INT_MAX;if(al<=br&&bl<=ar){if((m+n)%2)return max(al,bl);return ((long long)max(al,bl)+min(ar,br))/2.0;}if(al>br)r=i-1;else l=i+1;}return 0.0;}",
+          "leetcodeUrl": "https://leetcode.com/problems/median-of-two-sorted-arrays/",
+          "keyTakeaways": [
+            "The key is finding a partition, not merging both arrays."
+          ]
         }
-        if (painters <= k) { ans = mid; hi = mid - 1; }
-        else lo = mid + 1;
-    }
-    return ans;
-}`,
-            },
-          ],
-          hints: ['Painters partition = book allocation with different variable names.', 'Binary search on maximum time (maximum sum of any contiguous segment).', 'Feasibility: greedily assign boards, count painters needed.'],
-          solution: `int paintersPartition(vector<int>&b,int k){int lo=*max_element(b.begin(),b.end()),hi=accumulate(b.begin(),b.end(),0),ans=hi;while(lo<=hi){int m=lo+(hi-lo)/2,p=1,c=0;for(int x:b){if(c+x>m){p++;c=0;}c+=x;}if(p<=k){ans=m;hi=m-1;}else lo=m+1;}return ans;}`,
-        },
-        {
-          id: 'minimize-max-gas-station',
-          slug: 'minimize-max-gas-station',
-          title: 'Minimize Maximum Distance Between Gas Stations',
-          type: 'problem',
-          difficulty: 'hard',
-          pattern: 'Binary Search on Answer (floating point)',
-          conceptsRequired: ['binary search', 'arrays', 'greedy', 'math'],
-          approaches: [
-            {
-              name: 'Binary Search on Distance (Double)',
-              intuition: 'Binary search on the answer (a real number: maximum gap). For a given gap d, check if we can add at most k stations such that no gap exceeds d.',
-              steps: ['lo=0, hi=max gap between consecutive stations.', 'For mid: count stations needed = sum(floor((stations[i+1]-stations[i])/mid)) for each gap.', 'If count<=k: hi=mid. Else: lo=mid. Stop when hi-lo < 1e-6.'],
-              complexity: { time: 'O(N log(1/epsilon))', space: 'O(1)' },
-              code: `double minimiseMaxDistance(vector<int>& arr, int k) {
-    int n = arr.size();
-    double lo = 0, hi = 0;
-    for (int i = 1; i < n; i++) hi = max(hi, (double)(arr[i] - arr[i-1]));
-    for (int iter = 0; iter < 100; iter++) {
-        double mid = (lo + hi) / 2;
-        int cnt = 0;
-        for (int i = 1; i < n; i++)
-            cnt += (int)((arr[i] - arr[i-1]) / mid);
-        if (cnt <= k) hi = mid;
-        else lo = mid;
-    }
-    return hi;
-}`,
-            },
-          ],
-          hints: ['Binary search on a real-valued answer using 100 iterations for precision.', 'For a given max gap d, stations needed in gap g = floor(g/d).', 'Total stations needed <= k means d is feasible.'],
-          solution: `double minimiseMaxDistance(vector<int>&a,int k){int n=a.size();double lo=0,hi=0;for(int i=1;i<n;i++)hi=max(hi,(double)(a[i]-a[i-1]));for(int i=0;i<100;i++){double mid=(lo+hi)/2;int c=0;for(int j=1;j<n;j++)c+=(int)((a[j]-a[j-1])/mid);c<=k?hi=mid:lo=mid;}return hi;}`,
-        },
-        {
-          id: 'median-two-sorted-arrays',
-          slug: 'median-two-sorted-arrays',
-          title: 'Median of Two Sorted Arrays',
-          type: 'problem',
-          difficulty: 'hard',
-          pattern: 'Binary Search on Partition',
-          conceptsRequired: ['arrays', 'binary search', 'math'],
-          leetcodeUrl: 'https://leetcode.com/problems/median-of-two-sorted-arrays/',
-          approaches: [
-            {
-              name: 'Binary Search on Smaller Array Partition',
-              intuition: 'Partition both arrays such that the left halves combined form the smaller half of the merged array. Binary search on the partition index in the smaller array.',
-              steps: ['Ensure a is the smaller array (swap if needed).', 'Binary search on the cut in a: lo=0, hi=m.', 'cut1 = mid, cut2 = (m+n+1)/2 - cut1.', 'Compute l1,l2 (left sides) and r1,r2 (right sides).', 'If l1<=r2 && l2<=r1: found partition. Compute median.', 'If l1>r2: lo=mid+1 (move cut right). Else: hi=mid-1.'],
-              complexity: { time: 'O(log(min(M,N)))', space: 'O(1)' },
-              code: `double findMedianSortedArrays(vector<int>& a, vector<int>& b) {
-    if (a.size() > b.size()) return findMedianSortedArrays(b, a);
-    int m = a.size(), n = b.size();
-    int lo = 0, hi = m;
-    while (lo <= hi) {
-        int c1 = (lo + hi) / 2, c2 = (m + n + 1) / 2 - c1;
-        int l1 = c1 ? a[c1-1] : INT_MIN, l2 = c2 ? b[c2-1] : INT_MIN;
-        int r1 = c1 < m ? a[c1] : INT_MAX, r2 = c2 < n ? b[c2] : INT_MAX;
-        if (l1 <= r2 && l2 <= r1) {
-            if ((m + n) % 2 == 0) return (max(l1,l2) + min(r1,r2)) / 2.0;
-            return max(l1, l2);
-        }
-        if (l1 > r2) hi = c1 - 1;
-        else lo = c1 + 1;
-    }
-    return 0.0;
-}`,
-            },
-          ],
-          hints: ['Binary search on the partition of the smaller array.', 'A valid partition satisfies: max(left_a) <= min(right_b) AND max(left_b) <= min(right_a).', 'Use INT_MIN/INT_MAX as sentinels for out-of-bounds partitions.'],
-          solution: `double findMedianSortedArrays(vector<int>&a,vector<int>&b){if(a.size()>b.size())return findMedianSortedArrays(b,a);int m=a.size(),n=b.size(),lo=0,hi=m;while(lo<=hi){int c1=(lo+hi)/2,c2=(m+n+1)/2-c1,l1=c1?a[c1-1]:INT_MIN,l2=c2?b[c2-1]:INT_MIN,r1=c1<m?a[c1]:INT_MAX,r2=c2<n?b[c2]:INT_MAX;if(l1<=r2&&l2<=r1)return(m+n)%2?(double)max(l1,l2):(max(l1,l2)+min(r1,r2))/2.0;l1>r2?hi=c1-1:lo=c1+1;}return 0;}`,
-        },
-        {
-          id: 'kth-element-two-sorted',
-          slug: 'kth-element-two-sorted',
-          title: 'Kth Element of Two Sorted Arrays',
-          type: 'problem',
-          difficulty: 'hard',
-          pattern: 'Binary Search on Partition',
-          conceptsRequired: ['arrays', 'binary search'],
-          approaches: [
-            {
-              name: 'Binary Search on Partition',
-              intuition: 'Similar to median but find the kth element. Partition such that exactly k elements are in the left half combined.',
-              steps: ['Ensure a is smaller. Binary search cut1 in a.', 'cut2 = k - cut1.', 'Valid partition: l1<=r2 and l2<=r1. Answer = max(l1, l2).'],
-              complexity: { time: 'O(log(min(M,N)))', space: 'O(1)' },
-              code: `int kthElement(vector<int>& a, vector<int>& b, int k) {
-    if (a.size() > b.size()) return kthElement(b, a, k);
-    int m = a.size(), n = b.size();
-    int lo = max(0, k-n), hi = min(k, m);
-    while (lo <= hi) {
-        int c1 = (lo + hi) / 2, c2 = k - c1;
-        int l1 = c1 ? a[c1-1] : INT_MIN, l2 = c2 ? b[c2-1] : INT_MIN;
-        int r1 = c1 < m ? a[c1] : INT_MAX, r2 = c2 < n ? b[c2] : INT_MAX;
-        if (l1 <= r2 && l2 <= r1) return max(l1, l2);
-        if (l1 > r2) hi = c1 - 1;
-        else lo = c1 + 1;
-    }
-    return -1;
-}`,
-            },
-          ],
-          hints: ['Binary search on partition in smaller array; cut2 = k - cut1.', 'Valid partition: max(left) <= min(right) for both arrays cross-compared.', 'Answer is max(l1, l2) — the largest element in the combined left half.'],
-          solution: `int kthElement(vector<int>&a,vector<int>&b,int k){if(a.size()>b.size())return kthElement(b,a,k);int m=a.size(),n=b.size(),lo=max(0,k-n),hi=min(k,m);while(lo<=hi){int c1=(lo+hi)/2,c2=k-c1,l1=c1?a[c1-1]:INT_MIN,l2=c2?b[c2-1]:INT_MIN,r1=c1<m?a[c1]:INT_MAX,r2=c2<n?b[c2]:INT_MAX;if(l1<=r2&&l2<=r1)return max(l1,l2);l1>r2?hi=c1-1:lo=c1+1;}return -1;}`,
-        },
       ],
     },
     {
       id: 'bs-2d',
       title: 'BS on 2D Arrays',
       topics: [
-        {
-          id: 'row-max-ones',
-          slug: 'row-max-ones',
-          title: 'Row with Maximum Number of 1s',
-          type: 'problem',
-          difficulty: 'easy',
-          pattern: 'Binary Search on Each Row',
-          conceptsRequired: ['arrays', 'binary search', 'matrix'],
-          approaches: [
-            {
-              name: 'Binary Search Per Row',
-              intuition: 'Each row is sorted. Use lower_bound to find the first 1 in each row. The count of 1s = n - first_one_index.',
-              steps: ['For each row: use lower_bound to find position of first 1.', 'Count 1s = n - position. Track max count and corresponding row index.'],
-              complexity: { time: 'O(M log N)', space: 'O(1)' },
-              code: `int rowWithMax1s(vector<vector<int>>& mat) {
-    int m = mat.size(), n = mat[0].size();
-    int maxOnes = 0, rowIdx = -1;
-    for (int i = 0; i < m; i++) {
-        int pos = lower_bound(mat[i].begin(), mat[i].end(), 1) - mat[i].begin();
-        int ones = n - pos;
-        if (ones > maxOnes) { maxOnes = ones; rowIdx = i; }
-    }
-    return rowIdx;
-}`,
-            },
-          ],
-          hints: ['Each row is sorted (0s before 1s), so use binary search to find the first 1.', 'Count of 1s in row i = n - (index of first 1).', 'Track the row with the maximum count.'],
-          solution: `int rowWithMax1s(vector<vector<int>>&m){int R=m.size(),C=m[0].size(),best=0,idx=-1;for(int i=0;i<R;i++){int p=lower_bound(m[i].begin(),m[i].end(),1)-m[i].begin(),ones=C-p;if(ones>best){best=ones;idx=i;}}return idx;}`,
-        },
         {
           id: 'search-2d-matrix-1',
           slug: 'search-2d-matrix-1',
@@ -998,6 +663,9 @@ int nthRoot(int n, long long m) {
           ],
           hints: ['The matrix is essentially a sorted 1D array laid out in 2D.', 'Map 1D index to 2D: row = index/cols, col = index%cols.', 'Standard binary search on the flattened index.'],
           solution: `bool searchMatrix(vector<vector<int>>&mat,int t){int m=mat.size(),n=mat[0].size(),lo=0,hi=m*n-1;while(lo<=hi){int mid=lo+(hi-lo)/2,v=mat[mid/n][mid%n];if(v==t)return true;v<t?lo=mid+1:hi=mid-1;}return false;}`,
+
+          problemStatement: "Search a matrix whose rows are sorted and whose first value in each row is greater than the last value in the previous row.",
+          examples: [{ input: "matrix = [[1,3,5],[7,9,11]], target = 9", output: "true" }]
         },
         {
           id: 'search-2d-matrix-2',
@@ -1027,11 +695,14 @@ int nthRoot(int n, long long m) {
           ],
           hints: ['Start from the top-right corner — it has a unique elimination property.', 'If current > target: the entire column below is too large (move left).', 'If current < target: the entire row to the left is too small (move down).'],
           solution: `bool searchMatrix(vector<vector<int>>&m,int t){int r=0,c=m[0].size()-1;while(r<(int)m.size()&&c>=0){if(m[r][c]==t)return true;m[r][c]>t?c--:r++;}return false;}`,
+
+          problemStatement: "Search a matrix sorted left-to-right in every row and top-to-bottom in every column.",
+          examples: [{ input: "matrix = [[1,4,7],[2,5,8],[3,6,9]], target = 6", output: "true" }]
         },
         {
           id: 'peak-element-2d',
           slug: 'peak-element-2d',
-          title: 'Find Peak Element in 2D Matrix',
+          title: "Find Peak Element II",
           type: 'problem',
           difficulty: 'hard',
           pattern: 'Binary Search on Columns',
@@ -1063,40 +734,10 @@ int nthRoot(int n, long long m) {
           ],
           hints: ['Binary search on columns, not rows.', 'For each candidate column, find the row with the maximum value in that column.', 'Move toward the larger horizontal neighbor to guarantee finding a 2D peak.'],
           solution: `vector<int> findPeakGrid(vector<vector<int>>&m){int R=m.size(),C=m[0].size(),lo=0,hi=C-1;while(lo<=hi){int mid=lo+(hi-lo)/2,mr=0;for(int i=1;i<R;i++)if(m[i][mid]>m[mr][mid])mr=i;bool l=mid>0&&m[mr][mid-1]>m[mr][mid],r=mid<C-1&&m[mr][mid+1]>m[mr][mid];if(!l&&!r)return{mr,mid};else if(l)hi=mid-1;else lo=mid+1;}return{-1,-1};}`,
-        },
-        {
-          id: 'matrix-median',
-          slug: 'matrix-median',
-          title: 'Median of a Row-Wise Sorted Matrix',
-          type: 'problem',
-          difficulty: 'hard',
-          pattern: 'Binary Search on Value',
-          conceptsRequired: ['arrays', 'binary search', 'matrix'],
-          approaches: [
-            {
-              name: 'Binary Search on Value with Count',
-              intuition: 'Binary search on the answer value. For a given value v, count elements <= v across all rows using upper_bound. The median is the smallest v where count >= (m*n+1)/2.',
-              steps: ['lo=min of all first elements, hi=max of all last elements.', 'For mid: count = sum of upper_bound(row, mid) for each row.', 'If count >= required: hi=mid-1. Else: lo=mid+1.', 'Return lo.'],
-              complexity: { time: 'O(M log N log(max-min))', space: 'O(1)' },
-              code: `int matrixMedian(vector<vector<int>>& mat) {
-    int m = mat.size(), n = mat[0].size();
-    int required = (m * n + 1) / 2;
-    int lo = INT_MAX, hi = INT_MIN;
-    for (auto& row : mat) { lo = min(lo, row[0]); hi = max(hi, row[n-1]); }
-    while (lo < hi) {
-        int mid = lo + (hi - lo) / 2, cnt = 0;
-        for (auto& row : mat)
-            cnt += upper_bound(row.begin(), row.end(), mid) - row.begin();
-        if (cnt >= required) hi = mid;
-        else lo = mid + 1;
-    }
-    return lo;
-}`,
-            },
-          ],
-          hints: ['Binary search on the actual value, not the index.', 'Count elements <= mid using upper_bound on each sorted row.', 'Find the smallest value v where at least (m*n+1)/2 elements are <= v.'],
-          solution: `int matrixMedian(vector<vector<int>>&mat){int m=mat.size(),n=mat[0].size(),req=(m*n+1)/2,lo=INT_MAX,hi=INT_MIN;for(auto&r:mat){lo=min(lo,r[0]);hi=max(hi,r[n-1]);}while(lo<hi){int mid=lo+(hi-lo)/2,cnt=0;for(auto&r:mat)cnt+=upper_bound(r.begin(),r.end(),mid)-r.begin();cnt>=req?hi=mid:lo=mid+1;}return lo;}`,
-        },
+
+          problemStatement: "Given a matrix with no equal adjacent cells, return coordinates of any cell strictly greater than its up, down, left, and right neighbors.",
+          examples: [{ input: "mat = [[1,4],[3,2]]", output: "[0,1]" }],
+        }
       ],
     },
   ],

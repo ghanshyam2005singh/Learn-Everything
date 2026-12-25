@@ -1,4 +1,4 @@
-import type { DSASection } from '@/types/dsa';
+import type { DSASection, DSATopic } from '@/types/dsa';
 
 export const bitManipulationSection: DSASection = {
   id: 'bit-manipulation',
@@ -135,3 +135,32 @@ export const bitManipulationSection: DSASection = {
     },
   ],
 };
+
+const bitProblem = (
+  id: string, title: string, difficulty: DSATopic['difficulty'], statement: string,
+  input: string, output: string, idea: string, steps: string[], time: string, space: string, code: string,
+): DSATopic => ({
+  id, slug: id, title, type: 'problem', difficulty, pattern: 'Bit Manipulation',
+  problemStatement: statement, examples: [{ input, output }],
+  approaches: [{ name: 'Bitwise invariant', intuition: idea, steps, complexity: { time, space }, code }],
+  hints: [idea, ...steps.slice(0, 2)], solution: code,
+  leetcodeUrl: `https://leetcode.com/problems/${id}/`, keyTakeaways: [idea],
+});
+const bitChecklistProblems: DSATopic[] = [
+  bitProblem('counting-bits', 'Counting Bits', 'easy', 'For every integer i from 0 through n, return the number of set bits in i.', 'n=5', '[0,1,1,2,1,2]', 'Removing the lowest set bit maps n to a smaller number whose count is already known.', ['Set answer[0]=0.', 'For i from 1 to n, use answer[i]=answer[i&(i-1)]+1.', 'Return the array.'], 'O(n)', 'O(n)', `vector<int> countBits(int n){vector<int>a(n+1);for(int i=1;i<=n;i++)a[i]=a[i&(i-1)]+1;return a;}`),
+  bitProblem('reverse-bits', 'Reverse Bits', 'easy', 'Reverse the bits of a 32-bit unsigned integer.', 'n=00000010100101000001111010011100', '964176192', 'Build the result from left to right by shifting it and appending the input’s lowest bit.', ['Repeat 32 times.', 'Shift result left and add n&1.', 'Shift n right.'], 'O(1)', 'O(1)', `uint32_t reverseBits(uint32_t n){uint32_t r=0;for(int i=0;i<32;i++){r=(r<<1)|(n&1);n>>=1;}return r;}`),
+  bitProblem('missing-number', 'Missing Number', 'easy', 'Given n distinct values from [0,n], find the missing value.', 'nums=[3,0,1]', '2', 'XOR all indices and values; matching values cancel and the missing index remains.', ['Initialize result with n.', 'For each index i, XOR i and nums[i] into result.', 'Return result.'], 'O(n)', 'O(1)', `int missingNumber(vector<int>& a){int x=a.size();for(int i=0;i<a.size();i++)x^=i^a[i];return x;}`),
+  bitProblem('power-of-four', 'Power of Four', 'easy', 'Determine whether n is a power of four.', 'n=16', 'true', 'A positive power of four has exactly one set bit, and that bit lies in an even position.', ['Require n>0 and exactly one set bit.', 'Check that the set bit intersects mask 0x55555555.', 'Return the combined condition.'], 'O(1)', 'O(1)', `bool isPowerOfFour(int n){return n>0&&(n&(n-1))==0&&(n&0x55555555);}`),
+  bitProblem('sum-of-two-integers', 'Sum of Two Integers', 'medium', 'Compute the sum of two integers without using + or -.', 'a=1, b=2', '3', 'XOR gives addition without carry; AND shifted left gives the carry bits.', ['Compute carry as (a&b)<<1.', 'Replace a with a^b.', 'Repeat until carry is zero.'], 'O(1) for fixed-width integers', 'O(1)', `int getSum(int a,int b){while(b){unsigned carry=(unsigned)(a&b)<<1;a^=b;b=(int)carry;}return a;}`),
+  bitProblem('bitwise-and-of-numbers-range', 'Bitwise AND of Numbers Range', 'medium', 'Return the bitwise AND of every integer in the inclusive range [left,right].', 'left=5, right=7', '4', 'Bits that differ across the range’s endpoints disappear; preserve their common high-order prefix.', ['Right-shift both endpoints until equal.', 'Count how many shifts were made.', 'Shift the common prefix back.'], 'O(1) fixed width', 'O(1)', `int rangeBitwiseAnd(int l,int r){int s=0;while(l<r){l>>=1;r>>=1;s++;}return l<<s;}`),
+  bitProblem('single-number-ii', 'Single Number II', 'medium', 'Every value appears three times except one; return the unique value in linear time and constant space.', 'nums=[2,2,3,2]', '3', 'For each bit position, a count modulo three leaves the unique number’s bit.', ['For each of 32 bit positions, count set bits.', 'Set that result bit when count modulo 3 is nonzero.', 'Return the reconstructed integer.'], 'O(32n)', 'O(1)', `int singleNumber(vector<int>& a){uint32_t r=0;for(int b=0;b<32;b++){int c=0;for(int x:a)c+=(uint32_t(x)>>b)&1u;if(c%3)r|=uint32_t(1)<<b;}return (int32_t)r;}`),
+  bitProblem('gray-code', 'Gray Code', 'medium', 'Generate a sequence of 2^n integers where adjacent values differ in exactly one bit.', 'n=2', '[0,1,3,2]', 'The binary-reflected Gray code for i is i XOR (i shifted right by one).', ['Iterate i from 0 to 2^n-1.', 'Append i^(i>>1).', 'Return the generated sequence.'], 'O(2^n)', 'O(2^n) output', `vector<int> grayCode(int n){vector<int>r;for(int i=0;i<(1<<n);i++)r.push_back(i^(i>>1));return r;}`),
+  bitProblem('minimum-flips-to-make-a-or-b-equal-to-c', 'Minimum Flips to Make a OR b Equal to c', 'medium', 'Find the minimum input-bit flips needed so that (a OR b) equals c.', 'a=2, b=6, c=5', '3', 'Process each bit: a target 1 needs at least one input bit set; target 0 needs both input bits cleared.', ['Compare the lowest bits of a, b, and c.', 'For target bit 1, add one flip if both inputs are 0.', 'For target bit 0, add the number of set input bits.', 'Shift all values and repeat.'], 'O(1) fixed width', 'O(1)', `int minFlips(int a,int b,int c){int ans=0;for(int i=0;i<32;i++){int x=(a>>i)&1,y=(b>>i)&1,z=(c>>i)&1;if(z)ans+=(x|y)?0:1;else ans+=x+y;}return ans;}`),
+  bitProblem('maximum-xor-of-two-numbers-in-an-array', 'Maximum XOR of Two Numbers in an Array', 'medium', 'Find the maximum XOR of any two values in the array.', 'nums=[3,10,5,25,2,8]', '28', 'A binary trie can greedily choose the opposite bit at each position to maximize XOR.', ['Insert each integer’s 31 non-sign bits into a binary trie.', 'For each number, choose opposite child when it exists.', 'Track the largest XOR value.'], 'O(31n)', 'O(31n)', `struct Node{Node* c[2]={nullptr,nullptr};};\nint findMaximumXOR(vector<int>& a){Node root;for(int x:a){Node*n=&root;for(int b=30;b>=0;b--){int v=(x>>b)&1;if(!n->c[v])n->c[v]=new Node;n=n->c[v];}}int best=0;for(int x:a){Node*n=&root;int cur=0;for(int b=30;b>=0;b--){int v=(x>>b)&1,w=v^1;if(n->c[w])cur|=1<<b,n=n->c[w];else n=n->c[v];}best=max(best,cur);}return best;}`),
+];
+const keepBitIds = new Set(['count-set-bits','check-power-of-2','single-number-1','power-set-bits','single-number-3']);
+for (const subsection of bitManipulationSection.subsections ?? []) {
+  subsection.topics = subsection.topics.filter(topic => topic.type !== 'problem' || keepBitIds.has(topic.id));
+}
+bitManipulationSection.subsections = bitManipulationSection.subsections?.filter(section => section.topics.length > 0);
+bitManipulationSection.subsections?.find(section => section.id === 'bit-interview')?.topics.push(...bitChecklistProblems);

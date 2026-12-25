@@ -64,13 +64,13 @@ function SectionItem({ section, index, isOpen, onToggle }: {
                     {sub.title}
                   </p>
                   {sub.topics.map((topic) => (
-                    <TopicLink key={topic.id} num={++counter} slug={topic.slug} title={topic.title} type={topic.type} difficulty={topic.difficulty} />
+                    <TopicLink key={topic.id} num={++counter} slug={topic.slug} title={topic.title} type={topic.type} />
                   ))}
                 </div>
               ));
             }
             return section.topics?.map((topic) => (
-              <TopicLink key={topic.id} num={++counter} slug={topic.slug} title={topic.title} type={topic.type} difficulty={topic.difficulty} />
+              <TopicLink key={topic.id} num={++counter} slug={topic.slug} title={topic.title} type={topic.type} />
             ));
           })()}
         </div>
@@ -79,17 +79,13 @@ function SectionItem({ section, index, isOpen, onToggle }: {
   );
 }
 
-function TopicLink({ num, slug, title, type, difficulty }: { num: number; slug: string; title: string; type: string; difficulty: string }) {
+function TopicLink({ num, slug, title, type }: { num: number; slug: string; title: string; type: string }) {
   const pathname = usePathname();
   const isActive = pathname === `/dsa/topic/${slug}`;
 
   const badge = type === 'lesson'
     ? <span className="ml-auto shrink-0 text-blue-500 dark:text-blue-400 font-bold">A</span>
-    : <span className={`ml-auto shrink-0 font-medium ${
-        difficulty === 'easy' ? 'text-green-500' : difficulty === 'medium' ? 'text-yellow-500' : 'text-red-500'
-      }`}>
-        {difficulty === 'easy' ? 'E' : difficulty === 'medium' ? 'M' : 'H'}
-      </span>;
+    : null;
 
   return (
     <Link

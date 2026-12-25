@@ -1,4 +1,270 @@
-import type { DSASection } from '@/types/dsa';
+import type { DSASection, DSATopic } from '@/types/dsa';
+
+const arrayProblem = (
+  id: string,
+  title: string,
+  difficulty: DSATopic['difficulty'],
+  statement: string,
+  input: string,
+  output: string,
+  intuition: string,
+  steps: string[],
+  time: string,
+  space: string,
+  code: string,
+): DSATopic => ({
+  id,
+  slug: id,
+  title,
+  type: 'problem',
+  difficulty,
+  pattern: 'Array traversal and in-place operations',
+  problemStatement: statement,
+  examples: [{ input, output }],
+  approaches: [{ name: 'Direct array algorithm', intuition, steps, complexity: { time, space }, code }],
+  hints: steps,
+  solution: code,
+  solutionExplanation: 'Follow the ordered steps to maintain the required array state; the code implements the same sequence.',
+  leetcodeUrl: `https://leetcode.com/problems/${id}/`,
+  keyTakeaways: [intuition],
+});
+
+const basicArrayChecklistProblems: DSATopic[] = [
+  arrayProblem('remove-element', 'Remove Element', 'easy', 'Remove every occurrence of val in place and return the number of remaining elements; the order may change.', 'nums=[3,2,2,3], val=3', '2; the first two values are [2,2]', 'A write pointer marks the next position for a value that should stay.', ['Set write=0.', 'Scan every value.', 'When it differs from val, copy it to nums[write] and increment write.', 'Return write.'], 'O(n)', 'O(1)', `int removeElement(vector<int>& nums, int val) {
+    int write = 0;
+    for (int x : nums) if (x != val) nums[write++] = x;
+    return write;
+}`),
+  arrayProblem('plus-one', 'Plus One', 'easy', 'The array stores a nonnegative integer with one digit per element. Add one and return the resulting digits.', '[1,2,9]', '[1,3,0]', 'Carry only travels left through trailing nines; if it passes the first digit, prepend 1.', ['Start at the last digit.', 'If the digit is below 9, increment it and return.', 'Otherwise set it to 0 and continue left.', 'If every digit was 9, insert a leading 1.'], 'O(n)', 'O(1) extra (excluding returned growth)', `vector<int> plusOne(vector<int>& digits) {
+    for (int i = static_cast<int>(digits.size()) - 1; i >= 0; --i) {
+        if (digits[i] < 9) { ++digits[i]; return digits; }
+        digits[i] = 0;
+    }
+    digits.insert(digits.begin(), 1);
+    return digits;
+}`),
+  arrayProblem('find-pivot-index', 'Find Pivot Index', 'easy', 'Return an index whose left-side sum equals its right-side sum, or -1 if none exists.', '[1,7,3,6,5,6]', '3', 'At each index, rightSum equals total minus leftSum minus the current value.', ['Compute the total sum.', 'Set leftSum=0.', 'For each index, compare leftSum with total-leftSum-nums[i].', 'Return the first match; otherwise add nums[i] to leftSum.', 'Return -1 if no index matches.'], 'O(n)', 'O(1)', `int pivotIndex(vector<int>& nums) {
+    long long total = accumulate(nums.begin(), nums.end(), 0LL), left = 0;
+    for (int i = 0; i < static_cast<int>(nums.size()); ++i) {
+        if (left == total - left - nums[i]) return i;
+        left += nums[i];
+    }
+    return -1;
+}`),
+  arrayProblem('running-sum-of-1d-array', 'Running Sum of 1d Array', 'easy', 'Return an array where each position is the sum of the original values from index 0 through that position.', '[1,2,3,4]', '[1,3,6,10]', 'The running total at index i is the previous prefix plus the current value.', ['Initialize the prefix with the first value.', 'For each later index, add its value to the preceding prefix.', 'Return the updated array.'], 'O(n)', 'O(1) extra', `vector<int> runningSum(vector<int>& nums) {
+    for (int i = 1; i < static_cast<int>(nums.size()); ++i) nums[i] += nums[i - 1];
+    return nums;
+}`),
+  arrayProblem('find-the-highest-altitude', 'Find the Highest Altitude', 'easy', 'A biker starts at altitude 0; gain[i] is the altitude change on the next segment. Return the highest altitude reached.', 'gain=[-5,1,5,0,-7]', '1', 'A prefix sum gives each reached altitude; include the starting altitude 0 in the maximum.', ['Set altitude=0 and best=0.', 'Add each gain to altitude.', 'Update best after every segment.', 'Return best.'], 'O(n)', 'O(1)', `int largestAltitude(vector<int>& gain) {
+    int altitude = 0, best = 0;
+    for (int change : gain) { altitude += change; best = max(best, altitude); }
+    return best;
+}`),
+  arrayProblem('range-sum-query-immutable', 'Range Sum Query – Immutable', 'easy', 'Preprocess an integer array so each inclusive range-sum query [left,right] can be answered efficiently.', 'nums=[-2,0,3,-5,2,-1], sumRange(0,2)', '1', 'A prefix sum lets a range sum be found by subtracting the sum before its left endpoint.', ['Build prefix[0]=0 and prefix[i+1]=prefix[i]+nums[i].', 'For query [l,r], return prefix[r+1]-prefix[l].'], 'O(n) build, O(1) per query', 'O(n)', `class NumArray {
+    vector<long long> prefix;
+public:
+    NumArray(vector<int>& nums) : prefix(nums.size() + 1, 0) {
+        for (int i = 0; i < static_cast<int>(nums.size()); ++i) prefix[i + 1] = prefix[i] + nums[i];
+    }
+    int sumRange(int left, int right) { return static_cast<int>(prefix[right + 1] - prefix[left]); }
+}`),
+];
+
+const advancedArrayChecklistProblems: DSATopic[] = [
+  arrayProblem('product-of-array-except-self', 'Product of Array Except Self', 'medium', 'Return output[i] as the product of every nums[j] where j differs from i, without division.', '[1,2,3,4]', '[24,12,8,6]', 'The product excluding i is the product to its left multiplied by the product to its right.', ['Sweep left to right, writing each position’s prefix product.', 'Sweep right to left with a suffix accumulator.', 'Multiply each stored prefix by the current suffix.'], 'O(n)', 'O(1) extra excluding output', `vector<int> productExceptSelf(vector<int>& nums) {
+    int n = nums.size(); vector<int> out(n, 1);
+    for (int i = 1; i < n; ++i) out[i] = out[i - 1] * nums[i - 1];
+    int suffix = 1;
+    for (int i = n - 1; i >= 0; --i) { out[i] *= suffix; suffix *= nums[i]; }
+    return out;
+}`),
+  arrayProblem('contiguous-array', 'Contiguous Array', 'medium', 'Return the maximum length of a contiguous subarray containing the same number of 0s and 1s.', '[0,1,0]', '2', 'Map 0 to -1; a balanced subarray has equal prefix sums at its two boundaries.', ['Set the running balance to 0 and store its first index as -1.', 'For each value, add +1 for 1 or -1 for 0.', 'If the balance was seen, update length using its earliest index; otherwise record this index.'], 'O(n)', 'O(n)', `int findMaxLength(vector<int>& nums) {
+    unordered_map<int, int> first{{0, -1}};
+    int balance = 0, best = 0;
+    for (int i = 0; i < static_cast<int>(nums.size()); ++i) {
+        balance += nums[i] ? 1 : -1;
+        if (first.count(balance)) best = max(best, i - first[balance]);
+        else first[balance] = i;
+    }
+    return best;
+}`),
+  arrayProblem('subarray-sums-divisible-by-k', 'Subarray Sums Divisible by K', 'medium', 'Count nonempty subarrays whose sum is divisible by k.', 'nums=[4,5,0,-2,-3,1], k=5', '7', 'Two prefix sums with the same remainder differ by a multiple of k.', ['Initialize remainder frequency with remainder 0 seen once.', 'Update the prefix sum and normalize its remainder into [0,k).', 'Add the frequency of that remainder to the answer, then increment it.'], 'O(n)', 'O(k)', `int subarraysDivByK(vector<int>& nums, int k) {
+    vector<int> freq(k); freq[0] = 1;
+    int rem = 0, answer = 0;
+    for (int x : nums) {
+        rem = ((rem + x) % k + k) % k;
+        answer += freq[rem]++;
+    }
+    return answer;
+}`),
+  arrayProblem('corporate-flight-bookings', 'Corporate Flight Bookings', 'medium', 'Each booking adds seats to an inclusive range of flights. Return seats booked on every flight.', 'bookings=[[1,2,10],[2,3,20],[2,5,25]], n=5', '[10,55,45,25,25]', 'A difference array records only the start and the position immediately after the end; a prefix sum reconstructs totals.', ['For each [first,last,seats], add seats at first-1 and subtract at last.', 'Prefix-sum the difference array.', 'Return the first n values.'], 'O(n+m)', 'O(n)', `vector<int> corpFlightBookings(vector<vector<int>>& bookings, int n) {
+    vector<int> diff(n + 1);
+    for (auto& b : bookings) { diff[b[0] - 1] += b[2]; if (b[1] < n) diff[b[1]] -= b[2]; }
+    vector<int> answer(n); int running = 0;
+    for (int i = 0; i < n; ++i) answer[i] = running += diff[i];
+    return answer;
+}`),
+  arrayProblem('car-pooling', 'Car Pooling', 'medium', 'Determine whether one vehicle can pick up and drop off all passengers without exceeding capacity.', 'trips=[[2,1,5],[3,3,7]], capacity=4', 'false', 'Passenger count changes only at pickup and drop-off locations, so a prefix sum over location events tracks occupancy.', ['Add passenger count at each pickup location.', 'Subtract it at each drop-off location.', 'Scan locations in order and fail if occupancy exceeds capacity.'], 'O(n+L)', 'O(L)', `bool carPooling(vector<vector<int>>& trips, int capacity) {
+    vector<int> change(1001);
+    for (auto& t : trips) { change[t[1]] += t[0]; change[t[2]] -= t[0]; }
+    int passengers = 0;
+    for (int x : change) { passengers += x; if (passengers > capacity) return false; }
+    return true;
+}`),
+  arrayProblem('maximum-sum-circular-subarray', 'Maximum Sum Circular Subarray', 'medium', 'Find the maximum sum of a nonempty subarray in a circular array.', '[5,-3,5]', '10', 'The best circular segment is either an ordinary maximum subarray or the total sum minus a minimum subarray.', ['Run Kadane’s recurrence to get maxSub and minSub, while summing all values.', 'If maxSub is negative, all values are negative; return maxSub.', 'Otherwise return max(maxSub,total-minSub).'], 'O(n)', 'O(1)', `int maxSubarraySumCircular(vector<int>& a) {
+    int total = 0, maxEnd = 0, minEnd = 0, maxSub = a[0], minSub = a[0];
+    for (int x : a) {
+        maxEnd = max(x, maxEnd + x); maxSub = max(maxSub, maxEnd);
+        minEnd = min(x, minEnd + x); minSub = min(minSub, minEnd); total += x;
+    }
+    return maxSub < 0 ? maxSub : max(maxSub, total - minSub);
+}`),
+  arrayProblem('maximum-absolute-sum-of-any-subarray', 'Maximum Absolute Sum of Any Subarray', 'medium', 'Return the largest absolute sum among all nonempty subarrays.', '[1,-3,2,3,-4]', '5', 'Track both maximum and minimum subarray sums; the largest absolute value is max(maxSub,-minSub).', ['Initialize maxEnding, minEnding, maxSub, and minSub from the first value.', 'For each value, extend or restart both the maximum and minimum ending sums.', 'Return max(maxSub,-minSub).'], 'O(n)', 'O(1)', `int maxAbsoluteSum(vector<int>& nums) {
+    int maxEnd = 0, minEnd = 0, maxSub = 0, minSub = 0;
+    for (int x : nums) {
+        maxEnd = max(0, maxEnd + x); maxSub = max(maxSub, maxEnd);
+        minEnd = min(0, minEnd + x); minSub = min(minSub, minEnd);
+    }
+    return max(maxSub, -minSub);
+}`),
+  arrayProblem('k-concatenation-maximum-sum', 'K-Concatenation Maximum Sum', 'hard', 'Concatenate an array k times and return the maximum subarray sum modulo 1,000,000,007.', 'arr=[1,2], k=3', '9', 'A maximum segment spans at most the first and last copies plus all middle copies when the total sum is positive.', ['Compute the best subarray on one copy and on two copies.', 'If k=1, use the one-copy result.', 'Otherwise add max(0,sum(arr))*(k-2) to the two-copy result.', 'Take modulo 1,000,000,007.'], 'O(n)', 'O(1)', `int kConcatenationMaxSum(vector<int>& a, int k) {
+    const long long mod = 1000000007;
+    long long sum = 0, cur = 0, one = 0;
+    for (int x : a) { sum += x; cur = max(0LL, cur + x); one = max(one, cur); }
+    if (k == 1) return one % mod;
+    cur = 0; long long two = 0;
+    for (int pass = 0; pass < 2; ++pass)
+        for (int x : a) { cur = max(0LL, cur + x); two = max(two, cur); }
+    long long result = two + max(0LL, sum) * (k - 2LL);
+    return result % mod;
+}`),
+  arrayProblem('transpose-matrix', 'Transpose Matrix', 'easy', 'Return the transpose of a matrix by swapping rows and columns.', '[[1,2,3],[4,5,6]]', '[[1,4],[2,5],[3,6]]', 'The value at row r, column c in the original becomes row c, column r in the result.', ['Allocate a matrix with dimensions columns by rows.', 'Copy matrix[r][c] to answer[c][r].', 'Return the new matrix.'], 'O(r*c)', 'O(r*c)', `vector<vector<int>> transpose(vector<vector<int>>& matrix) {
+    int rows = matrix.size(), cols = matrix[0].size();
+    vector<vector<int>> out(cols, vector<int>(rows));
+    for (int r = 0; r < rows; ++r) for (int c = 0; c < cols; ++c) out[c][r] = matrix[r][c];
+    return out;
+}`),
+  arrayProblem('reshape-the-matrix', 'Reshape the Matrix', 'easy', 'Reshape a matrix to r by c while preserving row-major order; return the original if the element counts differ.', 'mat=[[1,2],[3,4]], r=1, c=4', '[[1,2,3,4]]', 'A flat index maps to old coordinates (i/oldCols,i%oldCols) and new coordinates (i/c,i%c).', ['Check rows*cols equals the original element count.', 'Allocate the target matrix.', 'For each flat index, copy from old row-major position to new row-major position.', 'Return target or the original matrix if sizes differ.'], 'O(m*n)', 'O(r*c)', `vector<vector<int>> matrixReshape(vector<vector<int>>& mat, int r, int c) {
+    int m = mat.size(), n = mat[0].size();
+    if (m * n != r * c) return mat;
+    vector<vector<int>> out(r, vector<int>(c));
+    for (int i = 0; i < m * n; ++i) out[i / c][i % c] = mat[i / n][i % n];
+    return out;
+}`),
+  arrayProblem('spiral-matrix-ii', 'Spiral Matrix II', 'medium', 'Generate an n by n matrix filled with values 1 through n² in clockwise spiral order.', 'n=3', '[[1,2,3],[8,9,4],[7,6,5]]', 'Four boundaries describe the unfilled rectangle; after drawing one edge, move that boundary inward.', ['Initialize top, bottom, left, right and value=1.', 'Fill top row, right column, bottom row, and left column in order, checking boundaries.', 'Shrink each boundary after filling it.', 'Stop when the boundaries cross.'], 'O(n²)', 'O(n²) output', `vector<vector<int>> generateMatrix(int n) {
+    vector<vector<int>> a(n, vector<int>(n));
+    int top=0, bottom=n-1, left=0, right=n-1, value=1;
+    while (top<=bottom && left<=right) {
+        for(int c=left;c<=right;++c) a[top][c]=value++;
+        ++top;
+        for(int r=top;r<=bottom;++r) a[r][right]=value++;
+        --right;
+        if(top<=bottom){for(int c=right;c>=left;--c)a[bottom][c]=value++;--bottom;}
+        if(left<=right){for(int r=bottom;r>=top;--r)a[r][left]=value++;++left;}
+    }
+    return a;
+}`),
+  arrayProblem('rotate-image', 'Rotate Image', 'medium', 'Rotate an n by n matrix 90 degrees clockwise in place.', '[[1,2,3],[4,5,6],[7,8,9]]', '[[7,4,1],[8,5,2],[9,6,3]]', 'A clockwise rotation equals a transpose followed by reversing each row.', ['Transpose across the main diagonal by swapping a[r][c] with a[c][r] for c>r.', 'Reverse each row.', 'Return the mutated matrix.'], 'O(n²)', 'O(1)', `void rotate(vector<vector<int>>& a) {
+    int n = a.size();
+    for (int r=0;r<n;++r) for(int c=r+1;c<n;++c) swap(a[r][c],a[c][r]);
+    for (auto& row : a) reverse(row.begin(), row.end());
+}`),
+  arrayProblem('rotate-array', 'Rotate Array', 'medium', 'Rotate an array to the right by k positions in place.', 'nums=[1,2,3,4,5,6,7], k=3', '[5,6,7,1,2,3,4]', 'Three reversals rotate the array without allocating another array.', ['Reduce k modulo n.', 'Reverse the entire array.', 'Reverse the first k values.', 'Reverse the remaining n-k values.'], 'O(n)', 'O(1)', `void rotate(vector<int>& nums,int k) {
+    int n=nums.size();if(n==0)return;k%=n;
+    reverse(nums.begin(),nums.end());
+    reverse(nums.begin(),nums.begin()+k);
+    reverse(nums.begin()+k,nums.end());
+}`),
+  arrayProblem('search-a-2d-matrix', 'Search a 2D Matrix', 'medium', 'Search a matrix whose rows are sorted and whose first element is greater than the last element of the previous row.', 'matrix=[[1,3,5],[7,9,11]], target=9', 'true', 'The matrix is one sorted array when indexed by row-major order.', ['Set binary-search bounds from 0 to rows*cols-1.', 'Convert mid to row=mid/cols and col=mid%cols.', 'Move the bounds according to the compared value.', 'Return true on a match, otherwise false.'], 'O(log(r*c))', 'O(1)', `bool searchMatrix(vector<vector<int>>& a, int target) {
+    int rows=a.size(), cols=a[0].size(), lo=0, hi=rows*cols-1;
+    while(lo<=hi){int mid=lo+(hi-lo)/2, x=a[mid/cols][mid%cols];
+        if(x==target)return true; if(x<target)lo=mid+1;else hi=mid-1;}
+    return false;
+}`),
+  arrayProblem('search-a-2d-matrix-ii', 'Search a 2D Matrix II', 'medium', 'Search a matrix sorted ascending across every row and every column.', 'matrix=[[1,4,7],[2,5,8],[3,6,9]], target=6', 'true', 'Starting at the top-right corner, each comparison eliminates an entire row or column.', ['Start at row 0 and the last column.', 'If the value is too large, move left.', 'If it is too small, move down.', 'Return true on a match, or false when out of bounds.'], 'O(r+c)', 'O(1)', `bool searchMatrix(vector<vector<int>>& a, int target) {
+    int r=0, c=static_cast<int>(a[0].size())-1;
+    while(r<static_cast<int>(a.size()) && c>=0){
+        if(a[r][c]==target)return true;
+        if(a[r][c]>target)--c;else ++r;
+    }
+    return false;
+}`),
+  arrayProblem('game-of-life', 'Game of Life', 'medium', 'Compute one simultaneous update of Conway’s Game of Life in place.', 'board=[[0,1,0],[0,0,1],[1,1,1],[0,0,0]]', '[[0,0,0],[1,0,1],[0,1,1],[0,1,0]]', 'Encode the next state in a second bit while preserving the current state in the first bit.', ['Count live neighbors using each cell’s least-significant bit.', 'Encode a live survivor as 3 and a dead-to-live birth as 2; a dying live cell remains 1.', 'After all decisions use board[r][c] >>= 1 to commit the next state.'], 'O(r*c)', 'O(1)', `void gameOfLife(vector<vector<int>>& b) {
+    int m=b.size(), n=b[0].size();
+    for(int r=0;r<m;++r)for(int c=0;c<n;++c){
+        int live=0;
+        for(int dr=-1;dr<=1;++dr)for(int dc=-1;dc<=1;++dc){
+            int nr=r+dr,nc=c+dc;
+            if((dr||dc)&&nr>=0&&nr<m&&nc>=0&&nc<n)live+=b[nr][nc]&1;
+        }
+        if((b[r][c]&1)&&(live==2||live==3))b[r][c]=3;
+        if(!(b[r][c]&1)&&live==3)b[r][c]=2;
+    }
+    for(auto& row:b)for(int& cell:row)cell>>=1;
+}`),
+  arrayProblem('count-negative-numbers-in-a-sorted-matrix', 'Count Negative Numbers in a Sorted Matrix', 'easy', 'Count negative numbers in a matrix sorted in non-increasing order by rows and columns.', 'grid=[[4,3,2,-1],[3,2,1,-1],[1,1,-1,-2],[-1,-1,-2,-3]]', '8', 'From the top-right, a negative value means every value below it in that column is also negative.', ['Start at top-right.', 'If the value is negative, add the number of remaining rows and move left.', 'Otherwise move down.', 'Return the count.'], 'O(r+c)', 'O(1)', `int countNegatives(vector<vector<int>>& grid) {
+    int r=0,c=static_cast<int>(grid[0].size())-1,ans=0;
+    while(r<static_cast<int>(grid.size())&&c>=0){
+        if(grid[r][c]<0){ans+=static_cast<int>(grid.size())-r;--c;}else ++r;
+    }
+    return ans;
+}`),
+  arrayProblem('find-all-numbers-disappeared-in-an-array', 'Find All Numbers Disappeared in an Array', 'easy', 'Values are in [1,n]. Return all values in that range that do not appear.', '[4,3,2,7,8,2,3,1]', '[5,6]', 'Each value can mark its corresponding index as visited by negating that slot.', ['For each value x, inspect index abs(x)-1.', 'Negate that slot if it is positive.', 'Every positive slot after marking corresponds to a missing value.'], 'O(n)', 'O(1) extra excluding output', `vector<int> findDisappearedNumbers(vector<int>& nums) {
+    for(int x:nums){int i=abs(x)-1;if(nums[i]>0)nums[i]=-nums[i];}
+    vector<int> out;
+    for(int i=0;i<static_cast<int>(nums.size());++i)if(nums[i]>0)out.push_back(i+1);
+    return out;
+}`),
+  arrayProblem('find-all-duplicates-in-an-array', 'Find All Duplicates in an Array', 'medium', 'Values are in [1,n] and each appears once or twice. Return all values that appear twice using constant extra space.', '[4,3,2,7,8,2,3,1]', '[2,3]', 'The sign at index abs(value)-1 records whether a value has already appeared.', ['For each value, compute its mapped index.', 'If the mapped value is already negative, report the current value.', 'Otherwise negate it to mark the first appearance.'], 'O(n)', 'O(1) extra excluding output', `vector<int> findDuplicates(vector<int>& nums) {
+    vector<int> out;
+    for(int x:nums){int i=abs(x)-1;if(nums[i]<0)out.push_back(abs(x));else nums[i]=-nums[i];}
+    return out;
+}`),
+  arrayProblem('first-missing-positive', 'First Missing Positive', 'hard', 'Return the smallest positive integer absent from an unsorted array in O(n) time and constant extra space.', '[3,4,-1,1]', '2', 'If a value x is in [1,n], its correct position is x-1; place values there until each position is correct.', ['For each index, while its value is in [1,n] and not already at its destination, swap it to index value-1.', 'Scan indexes from left to right.', 'The first index i where nums[i] != i+1 yields answer i+1.', 'If all positions match, return n+1.'], 'O(n) amortized', 'O(1)', `int firstMissingPositive(vector<int>& nums) {
+    int n=nums.size();
+    for(int i=0;i<n;++i)
+        while(nums[i]>=1&&nums[i]<=n&&nums[nums[i]-1]!=nums[i])swap(nums[i],nums[nums[i]-1]);
+    for(int i=0;i<n;++i)if(nums[i]!=i+1)return i+1;
+    return n+1;
+}`),
+  arrayProblem('maximum-product-of-three-numbers', 'Maximum Product of Three Numbers', 'easy', 'Return the maximum product obtainable from any three numbers.', '[1,2,3,4]', '24', 'The maximum is either the product of the three largest values or the largest value times the two most negative values.', ['Sort the values.', 'Compare the product of the last three values with the product of the first two and last value.', 'Return the larger product.'], 'O(n log n)', 'O(1) extra', `int maximumProduct(vector<int>& nums) {
+    sort(nums.begin(),nums.end()); int n=nums.size();
+    return max(nums[n-1]*nums[n-2]*nums[n-3],nums[0]*nums[1]*nums[n-1]);
+}`),
+  arrayProblem('maximum-product-of-two-elements-in-an-array', 'Maximum Product of Two Elements in an Array', 'easy', 'Return the maximum value of (nums[i]-1)*(nums[j]-1) for distinct indices.', '[3,4,5,2]', '12', 'Both factors increase with their chosen values, so the two largest array values give the maximum.', ['Track the largest and second-largest values in one pass.', 'Return (largest-1)*(secondLargest-1).'], 'O(n)', 'O(1)', `int maxProduct(vector<int>& nums) {
+    int first=0,second=0;
+    for(int x:nums){if(x>=first){second=first;first=x;}else if(x>second)second=x;}
+    return (first-1)*(second-1);
+}`),
+  arrayProblem('boats-to-save-people', 'Boats to Save People', 'medium', 'Each boat carries at most two people and has a weight limit. Find the minimum number of boats.', 'people=[3,2,2,1], limit=3', '3', 'After sorting, pair the lightest person with the heaviest whenever they fit; otherwise the heaviest must travel alone.', ['Sort people by weight.', 'Place left and right at the lightest and heaviest.', 'Count one boat for the heaviest; pair the lightest if their sum fits.', 'Move the pointers inward until no people remain.'], 'O(n log n)', 'O(1) extra', `int numRescueBoats(vector<int>& people, int limit) {
+    sort(people.begin(),people.end()); int l=0,r=people.size()-1,boats=0;
+    while(l<=r){if(people[l]+people[r]<=limit)++l;--r;++boats;}
+    return boats;
+}`),
+  arrayProblem('removing-minimum-and-maximum-from-array', 'Removing Minimum and Maximum From Array', 'medium', 'Remove both the minimum and maximum array elements using the fewest deletions from either end.', '[2,10,7,5,4,1,8,6]', '5', 'The optimum is one of three plans: remove both from the front, both from the back, or one from each end.', ['Find indexes of the minimum and maximum.', 'Order them as a<=b.', 'Compute min(b+1, n-a, a+1+n-b).', 'Return that minimum number of operations.'], 'O(n)', 'O(1)', `int minimumDeletions(vector<int>& nums) {
+    int n=nums.size(),mn=min_element(nums.begin(),nums.end())-nums.begin();
+    int mx=max_element(nums.begin(),nums.end())-nums.begin();
+    int a=min(mn,mx),b=max(mn,mx);
+    return min({b+1,n-a,a+1+n-b});
+}`),
+  arrayProblem('find-the-duplicate-number', 'Find the Duplicate Number', 'medium', 'An array of n+1 integers contains values in [1,n] and one repeated value. Find the duplicate without modifying the array or using extra space.', '[1,3,4,2,2]', '2', 'Treat each value as a next-pointer index; the duplicate creates a cycle, and Floyd’s algorithm finds its entrance.', ['Use slow=nums[0] and fast=nums[nums[0]] until they meet.', 'Reset one pointer to nums[0].', 'Advance both one step at a time; their next meeting is the duplicate.'], 'O(n)', 'O(1)', `int findDuplicate(vector<int>& nums) {
+    int slow=nums[0],fast=nums[0];
+    do{slow=nums[slow];fast=nums[nums[fast]];}while(slow!=fast);
+    slow=nums[0];
+    while(slow!=fast){slow=nums[slow];fast=nums[fast];}
+    return slow;
+}`),
+  arrayProblem('maximum-length-of-subarray-with-positive-product', 'Maximum Length of Subarray With Positive Product', 'medium', 'Return the longest contiguous subarray whose product is positive.', '[1,-2,-3,4]', '4', 'Within a zero-free segment, product is positive exactly when the number of negatives is even.', ['Track the first negative index and the number of negatives since the last zero.', 'At zero, reset the segment state.', 'For even negative count, the whole segment is valid; for odd, best valid range excludes through the first negative from one side.', 'Update the maximum length.'], 'O(n)', 'O(1)', `int getMaxLen(vector<int>& nums) {
+    int firstNeg=-1,neg=0,start=0,best=0;
+    for(int i=0;i<static_cast<int>(nums.size());++i){
+        if(nums[i]==0){start=i+1;firstNeg=-1;neg=0;continue;}
+        if(nums[i]<0){if(firstNeg==-1)firstNeg=i;++neg;}
+        if(neg%2==0)best=max(best,i-start+1);
+        else best=max(best,i-firstNeg);
+    }
+    return best;
+}`),
+];
 
 export const arraysSection: DSASection = {
   id: 'arrays',
@@ -50,312 +316,6 @@ export const arraysSection: DSASection = {
       id: 'easy-array-problems',
       title: 'Easy Array Problems',
       topics: [
-        {
-          id: 'largest-element',
-          slug: 'largest-element',
-          title: 'Find Largest Element in Array',
-          type: 'problem',
-          difficulty: 'easy',
-          pattern: 'Linear Scan',
-          conceptsRequired: ['arrays', 'linear search'],
-          approaches: [
-            {
-              name: 'Single Pass Linear Scan',
-              intuition: 'Keep a running maximum. For each element, if it is greater than the current max, update max.',
-              steps: [
-                'Initialize max = arr[0].',
-                'Iterate from index 1 to n-1.',
-                'If arr[i] > max, set max = arr[i].',
-                'Return max after the loop.',
-              ],
-              complexity: { time: 'O(N)', space: 'O(1)' },
-              code: `int largestElement(vector<int>& arr) {
-    int maxVal = arr[0];
-    for (int i = 1; i < arr.size(); i++)
-        if (arr[i] > maxVal) maxVal = arr[i];
-    return maxVal;
-}`,
-              starterCode: `#include <bits/stdc++.h>   // includes vector, algorithm, etc.
-using namespace std;       // lets us write vector instead of std::vector
-
-// vector<int>& arr  →  a REFERENCE to a vector of integers
-// & means reference: we borrow the array without copying it (efficient)
-// Without &, C++ would copy the entire array (slow for large arrays)
-int largestElement(vector<int>& arr) {
-    // Write your solution here
-
-}
-
-int main() {
-    vector<int> test1 = {3, 1, 4, 1, 5, 9, 2, 6};
-    cout << largestElement(test1) << endl;  // Expected: 9
-
-    vector<int> test2 = {-5, -1, -8, -3};
-    cout << largestElement(test2) << endl;  // Expected: -1
-
-    vector<int> test3 = {42};
-    cout << largestElement(test3) << endl;  // Expected: 42
-
-    return 0;
-}`,
-              solutionWithComments: `#include <bits/stdc++.h>
-using namespace std;
-
-// vector<int>& arr = reference to a vector of integers (no copy)
-int largestElement(vector<int>& arr) {
-
-    // Start tracking maximum from the first element
-    // WHY arr[0] and not 0?
-    //   If all elements are negative like {-5, -3, -1},
-    //   starting from 0 would wrongly return 0 (not in array)
-    //   arr[0] always gives us a real element to compare against
-    int maxVal = arr[0];
-
-    // Loop from index 1 (second element) to last element
-    // arr.size() returns how many elements are in the array
-    // i = 1 because we already "used" arr[0] as our initial max
-    for (int i = 1; i < arr.size(); i++) {
-
-        // Check: is current element bigger than our tracked max?
-        if (arr[i] > maxVal) {
-            maxVal = arr[i];  // update max — we found something bigger
-        }
-    }
-
-    // After scanning all elements, maxVal is the largest
-    return maxVal;
-}
-
-int main() {
-    vector<int> test1 = {3, 1, 4, 1, 5, 9, 2, 6};
-    cout << largestElement(test1) << endl;  // 9
-
-    vector<int> test2 = {-5, -1, -8, -3};
-    cout << largestElement(test2) << endl;  // -1
-
-    return 0;
-}`,
-              expectedOutput: `9
--1
-42`,
-            },
-          ],
-          hints: [
-            'You do not need to sort; a single pass is enough.',
-            'Initialize max with the first element, not 0, to handle all-negative arrays.',
-            'STL: *max_element(arr.begin(), arr.end()) does the same in one line.',
-          ],
-          solution: `int largestElement(vector<int>& arr) {
-    int maxVal = arr[0];
-    for (int x : arr) maxVal = max(maxVal, x);
-    return maxVal;
-}`,
-        },
-        {
-          id: 'second-largest',
-          slug: 'second-largest',
-          title: 'Find Second Largest Element (Without Sorting)',
-          type: 'problem',
-          difficulty: 'easy',
-          pattern: 'Linear Scan',
-          conceptsRequired: ['arrays'],
-          approaches: [
-            {
-              name: 'Two-Variable Tracking',
-              intuition: 'Maintain the top-two distinct values in a single pass. When a new element beats largest, the old largest becomes second largest.',
-              steps: [
-                'Initialize largest = INT_MIN, secondLargest = INT_MIN.',
-                'For each element x in the array:',
-                '  If x > largest: set secondLargest = largest, then largest = x.',
-                '  Else if x > secondLargest AND x != largest: set secondLargest = x.',
-                'Return secondLargest (-1 if all elements are equal).',
-              ],
-              complexity: { time: 'O(N)', space: 'O(1)' },
-              code: `int secondLargest(vector<int>& arr) {
-    int first = INT_MIN, second = INT_MIN;
-    for (int x : arr) {
-        if (x > first) { second = first; first = x; }
-        else if (x > second && x != first) second = x;
-    }
-    return second == INT_MIN ? -1 : second;
-}`,
-              starterCode: `#include <bits/stdc++.h>
-using namespace std;
-
-// INT_MIN = the smallest possible integer in C++ = -2,147,483,648
-// It acts as a "sentinel" — any real array value will be greater than it
-int secondLargest(vector<int>& arr) {
-    // Write your solution here
-
-}
-
-int main() {
-    vector<int> test1 = {3, 1, 4, 1, 5, 9};
-    cout << secondLargest(test1) << endl;  // Expected: 5
-
-    vector<int> test2 = {5, 5, 5};
-    cout << secondLargest(test2) << endl;  // Expected: -1 (all same)
-
-    vector<int> test3 = {-1, -3, -2};
-    cout << secondLargest(test3) << endl;  // Expected: -2
-
-    return 0;
-}`,
-              solutionWithComments: `#include <bits/stdc++.h>
-using namespace std;
-
-int secondLargest(vector<int>& arr) {
-
-    // INT_MIN = -2,147,483,648 (lowest possible int)
-    // We use it as a "dummy minimum" — any real value in the array
-    // will be larger than INT_MIN, so these get overwritten immediately
-    int first = INT_MIN;   // will hold the LARGEST value seen so far
-    int second = INT_MIN;  // will hold the SECOND LARGEST seen so far
-
-    // Range-based for loop: "for each element x in arr"
-    // Equivalent to: for (int i = 0; i < arr.size(); i++) { int x = arr[i]; ... }
-    for (int x : arr) {
-
-        if (x > first) {
-            // x is bigger than our current max
-            // The old max becomes the new second-largest
-            second = first;  // push current first down to second
-            first = x;       // x is the new maximum
-        }
-        else if (x > second && x != first) {
-            // x is not the max, but it's bigger than second-largest
-            // AND it's not equal to first (we want DISTINCT values)
-            second = x;
-        }
-        // If x <= second or x == first: ignore it, contributes nothing
-    }
-
-    // If second is still INT_MIN, all elements were the same (e.g., {5,5,5})
-    // In that case, no second largest exists → return -1
-    return second == INT_MIN ? -1 : second;
-}
-
-int main() {
-    vector<int> test1 = {3, 1, 4, 1, 5, 9};
-    cout << secondLargest(test1) << endl;  // 5
-
-    vector<int> test2 = {5, 5, 5};
-    cout << secondLargest(test2) << endl;  // -1
-
-    return 0;
-}`,
-              expectedOutput: `5
--1
--2`,
-            },
-          ],
-          hints: [
-            'Track two variables: largest and second largest.',
-            'Be careful with duplicate values — second largest must be strictly different from largest.',
-            'Use INT_MIN as sentinel so any real value overwrites it.',
-          ],
-          solution: `int secondLargest(vector<int>& arr) {
-    int first = INT_MIN, second = INT_MIN;
-    for (int x : arr) {
-        if (x > first) { second = first; first = x; }
-        else if (x > second && x != first) second = x;
-    }
-    return second == INT_MIN ? -1 : second;
-}`,
-        },
-        {
-          id: 'array-sorted-check',
-          slug: 'array-sorted-check',
-          title: 'Check if Array is Sorted',
-          type: 'problem',
-          difficulty: 'easy',
-          pattern: 'Linear Scan',
-          conceptsRequired: ['arrays'],
-          approaches: [
-            {
-              name: 'Adjacent Pair Check',
-              intuition: 'An array is sorted in non-decreasing order iff every adjacent pair satisfies arr[i] <= arr[i+1].',
-              steps: [
-                'Loop from i = 0 to n-2.',
-                'If arr[i] > arr[i+1], return false.',
-                'If loop completes, return true.',
-              ],
-              complexity: { time: 'O(N)', space: 'O(1)' },
-              code: `bool isSorted(vector<int>& arr) {
-    for (int i = 0; i + 1 < arr.size(); i++)
-        if (arr[i] > arr[i + 1]) return false;
-    return true;
-}`,
-              starterCode: `#include <bits/stdc++.h>
-using namespace std;
-
-// bool = return type that is either true or false
-// true means sorted, false means not sorted
-bool isSorted(vector<int>& arr) {
-    // Write your solution here
-
-}
-
-int main() {
-    vector<int> test1 = {1, 2, 3, 4, 5};
-    cout << isSorted(test1) << endl;  // Expected: 1 (true)
-
-    vector<int> test2 = {1, 3, 2, 4};
-    cout << isSorted(test2) << endl;  // Expected: 0 (false)
-
-    vector<int> test3 = {5};
-    cout << isSorted(test3) << endl;  // Expected: 1 (single element is sorted)
-
-    return 0;
-}`,
-              solutionWithComments: `#include <bits/stdc++.h>
-using namespace std;
-
-// bool = a type that holds either true (1) or false (0)
-bool isSorted(vector<int>& arr) {
-
-    // We check every PAIR of adjacent elements: (arr[0],arr[1]), (arr[1],arr[2]), ...
-    // We stop at index n-2 because we compare arr[i] with arr[i+1]
-    // If i went to n-1, then arr[i+1] = arr[n] which is out of bounds!
-    //
-    // i + 1 < arr.size() is the safe way to say i < n-1
-    // (arr.size() returns an UNSIGNED number, so n-1 could overflow if n=0)
-    for (int i = 0; i + 1 < arr.size(); i++) {
-
-        // If any adjacent pair is out of order, array is NOT sorted
-        // Return false immediately — no need to check the rest
-        if (arr[i] > arr[i + 1]) return false;
-    }
-
-    // If we checked all pairs and none violated the rule → sorted!
-    return true;
-}
-
-int main() {
-    vector<int> test1 = {1, 2, 3, 4, 5};
-    cout << isSorted(test1) << endl;  // 1 (true)
-
-    vector<int> test2 = {1, 3, 2, 4};
-    cout << isSorted(test2) << endl;  // 0 (false)
-
-    return 0;
-}`,
-              expectedOutput: `1
-0
-1`,
-            },
-          ],
-          hints: [
-            'Compare each element with the next one.',
-            'A single violation disproves sorted order — short-circuit immediately.',
-            'An array of size 0 or 1 is trivially sorted.',
-          ],
-          solution: `bool isSorted(vector<int>& arr) {
-    for (int i = 0; i + 1 < (int)arr.size(); i++)
-        if (arr[i] > arr[i+1]) return false;
-    return true;
-}`,
-        },
         {
           id: 'remove-duplicates-sorted',
           slug: 'remove-duplicates-sorted',
@@ -463,559 +423,6 @@ int main() {
     for (int j = 1; j < (int)nums.size(); j++)
         if (nums[j] != nums[i]) nums[++i] = nums[j];
     return i + 1;
-}`,
-        },
-        {
-          id: 'left-rotate-by-one',
-          slug: 'left-rotate-by-one',
-          title: 'Left Rotate Array by One',
-          type: 'problem',
-          difficulty: 'easy',
-          pattern: 'Array Manipulation',
-          conceptsRequired: ['arrays'],
-          approaches: [
-            {
-              name: 'Save First Element and Shift',
-              intuition: 'Store the first element, shift all others one position left, then place the stored value at the end.',
-              steps: [
-                'Store temp = arr[0].',
-                'Loop i from 0 to n-2: arr[i] = arr[i+1].',
-                'Set arr[n-1] = temp.',
-              ],
-              complexity: { time: 'O(N)', space: 'O(1)' },
-              code: `void leftRotateByOne(vector<int>& arr) {
-    int n = arr.size();
-    int temp = arr[0];
-    for (int i = 0; i < n - 1; i++) arr[i] = arr[i + 1];
-    arr[n - 1] = temp;
-}`,
-              starterCode: `#include <bits/stdc++.h>
-using namespace std;
-
-// void = the function returns nothing (modifies arr in-place)
-// Left rotate by 1: {1,2,3,4,5} → {2,3,4,5,1}
-void leftRotateByOne(vector<int>& arr) {
-    // Write your solution here
-
-}
-
-int main() {
-    vector<int> test1 = {1, 2, 3, 4, 5};
-    leftRotateByOne(test1);
-    for (int x : test1) cout << x << " ";
-    cout << endl;  // Expected: 2 3 4 5 1
-
-    vector<int> test2 = {9, 8, 7};
-    leftRotateByOne(test2);
-    for (int x : test2) cout << x << " ";
-    cout << endl;  // Expected: 8 7 9
-
-    return 0;
-}`,
-              solutionWithComments: `#include <bits/stdc++.h>
-using namespace std;
-
-// void means this function returns nothing — it modifies arr directly
-void leftRotateByOne(vector<int>& arr) {
-
-    // arr.size() returns the number of elements (type: size_t = unsigned integer)
-    // We store it in int n for convenience
-    int n = arr.size();
-
-    // Save the first element before we overwrite it
-    // If we don't save it, it gets lost when we do arr[0] = arr[1]
-    int temp = arr[0];
-
-    // Shift every element one step to the LEFT
-    // arr[0] gets arr[1], arr[1] gets arr[2], ..., arr[n-2] gets arr[n-1]
-    // We stop at i < n-1 because arr[n-1] is filled from temp, not from arr[n]
-    for (int i = 0; i < n - 1; i++) {
-        arr[i] = arr[i + 1];  // shift element at position i+1 to position i
-    }
-
-    // Place the saved first element at the last position
-    // This completes the rotation
-    arr[n - 1] = temp;
-}
-
-int main() {
-    vector<int> arr = {1, 2, 3, 4, 5};
-    leftRotateByOne(arr);
-    for (int x : arr) cout << x << " ";  // 2 3 4 5 1
-    cout << endl;
-
-    return 0;
-}`,
-              expectedOutput: `2 3 4 5 1
-8 7 9 `,
-            },
-          ],
-          hints: [
-            'Save the first element before overwriting it.',
-            'Shift every element one step to the left.',
-            'Place the saved element at the last index.',
-          ],
-          solution: `void leftRotateByOne(vector<int>& arr) {
-    int n = arr.size(), temp = arr[0];
-    for (int i = 0; i < n - 1; i++) arr[i] = arr[i + 1];
-    arr[n - 1] = temp;
-}`,
-        },
-        {
-          id: 'left-rotate-k-places',
-          slug: 'left-rotate-k-places',
-          title: 'Left Rotate Array by K Places',
-          type: 'problem',
-          difficulty: 'easy',
-          pattern: 'Reversal Algorithm',
-          conceptsRequired: ['arrays', 'reversal trick'],
-          leetcodeUrl: 'https://leetcode.com/problems/rotate-array/',
-          approaches: [
-            {
-              name: 'Three Reversals',
-              intuition: 'Reversing the first k elements, then the remaining n-k elements, then the whole array produces a left rotation by k. This avoids extra space.',
-              steps: [
-                'Normalize k = k % n.',
-                'Reverse arr[0..k-1].',
-                'Reverse arr[k..n-1].',
-                'Reverse the entire array arr[0..n-1].',
-              ],
-              complexity: { time: 'O(N)', space: 'O(1)' },
-              code: `void leftRotateK(vector<int>& arr, int k) {
-    int n = arr.size();
-    k %= n;
-    reverse(arr.begin(), arr.begin() + k);
-    reverse(arr.begin() + k, arr.end());
-    reverse(arr.begin(), arr.end());
-}`,
-              starterCode: `#include <bits/stdc++.h>
-using namespace std;
-
-// reverse(start, end) is a built-in function that reverses elements in range [start, end)
-// arr.begin() points to arr[0], arr.end() points PAST the last element
-void leftRotateK(vector<int>& arr, int k) {
-    // Write your solution here
-
-}
-
-int main() {
-    vector<int> test1 = {1, 2, 3, 4, 5};
-    leftRotateK(test1, 2);
-    for (int x : test1) cout << x << " ";
-    cout << endl;  // Expected: 3 4 5 1 2
-
-    vector<int> test2 = {1, 2, 3};
-    leftRotateK(test2, 7);  // 7 % 3 = 1
-    for (int x : test2) cout << x << " ";
-    cout << endl;  // Expected: 2 3 1
-
-    return 0;
-}`,
-              solutionWithComments: `#include <bits/stdc++.h>
-using namespace std;
-
-void leftRotateK(vector<int>& arr, int k) {
-
-    int n = arr.size();
-
-    // If k = 7 and n = 3, rotating 7 times = rotating 1 time (7 % 3 = 1)
-    // % is the modulo operator — gives the remainder
-    k %= n;
-
-    // The THREE REVERSAL TRICK — mathematical insight:
-    // To left rotate by k:
-    // Step 1: reverse the first k elements      {1,2} → {2,1}
-    // Step 2: reverse the remaining n-k elements {3,4,5} → {5,4,3}
-    // Step 3: reverse the entire array           {2,1,5,4,3} → {3,4,5,1,2} ✓
-
-    // arr.begin() = iterator (pointer) to first element
-    // arr.begin() + k = iterator to element at index k
-    // arr.end() = iterator to ONE PAST the last element
-    reverse(arr.begin(), arr.begin() + k);  // reverse first k elements
-    reverse(arr.begin() + k, arr.end());    // reverse rest of array
-    reverse(arr.begin(), arr.end());         // reverse entire array
-}
-
-int main() {
-    vector<int> arr = {1, 2, 3, 4, 5};
-    leftRotateK(arr, 2);
-    for (int x : arr) cout << x << " ";  // 3 4 5 1 2
-    cout << endl;
-
-    return 0;
-}`,
-              expectedOutput: `3 4 5 1 2
-2 3 1 `,
-            },
-            {
-              name: 'Extra Array Copy',
-              intuition: 'Copy the first k elements to a temporary array, shift left by k, then append the saved elements. Simple but uses O(k) space.',
-              steps: [
-                'Copy arr[0..k-1] into temp.',
-                'Shift arr[k..n-1] to arr[0..n-k-1].',
-                'Copy temp back to arr[n-k..n-1].',
-              ],
-              complexity: { time: 'O(N)', space: 'O(K)' },
-              code: `void leftRotateK(vector<int>& arr, int k) {
-    int n = arr.size(); k %= n;
-    vector<int> temp(arr.begin(), arr.begin() + k);
-    for (int i = k; i < n; i++) arr[i - k] = arr[i];
-    for (int i = 0; i < k; i++) arr[n - k + i] = temp[i];
-}`,
-              starterCode: `#include <bits/stdc++.h>
-using namespace std;
-
-// This approach uses an extra temporary array to save the first k elements
-void leftRotateK(vector<int>& arr, int k) {
-    // Write your solution here
-
-}
-
-int main() {
-    vector<int> test1 = {1, 2, 3, 4, 5};
-    leftRotateK(test1, 2);
-    for (int x : test1) cout << x << " ";
-    cout << endl;  // Expected: 3 4 5 1 2
-
-    return 0;
-}`,
-              solutionWithComments: `#include <bits/stdc++.h>
-using namespace std;
-
-void leftRotateK(vector<int>& arr, int k) {
-
-    int n = arr.size();
-    k %= n;  // handle k >= n (e.g., k=7, n=3 → k=1)
-
-    // Create a temporary vector to store the first k elements
-    // vector<int> temp(arr.begin(), arr.begin() + k) creates a new vector
-    // initialized with elements from index 0 to k-1
-    // This is like: temp = {arr[0], arr[1], ..., arr[k-1]}
-    vector<int> temp(arr.begin(), arr.begin() + k);
-
-    // Shift elements from index k onwards to the left by k positions
-    // arr[k] goes to arr[0], arr[k+1] goes to arr[1], etc.
-    for (int i = k; i < n; i++) {
-        arr[i - k] = arr[i];
-    }
-
-    // Copy the saved first-k elements to the END of the array
-    // arr[n-k] gets temp[0], arr[n-k+1] gets temp[1], etc.
-    for (int i = 0; i < k; i++) {
-        arr[n - k + i] = temp[i];
-    }
-}`,
-              expectedOutput: `3 4 5 1 2
-`,
-            },
-          ],
-          hints: [
-            'Always reduce k modulo n to handle k >= n.',
-            'The reversal trick (reverse prefix, suffix, whole) is the O(1) space classic.',
-            'Left rotation by k is equivalent to right rotation by n-k.',
-          ],
-          solution: `void leftRotateK(vector<int>& arr, int k) {
-    int n = arr.size(); k %= n;
-    reverse(arr.begin(), arr.begin() + k);
-    reverse(arr.begin() + k, arr.end());
-    reverse(arr.begin(), arr.end());
-}`,
-        },
-        {
-          id: 'move-zeros-end',
-          slug: 'move-zeros-end',
-          title: 'Move All Zeros to End',
-          type: 'problem',
-          difficulty: 'easy',
-          pattern: 'Two Pointers',
-          conceptsRequired: ['arrays', 'two pointers'],
-          leetcodeUrl: 'https://leetcode.com/problems/move-zeroes/',
-          approaches: [
-            {
-              name: 'Two-Pointer Swap',
-              intuition: 'Maintain a pointer j that tracks the next position to place a non-zero element. Swap arr[i] and arr[j] whenever arr[i] is non-zero.',
-              steps: [
-                'Initialize j = 0.',
-                'Loop i from 0 to n-1.',
-                '  If arr[i] != 0: swap(arr[i], arr[j]); j++.',
-                'All zeros are naturally pushed to the end.',
-              ],
-              complexity: { time: 'O(N)', space: 'O(1)' },
-              code: `void moveZeroes(vector<int>& nums) {
-    int j = 0;
-    for (int i = 0; i < nums.size(); i++)
-        if (nums[i] != 0) swap(nums[i], nums[j++]);
-}`,
-              starterCode: `#include <bits/stdc++.h>
-using namespace std;
-
-// swap(a, b) swaps values of a and b — built-in C++ function
-// Goal: move all zeros to end while keeping non-zero order intact
-void moveZeroes(vector<int>& nums) {
-    // Write your solution here
-
-}
-
-int main() {
-    vector<int> test1 = {0, 1, 0, 3, 12};
-    moveZeroes(test1);
-    for (int x : test1) cout << x << " ";
-    cout << endl;  // Expected: 1 3 12 0 0
-
-    vector<int> test2 = {0, 0, 1};
-    moveZeroes(test2);
-    for (int x : test2) cout << x << " ";
-    cout << endl;  // Expected: 1 0 0
-
-    return 0;
-}`,
-              solutionWithComments: `#include <bits/stdc++.h>
-using namespace std;
-
-void moveZeroes(vector<int>& nums) {
-
-    // j = "write position" — where the next non-zero element should go
-    // Think of j as the boundary: everything before j is non-zero
-    int j = 0;
-
-    // i scans every element from left to right
-    for (int i = 0; i < nums.size(); i++) {
-
-        if (nums[i] != 0) {
-            // Found a non-zero element!
-            // swap(nums[i], nums[j]) exchanges the values at positions i and j
-            // This moves the non-zero to position j, and any zero at j goes to i
-            // j++ increments j AFTER the swap (post-increment)
-            swap(nums[i], nums[j++]);
-        }
-        // If nums[i] == 0: skip it, j doesn't move, i moves forward
-    }
-
-    // After the loop: all non-zeros are packed at the front (indices 0..j-1)
-    // All zeros are at the back (indices j..n-1)
-}
-
-int main() {
-    vector<int> nums = {0, 1, 0, 3, 12};
-    moveZeroes(nums);
-    for (int x : nums) cout << x << " ";  // 1 3 12 0 0
-    cout << endl;
-
-    return 0;
-}`,
-              expectedOutput: `1 3 12 0 0
-1 0 0 `,
-            },
-          ],
-          hints: [
-            'Think of keeping a write pointer that only advances on non-zero elements.',
-            'Swapping preserves relative order of non-zero elements.',
-            'This runs in O(N) with O(1) space — no extra array needed.',
-          ],
-          solution: `void moveZeroes(vector<int>& nums) {
-    int j = 0;
-    for (int i = 0; i < (int)nums.size(); i++)
-        if (nums[i]) swap(nums[i], nums[j++]);
-}`,
-        },
-        {
-          id: 'linear-search',
-          slug: 'linear-search',
-          title: 'Linear Search',
-          type: 'problem',
-          difficulty: 'easy',
-          pattern: 'Linear Scan',
-          conceptsRequired: ['arrays'],
-          approaches: [
-            {
-              name: 'Sequential Search',
-              intuition: 'Scan each element from left to right. The first match returns its index; if no match, return -1.',
-              steps: [
-                'Loop i from 0 to n-1.',
-                'If arr[i] == target, return i.',
-                'After loop, return -1.',
-              ],
-              complexity: { time: 'O(N)', space: 'O(1)' },
-              code: `int linearSearch(vector<int>& arr, int target) {
-    for (int i = 0; i < arr.size(); i++)
-        if (arr[i] == target) return i;
-    return -1;
-}`,
-              starterCode: `#include <bits/stdc++.h>
-using namespace std;
-
-// Returns the INDEX where target is found, or -1 if not found
-int linearSearch(vector<int>& arr, int target) {
-    // Write your solution here
-
-}
-
-int main() {
-    vector<int> arr = {4, 2, 7, 1, 9, 3};
-
-    cout << linearSearch(arr, 7) << endl;   // Expected: 2 (index of 7)
-    cout << linearSearch(arr, 5) << endl;   // Expected: -1 (5 not in array)
-    cout << linearSearch(arr, 4) << endl;   // Expected: 0 (index of 4)
-
-    return 0;
-}`,
-              solutionWithComments: `#include <bits/stdc++.h>
-using namespace std;
-
-// int target = the value we're searching for (passed by value, not reference)
-// Returning int: either the index (0, 1, 2...) or -1 if not found
-int linearSearch(vector<int>& arr, int target) {
-
-    // Check each element one by one from left to right
-    // i goes from 0 (first index) to arr.size()-1 (last index)
-    for (int i = 0; i < arr.size(); i++) {
-
-        // arr[i] accesses the element at position i
-        // == is equality check (= is assignment, == is comparison)
-        if (arr[i] == target) {
-            return i;  // Found it! Return the index immediately (early exit)
-        }
-    }
-
-    // If we reach here, target was not found in the array
-    // Convention: return -1 to signal "not found"
-    // (using -1 because valid indices are always >= 0)
-    return -1;
-}
-
-int main() {
-    vector<int> arr = {4, 2, 7, 1, 9, 3};
-    cout << linearSearch(arr, 7) << endl;   // 2
-    cout << linearSearch(arr, 5) << endl;   // -1
-
-    return 0;
-}`,
-              expectedOutput: `2
--1
-0`,
-            },
-          ],
-          hints: [
-            'No assumptions on the array order are needed.',
-            'Return early as soon as the target is found.',
-            'Worst case is O(N) when the element is at the end or absent.',
-          ],
-          solution: `int linearSearch(vector<int>& arr, int target) {
-    for (int i = 0; i < (int)arr.size(); i++)
-        if (arr[i] == target) return i;
-    return -1;
-}`,
-        },
-        {
-          id: 'union-sorted-arrays',
-          slug: 'union-sorted-arrays',
-          title: 'Union of Two Sorted Arrays',
-          type: 'problem',
-          difficulty: 'easy',
-          pattern: 'Two Pointers / Merge',
-          conceptsRequired: ['arrays', 'sorting', 'two pointers'],
-          approaches: [
-            {
-              name: 'Two-Pointer Merge',
-              intuition: 'Like merge in merge sort but skip duplicates. Compare front elements of both arrays; add the smaller (if not a duplicate of the last added) and advance that pointer.',
-              steps: [
-                'i = 0, j = 0, result = [].',
-                'While i < m and j < n:',
-                '  Compare arr1[i] and arr2[j]. Add the smaller if not duplicate of last added.',
-                '  Advance the corresponding pointer.',
-                'Drain remaining elements from either array, skipping duplicates.',
-              ],
-              complexity: { time: 'O(M+N)', space: 'O(M+N)' },
-              code: `vector<int> unionSorted(vector<int>& a, vector<int>& b) {
-    vector<int> res;
-    int i = 0, j = 0;
-    auto add = [&](int x){ if (res.empty() || res.back() != x) res.push_back(x); };
-    while (i < a.size() && j < b.size()) {
-        if (a[i] <= b[j]) add(a[i++]);
-        else add(b[j++]);
-    }
-    while (i < a.size()) add(a[i++]);
-    while (j < b.size()) add(b[j++]);
-    return res;
-}`,
-              starterCode: `#include <bits/stdc++.h>
-using namespace std;
-
-// Returns a new sorted vector with all unique elements from both arrays
-// Both input arrays are already sorted
-vector<int> unionSorted(vector<int>& a, vector<int>& b) {
-    // Write your solution here
-
-}
-
-int main() {
-    vector<int> a = {1, 2, 4, 5};
-    vector<int> b = {2, 3, 5, 6};
-    vector<int> res = unionSorted(a, b);
-    for (int x : res) cout << x << " ";
-    cout << endl;  // Expected: 1 2 3 4 5 6
-
-    return 0;
-}`,
-              solutionWithComments: `#include <bits/stdc++.h>
-using namespace std;
-
-vector<int> unionSorted(vector<int>& a, vector<int>& b) {
-
-    // res will hold the final union (sorted, no duplicates)
-    vector<int> res;
-
-    // Two pointers: i scans array a, j scans array b
-    int i = 0, j = 0;
-
-    // Lambda function (anonymous function) to add x to res only if not duplicate
-    // [&] means "capture all local variables by reference" (can use res, i, j inside)
-    // res.empty() = true if res has no elements yet
-    // res.back() = last element of res
-    auto add = [&](int x) {
-        if (res.empty() || res.back() != x)  // only add if not a duplicate
-            res.push_back(x);  // push_back adds x to the END of res
-    };
-
-    // Compare front elements of both arrays
-    // Pick the smaller one, add to result, advance that pointer
-    while (i < a.size() && j < b.size()) {
-        if (a[i] <= b[j]) add(a[i++]);  // a[i] is smaller (or equal): add it, advance i
-        else               add(b[j++]);  // b[j] is smaller: add it, advance j
-    }
-
-    // One array might have leftover elements — drain them
-    while (i < a.size()) add(a[i++]);  // drain remaining elements of a
-    while (j < b.size()) add(b[j++]);  // drain remaining elements of b
-
-    return res;
-}
-
-int main() {
-    vector<int> a = {1, 2, 4, 5};
-    vector<int> b = {2, 3, 5, 6};
-    vector<int> res = unionSorted(a, b);
-    for (int x : res) cout << x << " ";  // 1 2 3 4 5 6
-    cout << endl;
-
-    return 0;
-}`,
-              expectedOutput: `1 2 3 4 5 6 `,
-            },
-          ],
-          hints: [
-            'Both arrays are already sorted — use the two-pointer merge technique.',
-            'Skip duplicates by comparing each candidate with the last element added to result.',
-            'Remember to drain whichever array still has remaining elements after the main loop.',
-          ],
-          solution: `vector<int> unionSorted(vector<int>& a, vector<int>& b) {
-    vector<int> res; int i = 0, j = 0;
-    auto add = [&](int x){ if (res.empty() || res.back() != x) res.push_back(x); };
-    while (i < (int)a.size() && j < (int)b.size())
-        a[i] <= b[j] ? add(a[i++]) : add(b[j++]);
-    while (i < (int)a.size()) add(a[i++]);
-    while (j < (int)b.size()) add(b[j++]);
-    return res;
 }`,
         },
         {
@@ -1182,105 +589,6 @@ int missingNumber(vector<int>& nums) {
 }`,
         },
         {
-          id: 'max-consecutive-ones',
-          slug: 'max-consecutive-ones',
-          title: 'Maximum Consecutive Ones',
-          type: 'problem',
-          difficulty: 'easy',
-          pattern: 'Linear Scan / Counting',
-          conceptsRequired: ['arrays'],
-          leetcodeUrl: 'https://leetcode.com/problems/max-consecutive-ones/',
-          approaches: [
-            {
-              name: 'Running Counter',
-              intuition: 'Count consecutive 1s with a running variable. Reset to 0 on seeing a 0. Track the global maximum.',
-              steps: [
-                'Initialize count = 0, maxCount = 0.',
-                'For each element x:',
-                '  If x == 1: count++, update maxCount = max(maxCount, count).',
-                '  Else: count = 0.',
-                'Return maxCount.',
-              ],
-              complexity: { time: 'O(N)', space: 'O(1)' },
-              code: `int findMaxConsecutiveOnes(vector<int>& nums) {
-    int count = 0, maxCount = 0;
-    for (int x : nums) {
-        if (x == 1) maxCount = max(maxCount, ++count);
-        else count = 0;
-    }
-    return maxCount;
-}`,
-              starterCode: `#include <bits/stdc++.h>
-using namespace std;
-
-// max(a, b) returns the larger of a and b — built-in function
-// count tracks current streak, maxCount tracks best streak seen
-int findMaxConsecutiveOnes(vector<int>& nums) {
-    // Write your solution here
-
-}
-
-int main() {
-    vector<int> test1 = {1, 1, 0, 1, 1, 1};
-    cout << findMaxConsecutiveOnes(test1) << endl;  // Expected: 3
-
-    vector<int> test2 = {1, 0, 1, 1, 0, 1};
-    cout << findMaxConsecutiveOnes(test2) << endl;  // Expected: 2
-
-    vector<int> test3 = {0, 0, 0};
-    cout << findMaxConsecutiveOnes(test3) << endl;  // Expected: 0
-
-    return 0;
-}`,
-              solutionWithComments: `#include <bits/stdc++.h>
-using namespace std;
-
-int findMaxConsecutiveOnes(vector<int>& nums) {
-
-    int count = 0;     // current streak of 1s (resets on 0)
-    int maxCount = 0;  // best streak seen so far
-
-    // Range-based for loop: x takes each value in nums one by one
-    for (int x : nums) {
-
-        if (x == 1) {
-            // We're in a streak — increment count
-            // ++count is pre-increment: increment THEN use the value
-            // max(maxCount, ++count) = pick larger of current max and new count
-            maxCount = max(maxCount, ++count);
-        } else {
-            // Encountered a 0 — streak breaks, reset count to 0
-            count = 0;
-        }
-    }
-
-    // maxCount holds the length of the longest 1-streak
-    return maxCount;
-}
-
-int main() {
-    vector<int> nums = {1, 1, 0, 1, 1, 1};
-    cout << findMaxConsecutiveOnes(nums) << endl;  // 3
-
-    return 0;
-}`,
-              expectedOutput: `3
-2
-0`,
-            },
-          ],
-          hints: [
-            'Reset your counter every time you see a 0.',
-            'Update the global max before or after incrementing.',
-            'Edge case: all zeros → answer is 0.',
-          ],
-          solution: `int findMaxConsecutiveOnes(vector<int>& nums) {
-    int count = 0, res = 0;
-    for (int x : nums) res = max(res, x ? ++count : (count = 0));
-    return res;
-}`,
-        },
-        {
           id: 'single-number',
           slug: 'single-number',
           title: 'Single Number (XOR)',
@@ -1379,223 +687,105 @@ int main() {
     return res;
 }`,
         },
+        ...basicArrayChecklistProblems,
+        ...advancedArrayChecklistProblems.filter((topic) => topic.difficulty === 'easy'),
         {
-          id: 'longest-subarray-sum-k-positive',
-          slug: 'longest-subarray-sum-k-positive',
-          title: 'Longest Subarray with Sum K (Positives Only)',
+          id: 'move-zeros-end',
+          slug: 'move-zeros-end',
+          title: 'Move Zeroes',
           type: 'problem',
           difficulty: 'easy',
-          pattern: 'Sliding Window',
-          conceptsRequired: ['arrays', 'sliding window'],
+          problemStatement: 'Move every zero in the array to the end while preserving the relative order of nonzero elements, in place.',
+          examples: [{ input: '[0,1,0,3,12]', output: '[1,3,12,0,0]' }],
+          pattern: 'Two Pointers',
+          conceptsRequired: ['arrays', 'two pointers'],
+          leetcodeUrl: 'https://leetcode.com/problems/move-zeroes/',
           approaches: [
             {
-              name: 'Variable-Size Sliding Window',
-              intuition: 'For non-negative arrays, a sliding window works because adding an element never decreases the sum, and removing elements from the left monotonically decreases the sum.',
+              name: 'Two-Pointer Swap',
+              intuition: 'Maintain a pointer j that tracks the next position to place a non-zero element. Swap arr[i] and arr[j] whenever arr[i] is non-zero.',
               steps: [
-                'left = 0, currentSum = 0, maxLen = 0.',
-                'For right from 0 to n-1:',
-                '  currentSum += arr[right].',
-                '  While currentSum > k: currentSum -= arr[left++].',
-                '  If currentSum == k: maxLen = max(maxLen, right - left + 1).',
-                'Return maxLen.',
+                'Initialize j = 0.',
+                'Loop i from 0 to n-1.',
+                '  If arr[i] != 0: swap(arr[i], arr[j]); j++.',
+                'All zeros are naturally pushed to the end.',
               ],
               complexity: { time: 'O(N)', space: 'O(1)' },
-              code: `int longestSubarraySumK(vector<int>& arr, int k) {
-    int left = 0, sum = 0, maxLen = 0;
-    for (int right = 0; right < arr.size(); right++) {
-        sum += arr[right];
-        while (sum > k) sum -= arr[left++];
-        if (sum == k) maxLen = max(maxLen, right - left + 1);
-    }
-    return maxLen;
+              code: `void moveZeroes(vector<int>& nums) {
+    int j = 0;
+    for (int i = 0; i < nums.size(); i++)
+        if (nums[i] != 0) swap(nums[i], nums[j++]);
 }`,
               starterCode: `#include <bits/stdc++.h>
 using namespace std;
 
-// Sliding window: maintain a [left, right] window with current sum
-// Expand right to grow the window, shrink from left when sum > k
-// Only works when ALL elements are NON-NEGATIVE
-int longestSubarraySumK(vector<int>& arr, int k) {
+// swap(a, b) swaps values of a and b — built-in C++ function
+// Goal: move all zeros to end while keeping non-zero order intact
+void moveZeroes(vector<int>& nums) {
     // Write your solution here
 
 }
 
 int main() {
-    vector<int> test1 = {1, 2, 3, 1, 1, 1, 1};
-    cout << longestSubarraySumK(test1, 3) << endl;  // Expected: 4 (1+1+1+1=4? No, 1+1+1=3 len 3)
-    // Wait: subarray [1,1,1] at end has sum 3, len 3. [1,2] has sum 3, len 2. Answer: 3.
+    vector<int> test1 = {0, 1, 0, 3, 12};
+    moveZeroes(test1);
+    for (int x : test1) cout << x << " ";
+    cout << endl;  // Expected: 1 3 12 0 0
 
-    vector<int> test2 = {1, 0, 1, 1, 0};
-    cout << longestSubarraySumK(test2, 2) << endl;  // Expected: 5 (whole array: 1+0+1+1+0=3... )
-    // [1,0,1] = 2 (len 3), [0,1,1,0] = 2 (len 4). Answer: 4
+    vector<int> test2 = {0, 0, 1};
+    moveZeroes(test2);
+    for (int x : test2) cout << x << " ";
+    cout << endl;  // Expected: 1 0 0
 
     return 0;
 }`,
               solutionWithComments: `#include <bits/stdc++.h>
 using namespace std;
 
-int longestSubarraySumK(vector<int>& arr, int k) {
+void moveZeroes(vector<int>& nums) {
 
-    // Two pointers defining our current window [left, right]
-    int left = 0;
-    int sum = 0;      // sum of elements in current window
-    int maxLen = 0;   // length of longest valid window found so far
+    // j = "write position" — where the next non-zero element should go
+    // Think of j as the boundary: everything before j is non-zero
+    int j = 0;
 
-    // right expands the window one element at a time
-    for (int right = 0; right < arr.size(); right++) {
+    // i scans every element from left to right
+    for (int i = 0; i < nums.size(); i++) {
 
-        // Add arr[right] to our window's sum
-        sum += arr[right];
-
-        // If sum exceeds k, shrink window from the left
-        // left++ advances left pointer AND moves past that element
-        // We keep shrinking until sum <= k (or window becomes empty)
-        while (sum > k) {
-            sum -= arr[left];  // remove left element from sum
-            left++;            // shrink window from left
+        if (nums[i] != 0) {
+            // Found a non-zero element!
+            // swap(nums[i], nums[j]) exchanges the values at positions i and j
+            // This moves the non-zero to position j, and any zero at j goes to i
+            // j++ increments j AFTER the swap (post-increment)
+            swap(nums[i], nums[j++]);
         }
-
-        // Now sum <= k. If sum == k, this window is a candidate.
-        if (sum == k) {
-            // right - left + 1 = length of current window
-            // +1 because both endpoints are inclusive (e.g., [2,4] has length 3)
-            maxLen = max(maxLen, right - left + 1);
-        }
+        // If nums[i] == 0: skip it, j doesn't move, i moves forward
     }
 
-    return maxLen;
-}`,
-              expectedOutput: `3
-4`,
-            },
-          ],
-          hints: [
-            'Since all values are positive, shrinking the window from the left decreases the sum.',
-            'Expand the right boundary every iteration; shrink the left boundary while sum exceeds k.',
-            'Check for sum == k after each adjustment.',
-          ],
-          solution: `int longestSubarraySumK(vector<int>& arr, int k) {
-    int left = 0, sum = 0, maxLen = 0;
-    for (int right = 0; right < (int)arr.size(); right++) {
-        sum += arr[right];
-        while (sum > k) sum -= arr[left++];
-        if (sum == k) maxLen = max(maxLen, right - left + 1);
-    }
-    return maxLen;
-}`,
-        },
-        {
-          id: 'longest-subarray-sum-k',
-          slug: 'longest-subarray-sum-k',
-          title: 'Longest Subarray with Sum K (With Negatives)',
-          type: 'problem',
-          difficulty: 'medium',
-          pattern: 'Prefix Sum + Hashing',
-          conceptsRequired: ['arrays', 'prefix sum', 'hash map'],
-          approaches: [
-            {
-              name: 'Prefix Sum with Hash Map',
-              intuition: 'Track prefix sums. If prefix[j] - prefix[i] == k, then subarray (i+1..j) has sum k. Store the first occurrence index of each prefix sum to maximize length.',
-              steps: [
-                'Create a map prefixIndex. Set prefixIndex[0] = -1.',
-                'Maintain prefixSum = 0, maxLen = 0.',
-                'For right from 0 to n-1:',
-                '  prefixSum += arr[right].',
-                '  If prefixSum - k exists in map: maxLen = max(maxLen, right - map[prefixSum-k]).',
-                '  If prefixSum not in map: map[prefixSum] = right. (store first occurrence only)',
-                'Return maxLen.',
-              ],
-              complexity: { time: 'O(N)', space: 'O(N)' },
-              code: `int longestSubarrayK(vector<int>& arr, int k) {
-    unordered_map<int,int> mp;
-    mp[0] = -1;
-    int prefixSum = 0, maxLen = 0;
-    for (int i = 0; i < arr.size(); i++) {
-        prefixSum += arr[i];
-        if (mp.count(prefixSum - k))
-            maxLen = max(maxLen, i - mp[prefixSum - k]);
-        if (!mp.count(prefixSum)) mp[prefixSum] = i;
-    }
-    return maxLen;
-}`,
-              starterCode: `#include <bits/stdc++.h>
-using namespace std;
-
-// unordered_map<int,int> mp — a hash map storing (prefixSum → earliest index)
-// mp.count(key) returns 1 if key exists in map, 0 if not
-// Use prefix sums: sum(i..j) = prefixSum[j] - prefixSum[i-1]
-int longestSubarrayK(vector<int>& arr, int k) {
-    // Write your solution here
-
+    // After the loop: all non-zeros are packed at the front (indices 0..j-1)
+    // All zeros are at the back (indices j..n-1)
 }
 
 int main() {
-    vector<int> test1 = {-1, 1, 1};
-    cout << longestSubarrayK(test1, 1) << endl;  // Expected: 3
-
-    vector<int> test2 = {10, 5, 2, 7, 1, 9};
-    cout << longestSubarrayK(test2, 15) << endl;  // Expected: 4
+    vector<int> nums = {0, 1, 0, 3, 12};
+    moveZeroes(nums);
+    for (int x : nums) cout << x << " ";  // 1 3 12 0 0
+    cout << endl;
 
     return 0;
 }`,
-              solutionWithComments: `#include <bits/stdc++.h>
-using namespace std;
-
-int longestSubarrayK(vector<int>& arr, int k) {
-
-    // unordered_map = hash map (O(1) average lookup/insert)
-    // Key: prefix sum value, Value: the EARLIEST index where this prefix sum occurred
-    // We store earliest index because we want the LONGEST subarray
-    unordered_map<int, int> mp;
-
-    // Prefix sum at index -1 is 0 (no elements yet)
-    // This handles subarrays starting from index 0
-    // e.g., if prefixSum at index 3 is k, then subarray [0..3] has sum k
-    //        prefixSum - k = 0, which we stored at index -1, so length = 3 - (-1) = 4
-    mp[0] = -1;
-
-    int prefixSum = 0;  // running prefix sum
-    int maxLen = 0;
-
-    for (int i = 0; i < arr.size(); i++) {
-
-        prefixSum += arr[i];  // add current element to prefix sum
-
-        // If prefixSum - k exists in map at index j:
-        // then subarray from (j+1) to i has sum = prefixSum - (prefixSum - k) = k
-        // Length of that subarray = i - j
-        if (mp.count(prefixSum - k)) {
-            maxLen = max(maxLen, i - mp[prefixSum - k]);
-        }
-
-        // Store this prefix sum if NOT already in map
-        // We only store the FIRST occurrence to maximize subarray length
-        // (if we update with later indices, we'd get shorter subarrays)
-        if (!mp.count(prefixSum)) {
-            mp[prefixSum] = i;
-        }
-    }
-
-    return maxLen;
-}`,
-              expectedOutput: `3
-4`,
+              expectedOutput: `1 3 12 0 0
+1 0 0 `,
             },
           ],
           hints: [
-            'Sliding window fails with negatives because adding an element could decrease the sum.',
-            'Use prefix sums: subarray sum from i+1 to j = prefixSum[j] - prefixSum[i].',
-            'Store only the FIRST occurrence of each prefix sum to get the longest subarray.',
+            'Think of keeping a write pointer that only advances on non-zero elements.',
+            'Swapping preserves relative order of non-zero elements.',
+            'This runs in O(N) with O(1) space — no extra array needed.',
           ],
-          solution: `int longestSubarrayK(vector<int>& arr, int k) {
-    unordered_map<int,int> mp; mp[0] = -1;
-    int ps = 0, res = 0;
-    for (int i = 0; i < (int)arr.size(); i++) {
-        ps += arr[i];
-        if (mp.count(ps - k)) res = max(res, i - mp[ps - k]);
-        if (!mp.count(ps)) mp[ps] = i;
-    }
-    return res;
+          solution: `void moveZeroes(vector<int>& nums) {
+    int j = 0;
+    for (int i = 0; i < (int)nums.size(); i++)
+        if (nums[i]) swap(nums[i], nums[j++]);
 }`,
         },
       ],
@@ -1951,7 +1141,7 @@ int main() {
         {
           id: 'kadanes-algorithm',
           slug: 'kadanes-algorithm',
-          title: "Kadane's Algorithm — Maximum Subarray Sum",
+          title: 'Maximum Subarray',
           type: 'problem',
           difficulty: 'medium',
           pattern: "Kadane's / DP",
@@ -2055,53 +1245,6 @@ int main() {
 }`,
         },
         {
-          id: 'max-subarray-print',
-          slug: 'max-subarray-print',
-          title: 'Print the Maximum Subarray',
-          type: 'problem',
-          difficulty: 'medium',
-          pattern: "Kadane's with Tracking",
-          conceptsRequired: ['arrays', "Kadane's algorithm"],
-          approaches: [
-            {
-              name: "Kadane's with Index Tracking",
-              intuition: "Extend Kadane's to remember start and end indices of the current and best subarray.",
-              steps: [
-                'Track start, end, tempStart indices.',
-                'When cur + nums[i] < nums[i]: reset tempStart = i.',
-                'When maxSum updates: record start = tempStart, end = i.',
-                'Print arr[start..end].',
-              ],
-              complexity: { time: 'O(N)', space: 'O(1)' },
-              code: `vector<int> maxSubarrayPrint(vector<int>& nums) {
-    int n = nums.size();
-    int cur = nums[0], best = nums[0];
-    int start = 0, end = 0, tempStart = 0;
-    for (int i = 1; i < n; i++) {
-        if (nums[i] > cur + nums[i]) { cur = nums[i]; tempStart = i; }
-        else cur += nums[i];
-        if (cur > best) { best = cur; start = tempStart; end = i; }
-    }
-    return vector<int>(nums.begin() + start, nums.begin() + end + 1);
-}`,
-            },
-          ],
-          hints: [
-            'Use a tempStart pointer that resets whenever starting fresh is better.',
-            'Update the global start/end only when a new maximum is found.',
-            'The subarray is nums[start..end] inclusive.',
-          ],
-          solution: `vector<int> maxSubarrayPrint(vector<int>& nums) {
-    int cur = nums[0], best = nums[0], s = 0, e = 0, ts = 0;
-    for (int i = 1; i < (int)nums.size(); i++) {
-        if (nums[i] > cur + nums[i]) { cur = nums[i]; ts = i; }
-        else cur += nums[i];
-        if (cur > best) { best = cur; s = ts; e = i; }
-    }
-    return {nums.begin() + s, nums.begin() + e + 1};
-}`,
-        },
-        {
           id: 'stock-buy-sell',
           slug: 'stock-buy-sell',
           title: 'Best Time to Buy and Sell Stock (1 Transaction)',
@@ -2202,342 +1345,6 @@ int main() {
     int lo = INT_MAX, best = 0;
     for (int p : prices) { lo = min(lo, p); best = max(best, p - lo); }
     return best;
-}`,
-        },
-        {
-          id: 'rearrange-by-sign',
-          slug: 'rearrange-by-sign',
-          title: 'Rearrange Array Elements by Sign',
-          type: 'problem',
-          difficulty: 'medium',
-          pattern: 'Two Pointers',
-          conceptsRequired: ['arrays', 'two pointers'],
-          leetcodeUrl: 'https://leetcode.com/problems/rearrange-array-elements-by-sign/',
-          approaches: [
-            {
-              name: 'Separate and Interleave',
-              intuition: 'Use two pointers (posIdx, negIdx) for even and odd positions in the result array. Positive numbers go to even indices (0,2,4,...), negatives to odd indices.',
-              steps: [
-                'Create result array of size n.',
-                'posIdx = 0, negIdx = 1.',
-                'For each x in nums:',
-                '  If x > 0: result[posIdx] = x; posIdx += 2.',
-                '  Else: result[negIdx] = x; negIdx += 2.',
-                'Return result.',
-              ],
-              complexity: { time: 'O(N)', space: 'O(N)' },
-              code: `vector<int> rearrangeArray(vector<int>& nums) {
-    int n = nums.size();
-    vector<int> res(n);
-    int pos = 0, neg = 1;
-    for (int x : nums) {
-        if (x > 0) { res[pos] = x; pos += 2; }
-        else { res[neg] = x; neg += 2; }
-    }
-    return res;
-}`,
-              starterCode: `#include <bits/stdc++.h>
-using namespace std;
-
-// Place positives at even indices (0,2,4,...) and negatives at odd indices (1,3,5,...)
-// Array is guaranteed to have equal counts of positives and negatives
-vector<int> rearrangeArray(vector<int>& nums) {
-    // Write your solution here
-
-}
-
-int main() {
-    vector<int> test1 = {3, 1, -2, -5, 2, -4};
-    vector<int> r1 = rearrangeArray(test1);
-    for (int x : r1) cout << x << " ";
-    cout << endl;  // Expected: 3 -2 1 -5 2 -4 (pos, neg alternating)
-
-    return 0;
-}`,
-              solutionWithComments: `#include <bits/stdc++.h>
-using namespace std;
-
-vector<int> rearrangeArray(vector<int>& nums) {
-
-    int n = nums.size();
-
-    // Create a result array of same size, initially all zeros
-    // vector<int> res(n) creates a vector of n zeros
-    vector<int> res(n);
-
-    // pos = next available even index (for positives): 0, 2, 4, ...
-    // neg = next available odd  index (for negatives): 1, 3, 5, ...
-    int pos = 0;
-    int neg = 1;
-
-    // Scan through each element and place it at the right position
-    for (int x : nums) {
-
-        if (x > 0) {
-            res[pos] = x;  // place positive at current even index
-            pos += 2;      // advance to next even index (skip odd)
-        } else {
-            res[neg] = x;  // place negative at current odd index
-            neg += 2;      // advance to next odd index (skip even)
-        }
-    }
-
-    return res;  // res now alternates: positive, negative, positive, negative, ...
-}
-
-int main() {
-    vector<int> nums = {3, 1, -2, -5, 2, -4};
-    vector<int> res = rearrangeArray(nums);
-    for (int x : res) cout << x << " ";
-    cout << endl;
-
-    return 0;
-}`,
-              expectedOutput: `3 -2 1 -5 2 -4 `,
-            },
-          ],
-          hints: [
-            'Equal counts of positives and negatives simplifies this: place positives at even indices, negatives at odd indices.',
-            'Use two separate index pointers advancing by 2.',
-            'This achieves O(N) time and O(N) space.',
-          ],
-          solution: `vector<int> rearrangeArray(vector<int>& nums) {
-    int n = nums.size(); vector<int> res(n); int p = 0, q = 1;
-    for (int x : nums) { if (x > 0) { res[p] = x; p += 2; } else { res[q] = x; q += 2; } }
-    return res;
-}`,
-        },
-        {
-          id: 'next-permutation',
-          slug: 'next-permutation',
-          title: 'Next Permutation',
-          type: 'problem',
-          difficulty: 'medium',
-          pattern: 'Array / Greedy',
-          conceptsRequired: ['arrays', 'permutations'],
-          leetcodeUrl: 'https://leetcode.com/problems/next-permutation/',
-          approaches: [
-            {
-              name: 'STL-Equivalent 3-Step Algorithm',
-              intuition: 'Find the rightmost "dip" (where arr[i] < arr[i+1]), swap it with the smallest element to its right that is still larger, then reverse the suffix to get the lexicographically smallest suffix.',
-              steps: [
-                'Find the largest index i such that nums[i] < nums[i+1]. If none, the array is the last permutation — reverse everything.',
-                'Find the largest index j > i such that nums[j] > nums[i].',
-                'Swap nums[i] and nums[j].',
-                'Reverse the subarray from i+1 to end.',
-              ],
-              complexity: { time: 'O(N)', space: 'O(1)' },
-              code: `void nextPermutation(vector<int>& nums) {
-    int n = nums.size(), i = n - 2;
-    while (i >= 0 && nums[i] >= nums[i + 1]) i--;
-    if (i >= 0) {
-        int j = n - 1;
-        while (nums[j] <= nums[i]) j--;
-        swap(nums[i], nums[j]);
-    }
-    reverse(nums.begin() + i + 1, nums.end());
-}`,
-              starterCode: `#include <bits/stdc++.h>
-using namespace std;
-
-// Next permutation: rearrange nums to the lexicographically next greater permutation
-// If no greater permutation exists (already largest), rearrange to smallest (sorted)
-void nextPermutation(vector<int>& nums) {
-    // Write your solution here
-
-}
-
-int main() {
-    vector<int> test1 = {1, 2, 3};
-    nextPermutation(test1);
-    for (int x : test1) cout << x << " ";
-    cout << endl;  // Expected: 1 3 2
-
-    vector<int> test2 = {3, 2, 1};  // already largest
-    nextPermutation(test2);
-    for (int x : test2) cout << x << " ";
-    cout << endl;  // Expected: 1 2 3 (wraps to smallest)
-
-    vector<int> test3 = {1, 1, 5};
-    nextPermutation(test3);
-    for (int x : test3) cout << x << " ";
-    cout << endl;  // Expected: 1 5 1
-
-    return 0;
-}`,
-              solutionWithComments: `#include <bits/stdc++.h>
-using namespace std;
-
-void nextPermutation(vector<int>& nums) {
-
-    int n = nums.size();
-
-    // STEP 1: Find the "pivot" — the rightmost position where nums[i] < nums[i+1]
-    // This is the first position from the right that breaks descending order
-    // Everything to the right of i is in DESCENDING order (already the largest arrangement)
-    int i = n - 2;
-    while (i >= 0 && nums[i] >= nums[i + 1]) {
-        i--;  // scan left until we find a "dip"
-    }
-
-    // i == -1 means the array is already in descending order → it's the LAST permutation
-    // Skip step 2 and just reverse everything to get the first (smallest) permutation
-    if (i >= 0) {
-
-        // STEP 2: Find the smallest element to the right of i that is still > nums[i]
-        // Since the suffix is sorted in descending order, we scan from the right
-        int j = n - 1;
-        while (nums[j] <= nums[i]) {
-            j--;  // find first element from right that is strictly greater than nums[i]
-        }
-
-        // Swap nums[i] with nums[j] to make the number just slightly larger
-        swap(nums[i], nums[j]);
-    }
-
-    // STEP 3: Reverse the suffix starting at i+1
-    // After the swap, suffix is still in descending order
-    // Reversing it gives the SMALLEST possible suffix arrangement
-    // This ensures we get the NEXT permutation (not a larger jump)
-    reverse(nums.begin() + i + 1, nums.end());
-}
-
-int main() {
-    vector<int> nums = {1, 2, 3};
-    nextPermutation(nums);
-    for (int x : nums) cout << x << " ";  // 1 3 2
-    cout << endl;
-
-    return 0;
-}`,
-              expectedOutput: `1 3 2
-1 2 3
-1 5 1 `,
-            },
-          ],
-          hints: [
-            'Scan from the right to find the first element that breaks descending order.',
-            'Swap it with the smallest element to its right that is still greater.',
-            'Reverse the suffix to get the smallest possible suffix arrangement.',
-          ],
-          solution: `void nextPermutation(vector<int>& nums) {
-    int n = nums.size(), i = n - 2;
-    while (i >= 0 && nums[i] >= nums[i+1]) i--;
-    if (i >= 0) { int j = n-1; while (nums[j] <= nums[i]) j--; swap(nums[i], nums[j]); }
-    reverse(nums.begin() + i + 1, nums.end());
-}`,
-        },
-        {
-          id: 'leaders-in-array',
-          slug: 'leaders-in-array',
-          title: 'Leaders in an Array',
-          type: 'problem',
-          difficulty: 'easy',
-          pattern: 'Right-to-Left Scan',
-          conceptsRequired: ['arrays'],
-          approaches: [
-            {
-              name: 'Scan from Right',
-              intuition: 'An element is a leader if it is greater than all elements to its right. Scan from right, tracking the running maximum. Each element that exceeds the running maximum is a leader.',
-              steps: [
-                'Start from the rightmost element (always a leader).',
-                'Maintain maxRight = arr[n-1], result = {arr[n-1]}.',
-                'For i from n-2 to 0:',
-                '  If arr[i] >= maxRight: result.push_back(arr[i]); maxRight = arr[i].',
-                'Reverse result and return.',
-              ],
-              complexity: { time: 'O(N)', space: 'O(1) extra' },
-              code: `vector<int> leaders(vector<int>& arr) {
-    int n = arr.size();
-    vector<int> res;
-    int maxRight = arr[n - 1];
-    res.push_back(maxRight);
-    for (int i = n - 2; i >= 0; i--) {
-        if (arr[i] >= maxRight) {
-            maxRight = arr[i];
-            res.push_back(arr[i]);
-        }
-    }
-    reverse(res.begin(), res.end());
-    return res;
-}`,
-              starterCode: `#include <bits/stdc++.h>
-using namespace std;
-
-// A leader is an element greater than ALL elements to its right
-// The rightmost element is always a leader (nothing to its right)
-vector<int> leaders(vector<int>& arr) {
-    // Write your solution here
-
-}
-
-int main() {
-    vector<int> test1 = {16, 17, 4, 3, 5, 2};
-    vector<int> r1 = leaders(test1);
-    for (int x : r1) cout << x << " ";
-    cout << endl;  // Expected: 17 5 2
-
-    vector<int> test2 = {1, 2, 3, 4, 5};
-    vector<int> r2 = leaders(test2);
-    for (int x : r2) cout << x << " ";
-    cout << endl;  // Expected: 5
-
-    return 0;
-}`,
-              solutionWithComments: `#include <bits/stdc++.h>
-using namespace std;
-
-vector<int> leaders(vector<int>& arr) {
-
-    int n = arr.size();
-    vector<int> res;  // will hold leaders (added right-to-left initially)
-
-    // Rightmost element is ALWAYS a leader — nothing to its right
-    int maxRight = arr[n - 1];
-    res.push_back(maxRight);
-
-    // Scan from second-to-last going LEFT
-    for (int i = n - 2; i >= 0; i--) {
-
-        // arr[i] is a leader if it is >= maxRight
-        // maxRight = maximum element seen so far from the right
-        if (arr[i] >= maxRight) {
-            maxRight = arr[i];      // arr[i] is now the new rightmost maximum
-            res.push_back(arr[i]);  // it's a leader, add to result
-        }
-        // if arr[i] < maxRight → NOT a leader, skip
-    }
-
-    // We added leaders from right-to-left, so reverse to restore left-to-right order
-    // reverse() modifies the vector in-place between .begin() and .end()
-    reverse(res.begin(), res.end());
-
-    return res;
-}
-
-int main() {
-    vector<int> arr = {16, 17, 4, 3, 5, 2};
-    vector<int> res = leaders(arr);
-    for (int x : res) cout << x << " ";  // 17 5 2
-    cout << endl;
-
-    return 0;
-}`,
-              expectedOutput: `17 5 2
-5 `,
-            },
-          ],
-          hints: [
-            'The rightmost element is always a leader.',
-            'Scan from right to left, tracking the maximum seen so far.',
-            'Any element greater than or equal to maxRight from its right is a leader.',
-          ],
-          solution: `vector<int> leaders(vector<int>& arr) {
-    int n = arr.size(); vector<int> res; int mr = arr[n-1];
-    res.push_back(mr);
-    for (int i = n-2; i >= 0; i--) if (arr[i] >= mr) { mr = arr[i]; res.push_back(mr); }
-    reverse(res.begin(), res.end());
-    return res;
 }`,
         },
         {
@@ -2788,109 +1595,6 @@ int main() {
 }`,
         },
         {
-          id: 'rotate-matrix-90',
-          slug: 'rotate-matrix-90',
-          title: 'Rotate Matrix by 90 Degrees',
-          type: 'problem',
-          difficulty: 'medium',
-          pattern: 'Matrix / Transpose',
-          conceptsRequired: ['arrays', 'matrix', 'in-place'],
-          leetcodeUrl: 'https://leetcode.com/problems/rotate-image/',
-          approaches: [
-            {
-              name: 'Transpose then Reverse Rows',
-              intuition: 'A 90-degree clockwise rotation equals transposing the matrix (swap matrix[i][j] with matrix[j][i]) and then reversing each row.',
-              steps: [
-                'Transpose: for i in 0..n-1, for j in i+1..n-1: swap(matrix[i][j], matrix[j][i]).',
-                'Reverse each row: for each row, call reverse(row.begin(), row.end()).',
-              ],
-              complexity: { time: 'O(N²)', space: 'O(1)' },
-              code: `void rotate(vector<vector<int>>& matrix) {
-    int n = matrix.size();
-    // Transpose
-    for (int i = 0; i < n; i++)
-        for (int j = i + 1; j < n; j++)
-            swap(matrix[i][j], matrix[j][i]);
-    // Reverse each row
-    for (auto& row : matrix)
-        reverse(row.begin(), row.end());
-}`,
-              starterCode: `#include <bits/stdc++.h>
-using namespace std;
-
-// Rotate matrix 90 degrees clockwise in-place
-// Trick: transpose (swap across diagonal) then reverse each row
-void rotate(vector<vector<int>>& matrix) {
-    // Write your solution here
-
-}
-
-int main() {
-    vector<vector<int>> mat = {{1,2,3},{4,5,6},{7,8,9}};
-    rotate(mat);
-    for (auto& row : mat) {
-        for (int x : row) cout << x << " ";
-        cout << endl;
-    }
-    // Expected:
-    // 7 4 1
-    // 8 5 2
-    // 9 6 3
-
-    return 0;
-}`,
-              solutionWithComments: `#include <bits/stdc++.h>
-using namespace std;
-
-void rotate(vector<vector<int>>& matrix) {
-
-    int n = matrix.size();  // matrix is n×n (square)
-
-    // STEP 1: Transpose — swap matrix[i][j] with matrix[j][i]
-    // Only iterate over the UPPER TRIANGLE (j starts from i+1)
-    // If we used j from 0..n, each pair would be swapped TWICE (back to original)
-    for (int i = 0; i < n; i++) {
-        for (int j = i + 1; j < n; j++) {
-            swap(matrix[i][j], matrix[j][i]);
-            // swap() exchanges two values. Built-in from <algorithm>
-        }
-    }
-
-    // STEP 2: Reverse each row
-    // After transpose, reversing each row gives 90-degree clockwise rotation
-    // auto& row means: row is a REFERENCE to each row vector (no copy made)
-    for (auto& row : matrix) {
-        reverse(row.begin(), row.end());
-        // reverse() reverses elements between two iterators (pointers to start and end)
-    }
-}
-
-int main() {
-    vector<vector<int>> mat = {{1,2,3},{4,5,6},{7,8,9}};
-    rotate(mat);
-    for (auto& row : mat) {
-        for (int x : row) cout << x << " ";
-        cout << endl;
-    }
-    return 0;
-}`,
-              expectedOutput: `7 4 1
-8 5 2
-9 6 3 `,
-            },
-          ],
-          hints: [
-            'Clockwise 90 degrees = transpose + reverse each row.',
-            'Counter-clockwise 90 degrees = transpose + reverse each column.',
-            'Transpose only needs to iterate over the upper triangle (j > i) to avoid double-swapping.',
-          ],
-          solution: `void rotate(vector<vector<int>>& mat) {
-    int n = mat.size();
-    for (int i=0;i<n;i++) for (int j=i+1;j<n;j++) swap(mat[i][j],mat[j][i]);
-    for (auto& row : mat) reverse(row.begin(), row.end());
-}`,
-        },
-        {
           id: 'spiral-matrix',
           slug: 'spiral-matrix',
           title: 'Spiral Matrix',
@@ -3115,134 +1819,13 @@ int main() {
     return cnt;
 }`,
         },
+        ...advancedArrayChecklistProblems.filter((topic) => topic.difficulty === 'medium'),
       ],
     },
     {
       id: 'hard-array-problems',
       title: 'Hard Array Problems',
       topics: [
-        {
-          id: 'pascals-triangle',
-          slug: 'pascals-triangle',
-          title: "Pascal's Triangle",
-          type: 'problem',
-          difficulty: 'easy',
-          pattern: 'Math / DP',
-          conceptsRequired: ['arrays', 'combinatorics'],
-          leetcodeUrl: 'https://leetcode.com/problems/pascals-triangle/',
-          approaches: [
-            {
-              name: 'Row-by-Row Construction',
-              intuition: "Each row is built from the previous: element[j] = prev[j-1] + prev[j]. Edges are always 1.",
-              steps: [
-                'Start with [[1]].',
-                'For each new row r from 1 to numRows-1:',
-                '  Build row starting and ending with 1.',
-                '  For j from 1 to r-1: row[j] = prev[j-1] + prev[j].',
-                '  Append row to result.',
-              ],
-              complexity: { time: 'O(N²)', space: 'O(N²)' },
-              code: `vector<vector<int>> generate(int numRows) {
-    vector<vector<int>> res = {{1}};
-    for (int i = 1; i < numRows; i++) {
-        vector<int> row = {1};
-        for (int j = 1; j < i; j++)
-            row.push_back(res[i-1][j-1] + res[i-1][j]);
-        row.push_back(1);
-        res.push_back(row);
-    }
-    return res;
-}`,
-              starterCode: `#include <bits/stdc++.h>
-using namespace std;
-
-// Pascal's Triangle: each element = sum of the two elements above it
-// Every row starts and ends with 1
-// vector<vector<int>> = a 2D array (vector of vectors)
-vector<vector<int>> generate(int numRows) {
-    // Write your solution here
-
-}
-
-int main() {
-    vector<vector<int>> res = generate(5);
-    for (auto& row : res) {
-        for (int x : row) cout << x << " ";
-        cout << endl;
-    }
-    // Expected:
-    // 1
-    // 1 1
-    // 1 2 1
-    // 1 3 3 1
-    // 1 4 6 4 1
-
-    return 0;
-}`,
-              solutionWithComments: `#include <bits/stdc++.h>
-using namespace std;
-
-vector<vector<int>> generate(int numRows) {
-
-    // Start with the first row: just [1]
-    // {{1}} is an initializer list creating a 2D vector with one row [1]
-    vector<vector<int>> res = {{1}};
-
-    // Build each row from row 1 onwards (row 0 is already in res)
-    for (int i = 1; i < numRows; i++) {
-
-        // Every row starts with 1
-        vector<int> row = {1};
-
-        // Fill interior elements (positions 1 to i-1)
-        // Interior element j = prev_row[j-1] + prev_row[j]
-        for (int j = 1; j < i; j++) {
-            // res[i-1] = previous row
-            // res[i-1][j-1] = element to the upper-left
-            // res[i-1][j]   = element to the upper-right
-            row.push_back(res[i-1][j-1] + res[i-1][j]);
-        }
-
-        // Every row ends with 1
-        row.push_back(1);
-
-        // Append this row to result
-        res.push_back(row);
-    }
-
-    return res;
-}
-
-int main() {
-    auto res = generate(5);
-    for (auto& row : res) {
-        for (int x : row) cout << x << " ";
-        cout << endl;
-    }
-    return 0;
-}`,
-              expectedOutput: `1
-1 1
-1 2 1
-1 3 3 1
-1 4 6 4 1 `,
-            },
-          ],
-          hints: [
-            'Each interior element is the sum of the two elements directly above it.',
-            'Every row begins and ends with 1.',
-            'To get just the Nth row efficiently, use C(n,0), C(n,1), ..., C(n,n) with the multiplicative formula.',
-          ],
-          solution: `vector<vector<int>> generate(int n) {
-    vector<vector<int>> res={{1}};
-    for(int i=1;i<n;i++){
-        vector<int> row={1};
-        for(int j=1;j<i;j++) row.push_back(res[i-1][j-1]+res[i-1][j]);
-        row.push_back(1); res.push_back(row);
-    }
-    return res;
-}`,
-        },
         {
           id: 'majority-element-2',
           slug: 'majority-element-2',
@@ -3646,453 +2229,14 @@ int main() {
 }`,
         },
         {
-          id: 'largest-subarray-sum-zero',
-          slug: 'largest-subarray-sum-zero',
-          title: 'Largest Subarray with Sum 0',
-          type: 'problem',
-          difficulty: 'medium',
-          pattern: 'Prefix Sum + Hashing',
-          conceptsRequired: ['arrays', 'prefix sum', 'hash map'],
-          approaches: [
-            {
-              name: 'Prefix Sum First Occurrence',
-              intuition: 'If prefix[j] == prefix[i], the subarray (i+1..j) has sum 0. Store the first occurrence of each prefix sum and compute the maximum span.',
-              steps: [
-                'Map prefixIndex = {0: -1}.',
-                'prefixSum = 0, maxLen = 0.',
-                'For each i: prefixSum += arr[i]. If in map: maxLen = max(maxLen, i - map[prefixSum]). Else: map[prefixSum] = i.',
-                'Return maxLen.',
-              ],
-              complexity: { time: 'O(N)', space: 'O(N)' },
-              code: `int maxLenZeroSum(vector<int>& arr) {
-    unordered_map<int,int> mp;
-    mp[0] = -1;
-    int ps = 0, maxLen = 0;
-    for (int i = 0; i < arr.size(); i++) {
-        ps += arr[i];
-        if (mp.count(ps)) maxLen = max(maxLen, i - mp[ps]);
-        else mp[ps] = i;
-    }
-    return maxLen;
-}`,
-              starterCode: `#include <bits/stdc++.h>
-using namespace std;
-
-// Find length of longest subarray with sum exactly 0
-// Key insight: if prefix[j] == prefix[i], then sum of arr[i+1..j] == 0
-// mp[sum] = FIRST index where this sum occurred (to maximize length)
-int maxLenZeroSum(vector<int>& arr) {
-    // Write your solution here
-
-}
-
-int main() {
-    vector<int> test1 = {15, -2, 2, -8, 1, 7, 10, 23};
-    cout << maxLenZeroSum(test1) << endl;  // Expected: 5 (from index 1 to 5: -2,2,-8,1,7)
-
-    vector<int> test2 = {1, 2, 3};
-    cout << maxLenZeroSum(test2) << endl;  // Expected: 0 (no subarray sums to 0)
-
-    return 0;
-}`,
-              solutionWithComments: `#include <bits/stdc++.h>
-using namespace std;
-
-int maxLenZeroSum(vector<int>& arr) {
-
-    // mp maps: prefix_sum → first index where this sum was seen
-    unordered_map<int, int> mp;
-
-    // Initialize: sum 0 was "seen" at index -1 (before array starts)
-    // This handles subarrays from index 0 (e.g., arr[0..j] has sum 0)
-    mp[0] = -1;
-
-    int ps = 0;       // running prefix sum
-    int maxLen = 0;   // answer
-
-    for (int i = 0; i < (int)arr.size(); i++) {
-
-        ps += arr[i];  // extend prefix sum to index i
-
-        // If ps was seen before at index mp[ps],
-        // then subarray (mp[ps]+1 .. i) has sum = ps - ps = 0
-        // Its length = i - mp[ps]
-        if (mp.count(ps)) {
-            maxLen = max(maxLen, i - mp[ps]);
-            // Do NOT update mp[ps] — we want the FIRST occurrence to maximize length
-        } else {
-            // First time seeing this prefix sum — record its index
-            mp[ps] = i;
-        }
-    }
-
-    return maxLen;
-}
-
-int main() {
-    vector<int> arr = {15, -2, 2, -8, 1, 7, 10, 23};
-    cout << maxLenZeroSum(arr) << endl;  // 5
-    return 0;
-}`,
-              expectedOutput: `5
-0`,
-            },
-          ],
-          hints: [
-            'Same prefix sum at two indices means sum-zero subarray between them.',
-            'Store only the FIRST occurrence to maximize subarray length.',
-            'Initialize map with {0: -1} to handle subarrays from index 0.',
-          ],
-          solution: `int maxLenZeroSum(vector<int>& arr) {
-    unordered_map<int,int> mp; mp[0]=-1; int ps=0,res=0;
-    for(int i=0;i<(int)arr.size();i++){ps+=arr[i];if(mp.count(ps))res=max(res,i-mp[ps]);else mp[ps]=i;}
-    return res;
-}`,
-        },
-        {
-          id: 'count-subarrays-xor-k',
-          slug: 'count-subarrays-xor-k',
-          title: 'Count Subarrays with XOR = K',
-          type: 'problem',
-          difficulty: 'medium',
-          pattern: 'Prefix XOR + Hashing',
-          conceptsRequired: ['arrays', 'prefix XOR', 'hash map', 'bit manipulation'],
-          approaches: [
-            {
-              name: 'Prefix XOR Frequency Map',
-              intuition: 'Analogous to subarray sum = k but with XOR. If prefixXOR[j] ^ prefixXOR[i] == k, then XOR of subarray [i+1..j] == k. Use a XOR property: prefixXOR[i] = prefixXOR[j] ^ k.',
-              steps: [
-                'Map xorCount = {0: 1}.',
-                'prefixXOR = 0, count = 0.',
-                'For each x: prefixXOR ^= x. count += xorCount[prefixXOR ^ k]. xorCount[prefixXOR]++.',
-                'Return count.',
-              ],
-              complexity: { time: 'O(N)', space: 'O(N)' },
-              code: `int countSubarraysXorK(vector<int>& arr, int k) {
-    unordered_map<int,int> mp;
-    mp[0] = 1;
-    int prefXOR = 0, count = 0;
-    for (int x : arr) {
-        prefXOR ^= x;
-        count += mp[prefXOR ^ k];
-        mp[prefXOR]++;
-    }
-    return count;
-}`,
-              starterCode: `#include <bits/stdc++.h>
-using namespace std;
-
-// Count subarrays whose XOR equals k
-// XOR property: a ^ b = c implies a = b ^ c and b = a ^ c
-// prefXOR[j] ^ prefXOR[i] = k implies prefXOR[i] = prefXOR[j] ^ k
-int countSubarraysXorK(vector<int>& arr, int k) {
-    // Write your solution here
-
-}
-
-int main() {
-    vector<int> test1 = {4, 2, 2, 6, 4};
-    cout << countSubarraysXorK(test1, 6) << endl;  // Expected: 4
-
-    vector<int> test2 = {5, 6, 7, 8, 9};
-    cout << countSubarraysXorK(test2, 5) << endl;  // Expected: 2
-
-    return 0;
-}`,
-              solutionWithComments: `#include <bits/stdc++.h>
-using namespace std;
-
-int countSubarraysXorK(vector<int>& arr, int k) {
-
-    // mp maps: prefix_XOR → how many times it has appeared
-    unordered_map<int, int> mp;
-
-    // XOR of empty prefix = 0, appears 1 time (before array starts)
-    // Handles subarrays starting from index 0
-    mp[0] = 1;
-
-    int prefXOR = 0;  // running prefix XOR (XOR of arr[0..i])
-    int count = 0;    // answer
-
-    for (int x : arr) {
-
-        prefXOR ^= x;  // extend prefix XOR: ^= means XOR-assign (prefXOR = prefXOR ^ x)
-
-        // If we want subarray XOR to equal k:
-        // prefXOR[j] ^ prefXOR[i] = k
-        // So prefXOR[i] = prefXOR[j] ^ k (XOR both sides by k)
-        // Count how many previous prefix XORs equal (prefXOR ^ k)
-        count += mp[prefXOR ^ k];  // mp[key] returns 0 if key not in map
-
-        // Record this prefix XOR
-        mp[prefXOR]++;
-    }
-
-    return count;
-}
-
-int main() {
-    vector<int> arr = {4, 2, 2, 6, 4};
-    cout << countSubarraysXorK(arr, 6) << endl;  // 4
-    return 0;
-}`,
-              expectedOutput: `4
-2`,
-            },
-          ],
-          hints: [
-            'Prefix XOR works just like prefix sum, but with ^ instead of +.',
-            'Subarray [i+1..j] has XOR k iff prefixXOR[j] ^ prefixXOR[i] == k, i.e., prefixXOR[i] == prefixXOR[j] ^ k.',
-            'Initialize the map with {0:1} to count subarrays starting from index 0.',
-          ],
-          solution: `int countXorK(vector<int>& arr, int k) {
-    unordered_map<int,int> mp; mp[0]=1; int px=0,cnt=0;
-    for(int x:arr){px^=x;cnt+=mp[px^k];mp[px]++;}
-    return cnt;
-}`,
-        },
-        {
-          id: 'merge-overlapping-intervals',
-          slug: 'merge-overlapping-intervals',
-          title: 'Merge Overlapping Intervals',
-          type: 'problem',
-          difficulty: 'medium',
-          pattern: 'Sorting + Greedy',
-          conceptsRequired: ['arrays', 'sorting', 'intervals'],
-          leetcodeUrl: 'https://leetcode.com/problems/merge-intervals/',
-          approaches: [
-            {
-              name: 'Sort by Start, Greedy Merge',
-              intuition: 'After sorting by start time, intervals that can be merged are always adjacent. Walk through and greedily extend the current interval or start a new one.',
-              steps: [
-                'Sort intervals by start time.',
-                'Initialize result with intervals[0].',
-                'For each subsequent interval [s, e]:',
-                '  If s <= result.back()[1]: merge by updating end = max(end, e).',
-                '  Else: push new interval.',
-                'Return result.',
-              ],
-              complexity: { time: 'O(N log N)', space: 'O(N)' },
-              code: `vector<vector<int>> merge(vector<vector<int>>& intervals) {
-    sort(intervals.begin(), intervals.end());
-    vector<vector<int>> res = {intervals[0]};
-    for (int i = 1; i < intervals.size(); i++) {
-        if (intervals[i][0] <= res.back()[1])
-            res.back()[1] = max(res.back()[1], intervals[i][1]);
-        else res.push_back(intervals[i]);
-    }
-    return res;
-}`,
-              starterCode: `#include <bits/stdc++.h>
-using namespace std;
-
-// Merge overlapping intervals and return non-overlapping result
-// res.back() = the LAST element in the result vector
-// res.back()[1] = the END of the last interval
-vector<vector<int>> merge(vector<vector<int>>& intervals) {
-    // Write your solution here
-
-}
-
-int main() {
-    vector<vector<int>> test1 = {{1,3},{2,6},{8,10},{15,18}};
-    vector<vector<int>> r1 = merge(test1);
-    for (auto& iv : r1) cout << "[" << iv[0] << "," << iv[1] << "] ";
-    cout << endl;  // Expected: [1,6] [8,10] [15,18]
-
-    vector<vector<int>> test2 = {{1,4},{4,5}};
-    vector<vector<int>> r2 = merge(test2);
-    for (auto& iv : r2) cout << "[" << iv[0] << "," << iv[1] << "] ";
-    cout << endl;  // Expected: [1,5]
-
-    return 0;
-}`,
-              solutionWithComments: `#include <bits/stdc++.h>
-using namespace std;
-
-vector<vector<int>> merge(vector<vector<int>>& intervals) {
-
-    // Sort by start time: overlapping intervals will now be adjacent
-    // sort() with no comparator sorts vectors lexicographically (by first element first)
-    sort(intervals.begin(), intervals.end());
-
-    // Initialize result with the first interval
-    vector<vector<int>> res = {intervals[0]};
-
-    for (int i = 1; i < (int)intervals.size(); i++) {
-
-        // res.back() = the LAST interval currently in our result
-        // res.back()[0] = its start, res.back()[1] = its end
-
-        // Current interval starts BEFORE or AT the end of the last merged interval
-        // → They OVERLAP, so merge them
-        if (intervals[i][0] <= res.back()[1]) {
-            // Extend the end of the last interval if needed
-            // max() because the new interval might be entirely inside the last one
-            res.back()[1] = max(res.back()[1], intervals[i][1]);
-
-        } else {
-            // No overlap — start a new interval in the result
-            res.push_back(intervals[i]);
-        }
-    }
-
-    return res;
-}
-
-int main() {
-    vector<vector<int>> intervals = {{1,3},{2,6},{8,10},{15,18}};
-    auto res = merge(intervals);
-    for (auto& iv : res) cout << "[" << iv[0] << "," << iv[1] << "] ";
-    cout << endl;
-    return 0;
-}`,
-              expectedOutput: `[1,6] [8,10] [15,18]
-[1,5] `,
-            },
-          ],
-          hints: [
-            'Sort by start time so overlapping intervals are adjacent.',
-            'Two intervals overlap if the next start is <= current end.',
-            'When merging, take the maximum of the two end times.',
-          ],
-          solution: `vector<vector<int>> merge(vector<vector<int>>& iv) {
-    sort(iv.begin(),iv.end()); vector<vector<int>> res={iv[0]};
-    for(int i=1;i<(int)iv.size();i++) if(iv[i][0]<=res.back()[1])res.back()[1]=max(res.back()[1],iv[i][1]);else res.push_back(iv[i]);
-    return res;
-}`,
-        },
-        {
-          id: 'merge-sorted-no-extra-space',
-          slug: 'merge-sorted-no-extra-space',
-          title: 'Merge Two Sorted Arrays Without Extra Space',
-          type: 'problem',
-          difficulty: 'hard',
-          pattern: 'Gap Method / Shell Sort Idea',
-          conceptsRequired: ['arrays', 'sorting'],
-          leetcodeUrl: 'https://leetcode.com/problems/merge-sorted-array/',
-          approaches: [
-            {
-              name: 'Gap Method (Shell Sort Approach)',
-              intuition: 'Treat both arrays as a single virtual array of size m+n. Apply Shell Sort logic: compare elements at gap distance and swap if out of order. Halve the gap each iteration.',
-              steps: [
-                'gap = ceil((m+n)/2).',
-                'While gap > 0:',
-                '  Compare pairs (i, i+gap) across both arrays. Swap if needed.',
-                '  gap = gap == 1 ? 0 : ceil(gap/2).',
-              ],
-              complexity: { time: 'O((M+N) log(M+N))', space: 'O(1)' },
-              code: `void merge(vector<int>& a, int m, vector<int>& b, int n) {
-    int gap = (m + n + 1) / 2;
-    while (gap > 0) {
-        int i = 0, j = gap;
-        while (j < m + n) {
-            int ai = i < m ? a[i] : b[i - m];
-            int bj = j < m ? a[j] : b[j - m];
-            if (ai > bj) {
-                if (i < m && j < m) swap(a[i], a[j]);
-                else if (i < m) swap(a[i], b[j - m]);
-                else swap(b[i - m], b[j - m]);
-            }
-            i++; j++;
-        }
-        gap = gap == 1 ? 0 : (gap + 1) / 2;
-    }
-}`,
-              starterCode: `#include <bits/stdc++.h>
-using namespace std;
-
-// Merge two sorted arrays WITHOUT extra space — in-place using Shell Sort gap technique
-// Treat both arrays as a single virtual array of size m+n
-// Shrink gap each pass: gap = ceil(gap/2) until gap == 1, then set to 0 and stop
-void mergeNoSpace(vector<int>& a, int m, vector<int>& b, int n) {
-    // Write your solution here
-
-}
-
-int main() {
-    vector<int> a = {1, 3, 5, 7};
-    vector<int> b = {0, 2, 6, 8, 9};
-    mergeNoSpace(a, 4, b, 5);
-    for (int x : a) cout << x << " ";
-    cout << endl;  // Expected: 0 1 2 3
-    for (int x : b) cout << x << " ";
-    cout << endl;  // Expected: 5 6 7 8 9
-
-    return 0;
-}`,
-              solutionWithComments: `#include <bits/stdc++.h>
-using namespace std;
-
-void mergeNoSpace(vector<int>& a, int m, vector<int>& b, int n) {
-
-    // Treat both arrays as ONE virtual array of size m+n
-    // Index 0..m-1 → a[0..m-1]
-    // Index m..m+n-1 → b[0..n-1]
-    // We use Shell Sort's gap technique to sort this virtual array
-
-    int gap = (m + n + 1) / 2;  // starting gap = ceil((m+n)/2)
-
-    while (gap > 0) {
-
-        // Compare every pair (i, i+gap) in the virtual array and swap if needed
-        int i = 0, j = gap;  // i is left pointer, j = i + gap
-
-        while (j < m + n) {
-
-            // Get the actual value at virtual index i
-            // If i < m → it's in array a; else it's in array b at position i-m
-            int ai = i < m ? a[i] : b[i - m];
-
-            // Get the actual value at virtual index j (same logic)
-            int bj = j < m ? a[j] : b[j - m];
-
-            // If out of order, swap them in the correct array
-            if (ai > bj) {
-                if (i < m && j < m)     swap(a[i], a[j]);          // both in a
-                else if (i < m)         swap(a[i], b[j - m]);      // i in a, j in b
-                else                    swap(b[i - m], b[j - m]);  // both in b
-            }
-
-            i++;
-            j++;
-        }
-
-        // Halve the gap (round up): (gap+1)/2 = ceil(gap/2)
-        // Special case: when gap == 1, next would be 1 again → stop by setting to 0
-        gap = (gap == 1) ? 0 : (gap + 1) / 2;
-    }
-}
-
-int main() {
-    vector<int> a = {1, 3, 5, 7};
-    vector<int> b = {0, 2, 6, 8, 9};
-    mergeNoSpace(a, 4, b, 5);
-    for (int x : a) cout << x << " "; cout << endl;  // 0 1 2 3
-    for (int x : b) cout << x << " "; cout << endl;  // 5 6 7 8 9
-    return 0;
-}`,
-              expectedOutput: `0 1 2 3
-5 6 7 8 9 `,
-            },
-          ],
-          hints: [
-            'Think of both arrays as one virtual array.',
-            'Use the Shell Sort gap technique: compare and swap elements at each gap distance.',
-            'Halve the gap (rounding up) each iteration until gap reaches 1.',
-          ],
-          solution: `void mergeNoSpace(vector<int>& a, int m, vector<int>& b, int n) {
-    auto get=[&](int i)->int&{return i<m?a[i]:b[i-m];};
-    for(int g=(m+n+1)/2;g>0;g=(g==1?0:(g+1)/2)){for(int i=0,j=g;j<m+n;i++,j++) if(get(i)>get(j))swap(get(i),get(j));}
-}`,
-        },
-        {
           id: 'find-repeating-missing',
           slug: 'find-repeating-missing',
-          title: 'Find the Repeating and Missing Number',
+          title: 'Set Mismatch',
           type: 'problem',
           difficulty: 'hard',
           pattern: 'Math / XOR',
+          problemStatement: 'An array contains values from 1 through n with one value repeated and one value missing. Return [repeated, missing].',
+          examples: [{ input: '[1,2,2,4]', output: '[2,3]' }],
           conceptsRequired: ['arrays', 'math', 'XOR'],
           approaches: [
             {
@@ -4202,118 +2346,6 @@ int main() {
 }`,
         },
         {
-          id: 'count-inversions',
-          slug: 'count-inversions',
-          title: 'Count Inversions Using Merge Sort',
-          type: 'problem',
-          difficulty: 'hard',
-          pattern: 'Divide and Conquer / Merge Sort',
-          conceptsRequired: ['arrays', 'merge sort', 'divide and conquer'],
-          approaches: [
-            {
-              name: 'Modified Merge Sort',
-              intuition: 'During the merge step, whenever an element from the right half is placed before an element from the left half, all remaining left-half elements form inversions with it.',
-              steps: [
-                'Divide array into two halves.',
-                'Recursively count inversions in left and right halves.',
-                'During merge: when right[j] < left[i], all elements left[i..mid] form inversions with right[j]. Add (mid - i + 1) to count.',
-                'Merge and return total count.',
-              ],
-              complexity: { time: 'O(N log N)', space: 'O(N)' },
-              code: `long long mergeCount(vector<int>& arr, int l, int r) {
-    if (l >= r) return 0;
-    int mid = (l + r) / 2;
-    long long cnt = mergeCount(arr, l, mid) + mergeCount(arr, mid+1, r);
-    vector<int> tmp;
-    int i = l, j = mid + 1;
-    while (i <= mid && j <= r) {
-        if (arr[i] <= arr[j]) tmp.push_back(arr[i++]);
-        else { cnt += (mid - i + 1); tmp.push_back(arr[j++]); }
-    }
-    while (i <= mid) tmp.push_back(arr[i++]);
-    while (j <= r) tmp.push_back(arr[j++]);
-    for (int k = l; k <= r; k++) arr[k] = tmp[k - l];
-    return cnt;
-}
-
-long long countInversions(vector<int>& arr) {
-    return mergeCount(arr, 0, arr.size() - 1);
-}`,
-            },
-          ],
-          hints: [
-            'Inversions can be counted during the merge step of merge sort.',
-            'When right[j] is placed before left[i], it forms inversions with all left[i..mid].',
-            'Use long long for the count as it can exceed int range.',
-          ],
-          solution: `long long merge_(vector<int>&a,int l,int r){
-    if(l>=r)return 0; int m=(l+r)/2; long long c=merge_(a,l,m)+merge_(a,m+1,r);
-    vector<int>tmp; int i=l,j=m+1;
-    while(i<=m&&j<=r){if(a[i]<=a[j])tmp.push_back(a[i++]);else{c+=m-i+1;tmp.push_back(a[j++]);}}
-    while(i<=m)tmp.push_back(a[i++]);while(j<=r)tmp.push_back(a[j++]);
-    for(int k=l;k<=r;k++)a[k]=tmp[k-l]; return c;
-}
-long long countInversions(vector<int>& arr){return merge_(arr,0,arr.size()-1);}`,
-        },
-        {
-          id: 'reverse-pairs',
-          slug: 'reverse-pairs',
-          title: 'Reverse Pairs (i < j and arr[i] > 2*arr[j])',
-          type: 'problem',
-          difficulty: 'hard',
-          pattern: 'Divide and Conquer / Merge Sort',
-          conceptsRequired: ['arrays', 'merge sort', 'divide and conquer'],
-          leetcodeUrl: 'https://leetcode.com/problems/reverse-pairs/',
-          approaches: [
-            {
-              name: 'Modified Merge Sort',
-              intuition: 'Count reverse pairs during merge sort. Before merging, count pairs from left and right halves: for each element in the left, count elements in the sorted right that satisfy arr[i] > 2*arr[j] using two pointers.',
-              steps: [
-                'Recursively sort and count pairs in left and right halves.',
-                'Before merging: use two pointers (i over left, j over right). For each left[i], advance j while arr[i] > 2*arr[j]; count += j - (mid+1).',
-                'Merge the two sorted halves normally.',
-              ],
-              complexity: { time: 'O(N log N)', space: 'O(N)' },
-              code: `long long mergeRP(vector<int>& arr, int l, int r) {
-    if (l >= r) return 0;
-    int mid = (l + r) / 2;
-    long long cnt = mergeRP(arr, l, mid) + mergeRP(arr, mid+1, r);
-    // Count reverse pairs
-    int j = mid + 1;
-    for (int i = l; i <= mid; i++) {
-        while (j <= r && (long long)arr[i] > 2LL * arr[j]) j++;
-        cnt += (j - (mid + 1));
-    }
-    // Merge
-    vector<int> tmp;
-    int a = l, b = mid + 1;
-    while (a <= mid && b <= r)
-        tmp.push_back(arr[a] <= arr[b] ? arr[a++] : arr[b++]);
-    while (a <= mid) tmp.push_back(arr[a++]);
-    while (b <= r) tmp.push_back(arr[b++]);
-    for (int k = l; k <= r; k++) arr[k] = tmp[k - l];
-    return cnt;
-}
-
-int reversePairs(vector<int>& nums) {
-    return mergeRP(nums, 0, nums.size() - 1);
-}`,
-            },
-          ],
-          hints: [
-            'Extend merge sort: count pairs before the actual merge step.',
-            'Both halves are sorted before counting, enabling two-pointer counting.',
-            'Use 2LL to avoid overflow when multiplying arr[j] by 2.',
-          ],
-          solution: `long long mrp(vector<int>&a,int l,int r){
-    if(l>=r)return 0; int m=(l+r)/2; long long c=mrp(a,l,m)+mrp(a,m+1,r);
-    int j=m+1; for(int i=l;i<=m;i++){while(j<=r&&(long long)a[i]>2LL*a[j])j++;c+=j-(m+1);}
-    vector<int>t; int p=l,q=m+1; while(p<=m&&q<=r)t.push_back(a[p]<=a[q]?a[p++]:a[q++]);
-    while(p<=m)t.push_back(a[p++]);while(q<=r)t.push_back(a[q++]);for(int k=l;k<=r;k++)a[k]=t[k-l];return c;
-}
-int reversePairs(vector<int>&nums){return mrp(nums,0,nums.size()-1);}`,
-        },
-        {
           id: 'max-product-subarray',
           slug: 'max-product-subarray',
           title: 'Maximum Product Subarray',
@@ -4360,6 +2392,7 @@ int reversePairs(vector<int>&nums){return mrp(nums,0,nums.size()-1);}`,
     return res;
 }`,
         },
+        ...advancedArrayChecklistProblems.filter((topic) => topic.difficulty === 'hard'),
       ],
     },
   ],

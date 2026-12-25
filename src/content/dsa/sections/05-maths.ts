@@ -1,10 +1,10 @@
-import type { DSASection } from '@/types/dsa';
+import type { DSASection, DSATopic } from '@/types/dsa';
 
 export const mathsSection: DSASection = {
   id: 'basic-maths',
   slug: 'basic-maths',
-  title: 'Know Basic Maths',
-  description: 'Mathematical operations on numbers: digits, GCD, prime checking, Armstrong numbers, and divisors.',
+  title: 'Math, Number Theory & Combinatorics',
+  description: 'Number manipulation, divisibility, prime sieves, modular arithmetic, exponentiation, and counting techniques.',
   icon: '🔢',
   color: 'from-yellow-400 to-orange-500',
   topics: [
@@ -15,7 +15,13 @@ export const mathsSection: DSASection = {
       type: 'lesson',
       difficulty: 'easy',
       introduction: `Almost every "maths" DSA problem (digit extraction, GCD, primality, divisors, Armstrong/palindrome numbers) boils down to two operations you will use over and over: **isolating the last digit of a number** with \`% 10\`, and **removing the last digit** with \`/ 10\`. Why it exists as its own topic: these two operations, chained in a loop, let you process a number digit-by-digit without ever converting it to a string — which is faster and is what interviewers expect. Real-world usage: checksum validation (credit card Luhn algorithm), hashing, cryptography (GCD/modular arithmetic in RSA), and any problem involving number theory.`,
-      theory: `**The modulo/divide loop — the single most reused pattern in this section:**\n\`\`\`cpp\nint n = 1234;\nwhile (n > 0) {\n    int lastDigit = n % 10;   // % (modulo) gives the REMAINDER after division — for a base-10 number, that remainder is always its last digit\n    n = n / 10;               // integer division DISCARDS the last digit (1234 / 10 == 123, not 123.4)\n    // do something with lastDigit\n}\n\`\`\`\n- \`%\` (modulo) — returns the remainder of a division. \`17 % 5 == 2\` because \`17 = 3*5 + 2\`. For extracting digits, \`n % 10\` always isolates the ones-place digit because 10 is the base we count in.\n- \`/\` (integer division) — when both operands are \`int\`, C++ truncates toward zero and drops any fractional part. \`1234 / 10 == 123\`.\n- The loop terminates when \`n\` becomes \`0\`, meaning every digit has been peeled off.\n\n**GCD (Greatest Common Divisor) — Euclidean algorithm:**\n\`\`\`cpp\nint gcd(int a, int b) {\n    while (b != 0) {\n        int temp = b;\n        b = a % b;   // key insight: gcd(a,b) == gcd(b, a % b)\n        a = temp;\n    }\n    return a;\n}\n\`\`\`\nWhy this works: any common divisor of \`a\` and \`b\` also divides \`a % b\`, so the pair \`(a, b)\` and \`(b, a % b)\` always share the same GCD, but the numbers shrink fast (roughly halving every two steps), giving **O(log(min(a,b)))** time — far better than checking every number up to \`min(a,b)\`.\n\n**Primality check:**\n\`\`\`cpp\nbool isPrime(int n) {\n    if (n < 2) return false;\n    for (int i = 2; i * i <= n; i++) {   // only need to check up to sqrt(n)\n        if (n % i == 0) return false;\n    }\n    return true;\n}\n\`\`\`\nWhy only up to \`sqrt(n)\`? If \`n = a * b\` with \`a <= b\`, then \`a\` cannot be bigger than \`sqrt(n)\` (otherwise \`a*b\` would exceed \`n\`). So if no divisor exists up to \`sqrt(n)\`, none exists at all. This turns an O(n) check into **O(sqrt(n))**.\n\n**Finding all divisors:** loop \`i\` from 1 to \`sqrt(n)\`; whenever \`n % i == 0\`, both \`i\` and \`n/i\` are divisors — this halves the work compared to checking every number up to \`n\`.`,
+      theory: `**The modulo/divide loop — the single most reused pattern in this section:**\n\`\`\`cpp\nint n = 1234;\nwhile (n > 0) {\n    int lastDigit = n % 10;   // % (modulo) gives the REMAINDER after division — for a base-10 number, that remainder is always its last digit\n    n = n / 10;               // integer division DISCARDS the last digit (1234 / 10 == 123, not 123.4)\n    // do something with lastDigit\n}\n\`\`\`\n- \`%\` (modulo) — returns the remainder of a division. \`17 % 5 == 2\` because \`17 = 3*5 + 2\`. For extracting digits, \`n % 10\` always isolates the ones-place digit because 10 is the base we count in.\n- \`/\` (integer division) — when both operands are \`int\`, C++ truncates toward zero and drops any fractional part. \`1234 / 10 == 123\`.\n- The loop terminates when \`n\` becomes \`0\`, meaning every digit has been peeled off.\n\n**GCD (Greatest Common Divisor) — Euclidean algorithm:**\n\`\`\`cpp\nint gcd(int a, int b) {\n    while (b != 0) {\n        int temp = b;\n        b = a % b;   // key insight: gcd(a,b) == gcd(b, a % b)\n        a = temp;\n    }\n    return a;\n}\n\`\`\`\nWhy this works: any common divisor of \`a\` and \`b\` also divides \`a % b\`, so the pair \`(a, b)\` and \`(b, a % b)\` always share the same GCD, but the numbers shrink fast (roughly halving every two steps), giving **O(log(min(a,b)))** time — far better than checking every number up to \`min(a,b)\`.\n\n**Primality check:**\n\`\`\`cpp\nbool isPrime(int n) {\n    if (n < 2) return false;\n    for (int i = 2; i * i <= n; i++) {   // only need to check up to sqrt(n)\n        if (n % i == 0) return false;\n    }\n    return true;\n}\n\`\`\`\nWhy only up to \`sqrt(n)\`? If \`n = a * b\` with \`a <= b\`, then \`a\` cannot be bigger than \`sqrt(n)\` (otherwise \`a*b\` would exceed \`n\`). So if no divisor exists up to \`sqrt(n)\`, none exists at all. This turns an O(n) check into **O(sqrt(n))**.\n\n      **Finding all divisors:** loop \`i\` from 1 to \`sqrt(n)\`; whenever \`n % i == 0\`, both \`i\` and \`n/i\` are divisors — this halves the work compared to checking every number up to \`n\`.
+
+      **Sieve and factorization:** When many primality queries share a bound, use the Sieve of Eratosthenes: mark multiples of each prime starting at its square, for \`O(n log log n)\` preprocessing. For repeated factorization queries, precompute each number's smallest prime factor (SPF), then repeatedly divide by \`SPF[x]\`.
+
+      **Modular arithmetic and fast power:** In problems with huge answers, compute residues modulo \`m\`; reduce after multiplication to prevent overflow. Binary exponentiation computes \`a^e mod m\` by squaring the base and processing exponent bits in \`O(log e)\`. For a negative exponent in real arithmetic, use the reciprocal; modular inverses require \`gcd(a,m)=1\`.
+
+      **Counting and combinatorics:** A permutation orders selected items; a combination selects them without order. \`nCr = n!/(r!(n-r)!)\`, but use multiplicative cancellation or modular inverses for large/modular calculations rather than constructing huge factorials. The pigeonhole principle guarantees a repeated category when more objects than categories are placed into categories. For digit problems, distinguish positional notation (for example, Excel columns use base 26 with digits 1..26) from ordinary base conversion (digits 0..25).`,
       codeExamples: [
         { title: 'Simple: count digits', language: 'cpp', code: `int countDigits(int n) {\n    int count = 0;\n    while (n > 0) {\n        n = n / 10;\n        count++;\n    }\n    return count;\n}`, explanation: 'Peel off one digit per loop iteration using / 10; count how many peels it takes to reach 0.' },
         { title: 'Practical: reverse a number', language: 'cpp', code: `int reverseNumber(int n) {\n    int reversed = 0;\n    while (n > 0) {\n        int lastDigit = n % 10;\n        reversed = reversed * 10 + lastDigit;   // shift existing digits left, append the new one\n        n = n / 10;\n    }\n    return reversed;\n}`, explanation: 'reversed*10 shifts all previously placed digits one position to the left, making room to append lastDigit at the ones place.', dryRun: 'n=123 -> extract 3, reversed=3, n=12 -> extract 2, reversed=32, n=1 -> extract 1, reversed=321, n=0 -> stop.' },
@@ -311,3 +317,85 @@ export const mathsSection: DSASection = {
     },
   ],
 };
+
+const mathProblem = (
+  id: string, title: string, difficulty: DSATopic['difficulty'], statement: string,
+  input: string, output: string, idea: string, steps: string[], time: string, space: string, code: string,
+  problemSlug = id,
+  testCode?: string,
+  additionalExamples: NonNullable<DSATopic['examples']> = [],
+): DSATopic => ({
+  id, slug: id, title, type: 'problem', difficulty, pattern: 'Math / Number Theory',
+  problemStatement: statement, examples: [{ input, output }, ...additionalExamples],
+  approaches: [{ name: 'Mathematical observation', intuition: idea, steps, complexity: { time, space }, code }],
+  hints: [idea, ...steps.slice(0, 2)], solution: code, ...(testCode ? { testCode } : {}),
+  leetcodeUrl: `https://leetcode.com/problems/${problemSlug}/`, keyTakeaways: [idea],
+});
+
+const mathChecklistProblems: DSATopic[] = [
+  mathProblem('count-primes', 'Count Primes', 'medium', 'Count prime numbers strictly less than n.', 'n=10', '4', 'The Sieve of Eratosthenes marks multiples of every prime and leaves primes unmarked.', ['Initialize candidates 2 through n-1 as prime.', 'For each prime p up to sqrt(n), mark multiples starting at p*p.', 'Count remaining prime flags.'], 'O(n log log n)', 'O(n)', `int countPrimes(int n){if(n<=2)return 0;vector<bool>p(n,true);p[0]=p[1]=false;for(long long i=2;i*i<n;i++)if(p[i])for(long long j=i*i;j<n;j+=i)p[j]=false;return count(p.begin(),p.end(),true);}`),
+  mathProblem('excel-sheet-column-number', 'Excel Sheet Column Number', 'easy', 'Convert an Excel column title such as A or ZY to its one-based column number.', 'columnTitle="ZY"', '701', 'Treat letters as digits in a base-26 numeral system whose digits are 1 through 26.', ['For each letter, multiply the accumulated value by 26.', 'Add its value from A=1 through Z=26.', 'Return the accumulated value.'], 'O(L)', 'O(1)', `int titleToNumber(string s){long long n=0;for(char c:s)n=n*26+(c-'A'+1);return (int)n;}`),
+  mathProblem('excel-sheet-column-title', 'Excel Sheet Column Title', 'easy', 'Convert a positive integer to its Excel column title.', 'columnNumber=701', '"ZY"', 'This is a base-26 conversion without a zero digit, so decrement before taking each remainder.', ['While n is positive, decrement n.', 'Append n%26 as a letter.', 'Divide by 26 and reverse the result.'], 'O(log26 n)', 'O(log n)', `string convertToTitle(int n){string s;while(n){--n;s+=char('A'+n%26);n/=26;}reverse(s.begin(),s.end());return s;}`),
+  mathProblem('factorial-trailing-zeroes', 'Factorial Trailing Zeroes', 'medium', 'Return the number of trailing zeroes in n factorial.', 'n=25', '6', 'A trailing zero needs a factor 10=2*5; factorials contain more twos than fives, so count factors of 5.', ['Divide n by 5 and add the quotient.', 'Repeat on each quotient to count 25, 125, and higher powers.', 'Return the sum.'], 'O(log5 n)', 'O(1)', `int trailingZeroes(int n){int ans=0;while(n){n/=5;ans+=n;}return ans;}`),
+  mathProblem('powx-n', 'Pow(x, n)', 'medium', 'Compute x raised to integer exponent n, including negative exponents.', 'x=2.0, n=10', '1024.0', 'Binary exponentiation squares the base and consumes one exponent bit per iteration.', ['Use a 64-bit exponent so negating INT_MIN is safe.', 'For each set bit multiply the result by the current base.', 'Square the base and shift exponent right; invert base for negative n.'], 'O(log |n|)', 'O(1)', `double myPow(double x,int n){long long e=n;if(e<0){x=1/x;e=-e;}double r=1;while(e){if(e&1)r*=x;x*=x;e>>=1;}return r;}`),
+  mathProblem('gcd-of-strings', 'GCD of Strings', 'easy', 'Return the largest string that divides both input strings by repetition, or empty if none exists.', 'str1="ABCABC", str2="ABC"', '"ABC"', 'If strings share a repeating base, their concatenations in either order are equal; the base length is gcd of lengths.', ['Check str1+str2 equals str2+str1.', 'If unequal, return empty.', 'Return the prefix whose length is gcd of both lengths.'], 'O(n+m)', 'O(n+m)', `string gcdOfStrings(string a,string b){if(a+b!=b+a)return \"\";return a.substr(0,gcd((int)a.size(),(int)b.size()));}`),
+  mathProblem('ugly-number', 'Ugly Number', 'easy', 'Determine whether n is positive and has no prime factors other than 2, 3, and 5.', 'n=6', 'true', 'Repeatedly remove every permitted prime factor; the number is ugly exactly when the remainder is 1.', ['Reject n<=0.', 'Divide out all factors of 2, 3, and 5.', 'Return whether the remainder is 1.'], 'O(log n)', 'O(1)', `bool isUgly(int n){if(n<=0)return false;for(int p:{2,3,5})while(n%p==0)n/=p;return n==1;}`),
+  mathProblem('happy-number', 'Happy Number', 'easy', 'Repeatedly replace n with the sum of squares of its digits; determine whether the process reaches 1.', 'n=19', 'true', 'The sequence either reaches 1 or enters a cycle; Floyd’s cycle detection needs no set.', ['Define the digit-square-sum transform.', 'Advance slow by one transform and fast by two.', 'Stop when fast is 1 or slow meets fast.'], 'O(log n) per transform until cycle', 'O(1)', `int nextHappy(int n){int s=0;while(n){int d=n%10;s+=d*d;n/=10;}return s;}\nbool isHappy(int n){int slow=n,fast=n;do{slow=nextHappy(slow);fast=nextHappy(nextHappy(fast));}while(fast!=1&&slow!=fast);return fast==1;}`),
+  mathProblem(
+    'perfect-number',
+    'Perfect Number',
+    'easy',
+    'Determine whether a positive integer equals the sum of its positive divisors excluding itself.',
+    'num=28',
+    'true',
+    'Proper divisors occur in pairs around sqrt(n); sum each pair once. For 28, the proper divisors are 1, 2, 4, 7, and 14; their sum is 28.',
+    ['Reject n<=1 because 1 has no positive proper divisors.', 'Start the sum at 1 for every n greater than 1.', 'Check candidate divisors only through sqrt(n). When i divides n, add i and n/i, avoiding adding the square root twice.', 'Return whether the divisor sum equals n.'],
+    'O(sqrt(n))',
+    'O(1)',
+    `bool checkPerfectNumber(int n) {
+    if (n <= 1) {
+        return false;
+    }
+
+    long long divisorSum = 1;
+    for (int divisor = 2; 1LL * divisor * divisor <= n; ++divisor) {
+        if (n % divisor == 0) {
+            divisorSum += divisor;
+            int pairedDivisor = n / divisor;
+            if (pairedDivisor != divisor) {
+                divisorSum += pairedDivisor;
+            }
+        }
+    }
+    return divisorSum == n;
+}`,
+    'perfect-number',
+    `#include <cassert>
+#include <iostream>
+using namespace std;
+
+int main() {
+    assert(checkPerfectNumber(28) == true);  // 1 + 2 + 4 + 7 + 14 = 28
+    assert(checkPerfectNumber(6) == true);   // 1 + 2 + 3 = 6
+    assert(checkPerfectNumber(12) == false); // proper divisors sum to 16
+    assert(checkPerfectNumber(1) == false);  // boundary case
+    cout << "All Perfect Number test cases passed\\n";
+    return 0;
+}`,
+
+    [
+      { input: 'num=6', output: 'true', explanation: 'The proper divisors 1, 2, and 3 sum to 6.' },
+      { input: 'num=12', output: 'false', explanation: 'The proper divisors 1, 2, 3, 4, and 6 sum to 16, not 12.' },
+      { input: 'num=1', output: 'false', explanation: 'The boundary guard rejects 1 before divisor enumeration.' },
+    ],
+  ),
+  mathProblem('add-digits', 'Add Digits', 'easy', 'Repeatedly sum decimal digits until one digit remains.', 'num=38', '2', 'The repeated digit sum is the digital root, computed directly using modulo 9.', ['If n is zero, return zero.', 'Otherwise return 1+(n-1)%9.'], 'O(1)', 'O(1)', `int addDigits(int n){return n==0?0:1+(n-1)%9;}`),
+  mathProblem('integer-break', 'Integer Break', 'medium', 'Split positive integer n into at least two positive integers to maximize their product.', 'n=10', '36', 'For large n, splitting into as many 3s as possible maximizes product; handle remainder 1 as 2+2.', ['For small n, handle base cases.', 'Divide n by 3.', 'If remainder is 1, replace one 3 and 1 by 2+2.', 'Multiply the resulting 3s and 2s.'], 'O(1)', 'O(1)', `int integerBreak(int n){if(n==2)return 1;if(n==3)return 2;int threes=n/3;if(n%3==1)return (int)pow(3,threes-1)*4;if(n%3==2)return (int)pow(3,threes)*2;return (int)pow(3,threes);}`),
+  mathProblem('super-pow', 'Super Pow', 'medium', 'Compute a^b modulo 1337 where b is given as an array of decimal digits.', 'a=2, b=[1,0]', '1024', 'Process exponent digits left to right: the accumulated power is raised to 10 and multiplied by a raised to the next digit.', ['Use modular exponentiation for small exponents.', 'For each digit d, update result = result^10 * a^d mod 1337.', 'Normalize a modulo 1337.'], 'O(L log 10)', 'O(1)', `int superPow(int a,vector<int>& b){const int M=1337;auto mp=[&](int x,int e){int r=1;while(e){if(e&1)r=r*x%M;x=x*x%M;e>>=1;}return r;};int r=1;a%=M;for(int d:b)r=mp(r,10)*mp(a,d)%M;return r;}`),
+  mathProblem('smallest-divisible-digit-product-i', 'Smallest Divisible Digit Product I', 'easy', 'Find the smallest integer greater than or equal to n whose nonzero digit product is divisible by t.', 'n=10, t=2', '10', 'For the small input bounds, test successive numbers and factor their digit products.', ['Try candidates starting at n.', 'Multiply candidate digits and test divisibility by t.', 'Return the first candidate that satisfies the condition.'], 'O(answer digits × candidates)', 'O(1)', `int smallestNumber(int n,int t){for(int x=n;;x++){long long p=1;for(int y=x;y;y/=10)p*=y%10;if(p%t==0)return x;}}`),
+  mathProblem('smallest-divisible-digit-product-ii', 'Smallest Divisible Digit Product II', 'hard', 'Return the smallest numeric string not less than num whose digit product is divisible by t, or "-1" if impossible.', 'num="1234", t=256', '"1488"', 'Factor t into primes 2,3,5,7; build a suffix with digits covering remaining prime exponents, and backtrack the rightmost position that can be increased.', ['Reject any prime factor of t outside 2,3,5,7.', 'Check whether num itself works.', 'From right to left, try a larger nonzero digit after preserving a valid prefix.', 'Fill remaining positions with the smallest valid digit multiset; if no same-length answer exists, construct a longer one.'], 'O(L log t + 9L)', 'O(L)', `// Factor-target helpers use exponent counts for primes 2,3,5,7.\n// For production constraints (num may be very long), maintain prefix factor counts,\n// scan pivots from right to left, and greedily pack suffix requirements with digits 2..9.\n// A compact exact construction:\nstring smallestNumber(string num,long long t){\n    int need[4]={}; int primes[4]={2,3,5,7};\n    for(int i=0;i<4;i++)while(t%primes[i]==0){need[i]++;t/=primes[i];}\n    if(t!=1)return \"-1\";\n    auto add=[&](int d,int a[]){int p[10][4]={{0},{0},{1,0,0,0},{0,1,0,0},{2,0,0,0},{0,0,1,0},{1,1,0,0},{0,0,0,1},{3,0,0,0},{0,2,0,0}};for(int j=0;j<4;j++)a[j]+=p[d][j];};\n    auto make=[&](int len,int req[4])->string{vector<int>d;int r[4];copy(req,req+4,r);for(int x=9;x>=2;x--){int p[10][4]={{0},{0},{1,0,0,0},{0,1,0,0},{2,0,0,0},{0,0,1,0},{1,1,0,0},{0,0,0,1},{3,0,0,0},{0,2,0,0}};while(true){bool ok=true;for(int j=0;j<4;j++)if(r[j]<p[x][j])ok=false;if(!ok)break;for(int j=0;j<4;j++)r[j]-=p[x][j];d.push_back(x);}}for(int j=0;j<4;j++)if(r[j])return \"\";if(d.size()>len)return \"\";string s(len-d.size(),'1');sort(d.begin(),d.end());for(int x:d)s+=char('0'+x);return s;};\n    auto valid=[&](string s){int have[4]={};for(char c:s){if(c=='0')return false;add(c-'0',have);}for(int j=0;j<4;j++)if(have[j]<need[j])return false;return true;};\n    if(valid(num))return num;int n=num.size();vector<array<int,4>> before(n+1);vector<char> prefixOk(n+1,true);for(int i=0;i<n;i++){before[i+1]=before[i];prefixOk[i+1]=prefixOk[i]&&num[i]!='0';if(num[i]!='0')add(num[i]-'0',before[i+1].data());}\n    for(int i=n-1;i>=0;i--){if(!prefixOk[i])continue;for(int d=max(1,num[i]-'0'+1);d<=9;d++){int have[4];copy(before[i].begin(),before[i].end(),have);add(d,have);int req[4];for(int j=0;j<4;j++)req[j]=max(0,need[j]-have[j]);string suf=make(n-i-1,req);bool ok=suf.size()==n-i-1;if(n-i-1==0)for(int j=0;j<4;j++)if(req[j])ok=false;if(ok)return num.substr(0,i)+char('0'+d)+suf;}}\n    for(int len=n+1;len<=n+60;len++){string s=make(len,need);if(!s.empty())return s;}\n    return \"-1\";\n}`),
+  mathProblem('count-commas-in-range', 'Count Commas in Range', 'easy', 'Count the comma separators used when writing every integer in the inclusive range from 1 through n.', 'n=1000', '1', 'A comma is added once for every number with at least four digits; larger comma groups begin at powers of 1000.', ['Start with the first threshold, 1000.', 'For each power of 1000 not exceeding n, add n-threshold+1 numbers.', 'Advance threshold by a factor of 1000.'], 'O(log1000 n)', 'O(1)', `long long countCommas(long long n){long long ans=0;for(long long p=1000;p<=n;){ans+=n-p+1;if(p>LLONG_MAX/1000)break;p*=1000;}return ans;}`),
+  mathProblem('smallest-missing-multiple-of-k', 'Smallest Missing Multiple of K', 'easy', 'Return the smallest positive multiple of k that does not occur in nums.', 'nums=[8,2,3,4,6], k=2', '10', 'Mark the multiples of k that appear, then scan upward from k.', ['Put input values in a hash set.', 'Test k, 2k, 3k, and so on.', 'Return the first multiple absent from the set.'], 'O(n + answer/k)', 'O(n)', `int missingMultiple(vector<int>& nums,int k){unordered_set<int>s(nums.begin(),nums.end());for(int x=k;;x+=k)if(!s.count(x))return x;}`, 'smallest-missing-multiple-of-k'),
+];
+mathsSection.topics = (mathsSection.topics ?? []).filter(topic => topic.type !== 'problem');
+mathsSection.topics?.push(...mathChecklistProblems);

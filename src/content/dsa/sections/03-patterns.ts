@@ -340,6 +340,32 @@ const patternTopics: DSATopic[] = [
   },
 ];
 
+const patternTopicsWithExamples = patternTopics.map((topic) => {
+  if (topic.type !== 'problem' || !topic.problemStatement) return topic;
+
+  const statedOutput = topic.problemStatement.match(/^For N=(\d+)[^:\n]*:\n([\s\S]*)$/);
+  const output = statedOutput?.[2]?.trim() ?? ({
+    'pattern-9': '   *\n  ***\n *****\n*******\n *****\n  ***\n   *',
+    'pattern-10': '*      *\n**    **\n***  ***\n********\n********\n***  ***\n**    **\n*      *',
+    'pattern-17': '   A\n  ABA\n ABCBA\nABCDCBA',
+    'pattern-19': '*      *\n**    **\n***  ***\n********',
+    'pattern-20': '****\n*  *\n*  *\n****',
+    'pattern-21': '   *\n  * *\n *   *\n*******',
+  } as Record<string, string>)[topic.id];
+  if (!output) return topic;
+
+  const steps = topic.approaches?.[0]?.steps ?? [];
+  return {
+    ...topic,
+    examples: [{
+      input: 'N = 4',
+      output,
+      explanation: 'Each row is produced by the outer loop; the inner loops print that row’s spaces, symbols, or values.',
+    }],
+    solutionExplanation: steps.join(' '),
+  };
+});
+
 export const patternsSection: DSASection = {
   id: 'patterns',
   slug: 'patterns',
@@ -347,5 +373,5 @@ export const patternsSection: DSASection = {
   description: '22 printing patterns to build nested loop mastery and spatial thinking for DSA.',
   icon: '◼',
   color: 'from-emerald-500 to-teal-600',
-  topics: patternTopics,
+  topics: patternTopicsWithExamples,
 };

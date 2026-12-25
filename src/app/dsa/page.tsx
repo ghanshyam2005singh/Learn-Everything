@@ -39,11 +39,8 @@ export default function DSAOverviewPage() {
 
       {/* Sections Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {sections.map((section, idx) => {
+        {sections.map((section) => {
           const topics = section.topics ?? section.subsections?.flatMap((s) => s.topics) ?? [];
-          const easy = topics.filter((t) => t.difficulty === 'easy').length;
-          const medium = topics.filter((t) => t.difficulty === 'medium').length;
-          const hard = topics.filter((t) => t.difficulty === 'hard').length;
           const firstTopic = topics[0];
 
           return (
@@ -59,7 +56,6 @@ export default function DSAOverviewPage() {
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-1">
-                    <span className="font-mono text-xs text-slate-400">#{String(idx + 1).padStart(2, '0')}</span>
                     <h3 className="truncate text-sm font-semibold text-slate-100 transition-colors group-hover:text-cyan-100">
                       {section.title}
                     </h3>
@@ -67,9 +63,6 @@ export default function DSAOverviewPage() {
                   <p className="mb-3 line-clamp-2 text-xs leading-5 text-slate-300">{section.description}</p>
                   <div className="flex items-center gap-3 text-xs">
                     <span className="text-slate-300">{topics.length} topics</span>
-                    {easy > 0 && <span className="text-green-300">{easy}E</span>}
-                    {medium > 0 && <span className="text-amber-200">{medium}M</span>}
-                    {hard > 0 && <span className="text-red-300">{hard}H</span>}
                   </div>
                 </div>
               </div>

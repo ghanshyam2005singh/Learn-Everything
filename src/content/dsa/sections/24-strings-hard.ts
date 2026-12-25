@@ -46,3 +46,7 @@ export const stringsHardSection: DSASection = {
     },
   ],
 };
+
+stringsHardSection.subsections!.forEach((subsection) => {
+  subsection.topics = subsection.topics.filter((topic) => topic.type !== 'problem');
+});

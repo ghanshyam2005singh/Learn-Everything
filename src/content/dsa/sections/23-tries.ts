@@ -1,4 +1,4 @@
-import type { DSASection } from '@/types/dsa';
+import type { DSASection, DSATopic } from '@/types/dsa';
 
 export const triesSection: DSASection = {
   id: 'tries', slug: 'tries',
@@ -48,3 +48,26 @@ export const triesSection: DSASection = {
     },
   ],
 };
+
+const trieProblem = (
+  id: string, title: string, difficulty: DSATopic['difficulty'], statement: string,
+  input: string, output: string, idea: string, steps: string[], time: string, space: string, code: string,
+): DSATopic => ({
+  id, slug: id, title, type: 'problem', difficulty, pattern: 'Trie',
+  problemStatement: statement, examples: [{ input, output }],
+  approaches: [{ name: 'Prefix tree', intuition: idea, steps, complexity: { time, space }, code }],
+  hints: [idea, ...steps.slice(0, 2)], solution: code,
+  leetcodeUrl: `https://leetcode.com/problems/${id}/`, keyTakeaways: [idea],
+});
+const trieChecklistProblems: DSATopic[] = [
+  trieProblem('implement-trie-prefix-tree', 'Implement Trie (Prefix Tree)', 'medium', 'Implement insert(word), search(word), and startsWith(prefix) for lowercase English words.', 'insert("apple"), search("apple"), startsWith("app")', 'true, true', 'Each edge represents one character; a terminal marker distinguishes a complete word from a prefix.', ['Follow or create one child node per character on insertion.', 'Mark the final node as a word ending.', 'Search follows all edges and checks the end marker; prefix search only checks edges.'], 'O(L) per operation', 'O(total inserted characters)', `struct TrieNode{TrieNode* c[26]{};bool end=false;};\nclass Trie{TrieNode* root=new TrieNode();public:\n void insert(string s){auto n=root;for(char x:s){int i=x-'a';if(!n->c[i])n->c[i]=new TrieNode;n=n->c[i];}n->end=true;}\n TrieNode* walk(string s){auto n=root;for(char x:s){n=n->c[x-'a'];if(!n)return nullptr;}return n;}\n bool search(string s){auto n=walk(s);return n&&n->end;}\n bool startsWith(string s){return walk(s)!=nullptr;}\n};`),
+  trieProblem('design-add-and-search-words-data-structure', 'Design Add and Search Words Data Structure', 'medium', 'Support adding words and searching patterns where dot matches any one letter.', 'addWord("bad"), addWord("dad"), search(".ad")', 'true', 'At a dot, try every child; otherwise follow the one matching edge.', ['Insert words into a trie.', 'Search recursively through characters.', 'For dot, try each existing child; for a letter, follow its edge.', 'A match succeeds only at a terminal node after consuming the full pattern.'], 'O(L) usual; O(26^L) worst-case wildcard search', 'O(total characters)', `struct WordNode{WordNode* c[26]{};bool end=false;};\nclass WordDictionary{WordNode*root=new WordNode();bool dfs(WordNode*n,string&s,int i){if(i==s.size())return n->end;if(s[i]=='.'){for(auto q:n->c)if(q&&dfs(q,s,i+1))return true;return false;}auto q=n->c[s[i]-'a'];return q&&dfs(q,s,i+1);}public:void addWord(string w){auto n=root;for(char c:w){int i=c-'a';if(!n->c[i])n->c[i]=new WordNode;n=n->c[i];}n->end=true;}bool search(string w){return dfs(root,w,0);}};`),
+  trieProblem('replace-words', 'Replace Words', 'medium', 'Replace each word in a sentence with the shortest dictionary root that is its prefix.', 'dictionary=["cat","bat","rat"], sentence="the cattle was rattled"', '"the cat was rat"', 'Stop at the first terminal trie node while scanning each word: that is its shortest root.', ['Insert all dictionary roots.', 'For each sentence word, walk the trie character by character.', 'If a terminal node is reached, emit that prefix; otherwise keep the original word.'], 'O(total input characters)', 'O(total dictionary characters)', `string replaceWords(vector<string>& d,string s){struct N{N*c[26]{};bool end=false;};N root;for(auto&w:d){N*n=&root;for(char x:w){int i=x-'a';if(!n->c[i])n->c[i]=new N;n=n->c[i];}n->end=true;}stringstream in(s);string w,out;while(in>>w){if(!out.empty())out+=' ';N*n=&root;string p;bool done=false;for(char x:w){int i=x-'a';if(!n->c[i])break;p+=x;n=n->c[i];if(n->end){out+=p;done=true;break;}}if(!done)out+=w;}return out;}`),
+  trieProblem('map-sum-pairs', 'Map Sum Pairs', 'medium', 'Implement insert(key,value) and sum(prefix), where inserting an existing key replaces its value.', 'insert("apple",3), sum("ap"), insert("app",2), sum("ap")', '3, 5', 'Store each prefix’s total and update all prefix sums by the difference from the old value.', ['Remember the previous value for each full key.', 'Compute delta = new value - old value.', 'Add delta to every prefix node along the key.', 'Return the stored sum at the requested prefix node.'], 'O(L) insert and sum', 'O(total key characters)', `class MapSum{struct N{N*c[26]{};int sum=0;};N root;unordered_map<string,int>val;public:void insert(string k,int v){int d=v-val[k];val[k]=v;N*n=&root;n->sum+=d;for(char x:k){int i=x-'a';if(!n->c[i])n->c[i]=new N;n=n->c[i];n->sum+=d;}}int sum(string p){N*n=&root;for(char x:p){n=n->c[x-'a'];if(!n)return 0;}return n->sum;}};`),
+  trieProblem('stream-of-characters', 'Stream of Characters', 'hard', 'For each queried character, report whether any dictionary word is a suffix of all characters queried so far.', 'words=["cd","f","kl"], queries="abcdefghijkl"', '[false,false,false,true,false,true,...]', 'Store words reversed; each new character extends a suffix search from the newest character backward.', ['Insert every dictionary word in reverse into a trie.', 'Append each query character to a bounded history.', 'Walk history backward through the trie.', 'Return true when a terminal node is reached.'], 'O(max word length) per query', 'O(total dictionary characters + max word length)', `class StreamChecker{struct N{N*c[26]{};bool end=false;};N root;string seen;int limit=0;public:StreamChecker(vector<string>& w){for(auto&s:w){limit=max(limit,(int)s.size());N*n=&root;for(auto i=s.rbegin();i!=s.rend();++i){int x=*i-'a';if(!n->c[x])n->c[x]=new N;n=n->c[x];}n->end=true;}}bool query(char c){seen+=c;N*n=&root;for(int i=(int)seen.size()-1;i>=0&&seen.size()-1-i<limit;i--){n=n->c[seen[i]-'a'];if(!n)return false;if(n->end)return true;}return false;}};`),
+];
+const keepTrieIds = new Set(['word-search-trie','max-xor-two-arrays','prefix-autocomplete']);
+for (const subsection of triesSection.subsections ?? []) {
+  subsection.topics = subsection.topics.filter(topic => topic.type !== 'problem' || keepTrieIds.has(topic.id));
+}
+triesSection.subsections?.find(section => section.id === 'tries-problems')?.topics.push(...trieChecklistProblems);

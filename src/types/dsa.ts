@@ -73,6 +73,7 @@ export interface DSATopic {
   hints?: string[];
   solution?: string;
   solutionExplanation?: string;
+  testCode?: string;
   leetcodeUrl?: string;
 
   // ── SHARED ─────────────────────────────────────────────────────────

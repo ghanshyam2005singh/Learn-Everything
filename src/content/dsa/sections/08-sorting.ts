@@ -1,4 +1,122 @@
-import type { DSASection } from '@/types/dsa';
+import type { DSASection, DSATopic } from '@/types/dsa';
+
+const addedProblem = (
+  id: string,
+  title: string,
+  difficulty: DSATopic['difficulty'],
+  statement: string,
+  input: string,
+  output: string,
+  intuition: string,
+  steps: string[],
+  time: string,
+  space: string,
+  code: string,
+): DSATopic => ({
+  id,
+  slug: id,
+  title,
+  type: 'problem',
+  difficulty,
+  pattern: 'Sorting',
+  problemStatement: statement,
+  examples: [{ input, output }],
+  approaches: [{ name: 'Sorting-based solution', intuition, steps, complexity: { time, space }, code }],
+  hints: steps,
+  solution: code,
+  solutionExplanation: 'The ordered steps above describe the algorithm; the C++ method implements them directly.',
+  leetcodeUrl: `https://leetcode.com/problems/${id}/`,
+  keyTakeaways: [intuition],
+});
+
+const heapSortLesson: DSATopic = {
+  id: 'heap-sort',
+  slug: 'heap-sort',
+  title: 'Heap Sort',
+  type: 'lesson',
+  difficulty: 'medium',
+  introduction: 'Heap sort uses a binary heap to repeatedly move the largest remaining value into its final position. It provides predictable O(n log n) time without an O(n) auxiliary array.',
+  theory: `A max-heap is a complete binary tree in which each parent is at least as large as its children. In an array, children of index i are 2i+1 and 2i+2. First build a max-heap, then swap its root with the last active element and restore the heap over the shorter prefix.\n\nBuilding the heap bottom-up is O(n), not O(n log n): most nodes are close to the leaves and need very little sifting. The repeated extraction costs O(n log n). Heap sort is in-place but not stable.`,
+  complexity: { time: 'O(n log n)', space: 'O(1)', best: 'O(n log n)', average: 'O(n log n)', worst: 'O(n log n)' },
+  codeExamples: [{
+    title: 'In-place heap sort',
+    language: 'cpp',
+    code: `void heapSort(vector<int>& a) {
+    int n = static_cast<int>(a.size());
+    auto siftDown = [&](int root, int size) {
+        while (2 * root + 1 < size) {
+            int child = 2 * root + 1;
+            if (child + 1 < size && a[child + 1] > a[child]) ++child;
+            if (a[root] >= a[child]) break;
+            swap(a[root], a[child]);
+            root = child;
+        }
+    };
+    for (int i = n / 2 - 1; i >= 0; --i) siftDown(i, n);
+    for (int end = n - 1; end > 0; --end) {
+        swap(a[0], a[end]);
+        siftDown(0, end);
+    }
+}`,
+  }],
+  commonMistakes: ['Using child formulas from a one-based heap with zero-based vector indexes.', 'Continuing to sift through the already-sorted suffix.', 'Assuming heap sort is stable.'],
+  revisionNotes: ['Build max-heap bottom-up in O(n), repeatedly swap root to the end.', 'Worst-case O(n log n) time, O(1) auxiliary space; not stable.'],
+  keyTakeaways: ['Heap sort trades stability for guaranteed O(n log n) time and in-place storage.'],
+};
+
+const sortingChecklistProblems: DSATopic[] = [
+  addedProblem('sort-colors', 'Sort Colors', 'medium', 'Given an array containing only 0, 1, and 2, sort it in place without using a library sort.', '[2,0,2,1,1,0]', '[0,0,1,1,2,2]', 'Three regions are maintained: processed zeros, unclassified values, and processed twos.', ['Set low, mid to 0 and high to n-1.', 'If a[mid] is 0, swap it with low and advance both.', 'If a[mid] is 1, advance mid.', 'If a[mid] is 2, swap it with high and decrease high without advancing mid.'], 'O(n)', 'O(1)', `void sortColors(vector<int>& a) {
+    int low = 0, mid = 0, high = static_cast<int>(a.size()) - 1;
+    while (mid <= high) {
+        if (a[mid] == 0) swap(a[low++], a[mid++]);
+        else if (a[mid] == 1) ++mid;
+        else swap(a[mid], a[high--]);
+    }
+}`),
+  addedProblem('merge-sorted-array', 'Merge Sorted Array', 'easy', 'Merge nums2 into nums1, where nums1 has enough trailing capacity, so the resulting array is sorted in place.', 'nums1=[1,2,3,0,0,0], m=3, nums2=[2,5,6], n=3', '[1,2,2,3,5,6]', 'Fill from the back so unmerged values in nums1 are never overwritten.', ['Point i and j at the last valid values of nums1 and nums2.', 'Write the larger value at the last free position.', 'Continue until nums2 is exhausted; leftover nums1 values are already placed.'], 'O(m+n)', 'O(1)', `void merge(vector<int>& a, int m, vector<int>& b, int n) {
+    int i = m - 1, j = n - 1, write = m + n - 1;
+    while (j >= 0) {
+        if (i >= 0 && a[i] > b[j]) a[write--] = a[i--];
+        else a[write--] = b[j--];
+    }
+}`),
+  addedProblem('sort-list', 'Sort List', 'medium', 'Sort a singly linked list in ascending order in O(n log n) time and constant auxiliary space apart from recursion.', '4->2->1->3', '1->2->3->4', 'Merge sort works well on linked lists because splitting and merging need sequential traversal, not random access.', ['Return when the list has zero or one node.', 'Find the midpoint with slow and fast pointers and split the list.', 'Recursively sort both halves.', 'Merge the sorted lists by relinking the smaller head each time.'], 'O(n log n)', 'O(log n) recursion', `ListNode* sortList(ListNode* head) {
+    if (!head || !head->next) return head;
+    ListNode *slow = head, *fast = head->next;
+    while (fast && fast->next) { slow = slow->next; fast = fast->next->next; }
+    ListNode* right = slow->next;
+    slow->next = nullptr;
+    ListNode* left = sortList(head);
+    right = sortList(right);
+    ListNode dummy(0), *tail = &dummy;
+    while (left && right) {
+        if (left->val <= right->val) { tail->next = left; left = left->next; }
+        else { tail->next = right; right = right->next; }
+        tail = tail->next;
+    }
+    tail->next = left ? left : right;
+    return dummy.next;
+}`),
+  addedProblem('meeting-rooms', 'Meeting Rooms', 'easy', 'Given meeting intervals, determine whether a person can attend every meeting.', '[[0,30],[5,10],[15,20]]', 'false', 'After sorting by start time, any overlap must occur between neighboring intervals.', ['Sort intervals by start time.', 'Scan adjacent meetings.', 'Return false if the next start is earlier than the previous end; otherwise return true.'], 'O(n log n)', 'O(1) extra', `bool canAttendMeetings(vector<vector<int>>& intervals) {
+    sort(intervals.begin(), intervals.end());
+    for (int i = 1; i < static_cast<int>(intervals.size()); ++i)
+        if (intervals[i][0] < intervals[i - 1][1]) return false;
+    return true;
+}`),
+  addedProblem('meeting-rooms-ii', 'Meeting Rooms II', 'medium', 'Find the minimum number of rooms required to hold all half-open meeting intervals.', '[[0,30],[5,10],[15,20]]', '2', 'The answer is the maximum number of meetings active at the same time; sorted start and end events reveal that overlap count.', ['Sort all start times and end times separately.', 'Advance through starts; when a meeting begins before the earliest current meeting ends, allocate a room.', 'Otherwise reuse the room whose meeting ended and advance the end pointer.', 'Track the maximum rooms in use.'], 'O(n log n)', 'O(n)', `int minMeetingRooms(vector<vector<int>>& intervals) {
+    vector<int> starts, ends;
+    for (auto& x : intervals) { starts.push_back(x[0]); ends.push_back(x[1]); }
+    sort(starts.begin(), starts.end());
+    sort(ends.begin(), ends.end());
+    int rooms = 0, end = 0, best = 0;
+    for (int start : starts) {
+        if (start < ends[end]) ++rooms;
+        else ++end;
+        best = max(best, rooms);
+    }
+    return best;
+}`),
+];
 
 export const sortingSection: DSASection = {
   id: 'sorting',
@@ -102,48 +220,6 @@ export const sortingSection: DSASection = {
               difficulty: 'medium',
             },
           ],
-        },
-        {
-          id: 'recursive-bubble-sort',
-          slug: 'recursive-bubble-sort',
-          title: 'Recursive Bubble Sort',
-          type: 'problem',
-          difficulty: 'easy',
-          pattern: 'Recursion',
-          problemStatement: 'Implement bubble sort recursively without using any loop.',
-          approaches: [
-            {
-              name: 'Recursive',
-              intuition: 'One pass of bubble sort = one call. After a pass, largest is at end. Recurse on n-1 elements.',
-              steps: ['Base: n=1, return', 'One pass: bubble largest to end', 'Recurse on first n-1 elements'],
-              complexity: { time: 'O(N²)', space: 'O(N)' },
-              code: `void bubbleSortRec(vector<int>& arr, int n) {\n    if (n == 1) return;\n    for (int i = 0; i < n - 1; i++) {\n        if (arr[i] > arr[i+1]) swap(arr[i], arr[i+1]);\n    }\n    bubbleSortRec(arr, n - 1);\n}`,
-            },
-          ],
-          hints: ['After one pass, the largest element is at position n-1.', 'Recurse with n-1 to sort the remaining elements.'],
-          solution: `void bubbleSortRec(vector<int>& arr, int n) {\n    if (n == 1) return;\n    for (int i = 0; i < n-1; i++) if(arr[i]>arr[i+1]) swap(arr[i],arr[i+1]);\n    bubbleSortRec(arr, n-1);\n}`,
-          keyTakeaways: ['Recursive sorts demonstrate how iterative algorithms can be expressed recursively.'],
-        },
-        {
-          id: 'recursive-insertion-sort',
-          slug: 'recursive-insertion-sort',
-          title: 'Recursive Insertion Sort',
-          type: 'problem',
-          difficulty: 'easy',
-          pattern: 'Recursion',
-          problemStatement: 'Implement insertion sort recursively.',
-          approaches: [
-            {
-              name: 'Recursive',
-              intuition: 'Sort first n-1 elements, then insert element at position n-1 into its correct place.',
-              steps: ['Base: n=1, return', 'Sort first n-1 elements recursively', 'Insert arr[n-1] into sorted arr[0..n-2]'],
-              complexity: { time: 'O(N²)', space: 'O(N)' },
-              code: `void insertionSortRec(vector<int>& arr, int n) {\n    if (n <= 1) return;\n    insertionSortRec(arr, n - 1);  // sort first n-1\n    // Insert last element into sorted portion\n    int last = arr[n-1], j = n-2;\n    while (j >= 0 && arr[j] > last) {\n        arr[j+1] = arr[j]; j--;\n    }\n    arr[j+1] = last;\n}`,
-            },
-          ],
-          hints: ['Sort first n-1 elements, then insert the n-th into its correct position.'],
-          solution: `void insertionSortRec(vector<int>& arr, int n) {\n    if (n <= 1) return;\n    insertionSortRec(arr, n-1);\n    int last = arr[n-1], j = n-2;\n    while (j >= 0 && arr[j] > last) { arr[j+1] = arr[j]; j--; }\n    arr[j+1] = last;\n}`,
-          keyTakeaways: [],
         },
         {
           id: 'quick-sort',
@@ -473,6 +549,8 @@ void bucketSort(vector<double>& values) {
           leetcodeUrl: 'https://leetcode.com/problems/wiggle-sort-ii/',
           keyTakeaways: ['The guaranteed-valid-input condition matters; the simple partition-and-interleave method relies on it.'],
         },
+        heapSortLesson,
+        ...sortingChecklistProblems,
       ],
     },
   ],

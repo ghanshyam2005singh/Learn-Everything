@@ -1,11 +1,41 @@
 import type { DSASection } from '@/types/dsa';
 
-const gp = (id: string, title: string, diff: 'easy'|'medium'|'hard', pattern: string, intuition: string, code: string, lc?: string) => ({
-  id, slug: id, title, type: 'problem' as const, difficulty: diff, pattern,
-  approaches: [{ name: 'Optimal', intuition, steps: [], complexity: { time: 'O(V+E)', space: 'O(V+E)' }, code }],
+type ProblemDetails = {
+  statement: string;
+  example: { input: string; output: string; explanation?: string };
+  steps: string[];
+  time: string;
+  space: string;
+};
+
+const gp = (
+  id: string,
+  title: string,
+  diff: 'easy'|'medium'|'hard',
+  pattern: string,
+  intuition: string,
+  code: string,
+  lc?: string,
+  details?: ProblemDetails,
+) => {
+  const fixedCode = code
+    .replace('for(auto&[u,v,w]:f) if(dist[u]!=INT_MAX&&dist[u]+w<tmp[v]) tmp[v]=dist[u]+w;', 'for(auto&flight:f){int u=flight[0],v=flight[1],w=flight[2];if(dist[u]!=INT_MAX&&dist[u]+w<tmp[v])tmp[v]=dist[u]+w;}')
+    .replace('for(auto&[u,v,w]:times) adj[u].push_back({v,w});', 'for(auto&edge:times) adj[edge[0]].push_back({edge[1],edge[2]});');
+  const solutionCode = fixedCode.includes('DSU') && !fixedCode.includes('struct DSU')
+    ? `struct DSU{vector<int>p;DSU(int n):p(n){iota(p.begin(),p.end(),0);}int find(int x){return p[x]==x?x:p[x]=find(p[x]);}bool unite(int a,int b){a=find(a);b=find(b);if(a==b)return false;p[a]=b;return true;}};\n${fixedCode}`
+    : fixedCode;
+  return ({
+  id, slug: id, title: id === 'rotten-oranges' ? 'Rotting Oranges' : title, type: 'problem' as const, difficulty: diff, pattern,
+  problemStatement: details?.statement ?? `${title}: solve the stated graph task using ${pattern}. Return the required result while handling disconnected components and cycles where applicable.`,
+  examples: details ? [details.example] : [{ input: 'See the problem statement', output: 'The required graph result', explanation: intuition }],
+  approaches: [{ name: 'Optimal', intuition, steps: details?.steps ?? [intuition, 'Represent the graph with adjacency lists and track the state needed by the algorithm.', 'Process each relevant vertex or edge once, then return the requested result.'], complexity: { time: details?.time ?? 'O(V+E)', space: details?.space ?? 'O(V+E)' }, code: solutionCode }],
   hints: [intuition, 'Build adjacency list first.', 'Handle visited array to avoid cycles.'],
-  solution: code, ...(lc ? { leetcodeUrl: lc } : {}), keyTakeaways: [],
-});
+  solution: solutionCode,
+  solutionExplanation: `${intuition} The implementation below follows the listed steps and returns the result directly.`,
+  ...(lc ? { leetcodeUrl: lc } : {}),
+  keyTakeaways: [pattern, intuition],
+  });
+};
 
 export const graphsSection: DSASection = {
   id: 'graphs', slug: 'graphs',
@@ -76,7 +106,7 @@ export const graphsSection: DSASection = {
           codeExamples:[{title:'Prim and Kruskal',language:'cpp',code:`// Prim's\nint prims(int V, vector<vector<pair<int,int>>>& adj) {\n    vector<int> key(V, INT_MAX);\n    vector<bool> inMST(V, false);\n    priority_queue<pair<int,int>, vector<pair<int,int>>, greater<>> pq;\n    key[0] = 0; pq.push({0, 0});\n    int totalWeight = 0;\n    while (!pq.empty()) {\n        auto [w, u] = pq.top(); pq.pop();\n        if (inMST[u]) continue;\n        inMST[u] = true; totalWeight += w;\n        for (auto [v, wt] : adj[u])\n            if (!inMST[v] && wt < key[v]) { key[v] = wt; pq.push({wt, v}); }\n    }\n    return totalWeight;\n}\n\n// Union-Find for Kruskal\nstruct DSU {\n    vector<int> p, rank;\n    DSU(int n) : p(n), rank(n, 0) { iota(p.begin(), p.end(), 0); }\n    int find(int x) { return p[x] == x ? x : p[x] = find(p[x]); }\n    bool unite(int a, int b) {\n        a = find(a); b = find(b);\n        if (a == b) return false;\n        if (rank[a] < rank[b]) swap(a, b);\n        p[b] = a; if (rank[a] == rank[b]) rank[a]++;\n        return true;\n    }\n};`}],
           keyTakeaways:['Prim: greedy min-heap, add min edge from visited to unvisited.','Kruskal: sort edges, add if no cycle (DSU check).','DSU with path compression + union by rank: nearly O(1).'] },
         gp('accounts-merge','Accounts Merge','hard','Union-Find','Merge accounts sharing emails. Use Union-Find where each email maps to a component.',`vector<vector<string>> accountsMerge(vector<vector<string>>&accs){\n    unordered_map<string,int>emailId; unordered_map<string,string>emailName;\n    int id=0;\n    DSU dsu(accs.size()*100);\n    for(auto&acc:accs) for(int i=1;i<acc.size();i++){\n        if(!emailId.count(acc[i])){emailId[acc[i]]=id++;emailName[acc[i]]=acc[0];}\n        dsu.unite(emailId[acc[1]],emailId[acc[i]]);\n    }\n    unordered_map<int,vector<string>>comp;\n    for(auto&[e,i]:emailId) comp[dsu.find(i)].push_back(e);\n    vector<vector<string>>res;\n    for(auto&[root,emails]:comp){sort(emails.begin(),emails.end());emails.insert(emails.begin(),emailName[emails[0]]);res.push_back(emails);}\n    return res;\n}`,'https://leetcode.com/problems/accounts-merge/'),
-        gp('connecting-cities-min-cost','Connecting Cities with Min Cost','medium','Kruskal (MST)','MST of city graph gives minimum cost to connect all cities.',`int minCostConnect(int n,vector<vector<int>>&conns){\n    sort(conns.begin(),conns.end(),[](auto&a,auto&b){return a[2]<b[2];});\n    DSU dsu(n+1); int cost=0,edges=0;\n    for(auto&c:conns) if(dsu.unite(c[0],c[1])){cost+=c[2];if(++edges==n-1)break;}\n    return edges==n-1?cost:-1;\n}`),
+        gp('connecting-cities-min-cost','Connecting Cities With Minimum Cost','medium','Kruskal (MST)','MST of city graph gives minimum cost to connect all cities.',`int minCostConnect(int n,vector<vector<int>>&conns){\n    sort(conns.begin(),conns.end(),[](auto&a,auto&b){return a[2]<b[2];});\n    DSU dsu(n+1); int cost=0,edges=0;\n    for(auto&c:conns) if(dsu.unite(c[0],c[1])){cost+=c[2];if(++edges==n-1)break;}\n    return edges==n-1?cost:-1;\n}`),
       ],
     },
     {
@@ -90,3 +120,228 @@ export const graphsSection: DSASection = {
     },
   ],
 };
+
+const graphChecklistTopics = [
+  gp('find-if-path-exists','Find if Path Exists in Graph','easy','DFS / BFS','Start from source and visit every reachable vertex; the destination is reachable exactly when it is visited.',
+`bool validPath(int n,vector<vector<int>>&edges,int source,int destination){
+ vector<vector<int>>g(n);for(auto&e:edges){g[e[0]].push_back(e[1]);g[e[1]].push_back(e[0]);}
+ vector<char>seen(n);queue<int>q;q.push(source);seen[source]=1;
+ while(!q.empty()){int u=q.front();q.pop();if(u==destination)return true;for(int v:g[u])if(!seen[v])seen[v]=1,q.push(v);}return false;
+}`,'https://leetcode.com/problems/find-if-path-exists-in-graph/',{statement:'Given an undirected graph and two vertices, determine whether any path connects the source to the destination.',example:{input:'n=3, edges=[[0,1],[1,2]], source=0, destination=2',output:'true',explanation:'0 reaches 2 through 1.'},steps:['Build an undirected adjacency list.','Run BFS from source, marking vertices when enqueued.','Return true when destination is reached; otherwise false.'],time:'O(V+E)',space:'O(V+E)'}),
+  gp('max-area-island','Max Area of Island','medium','Grid DFS','Each island is a connected component of 1-cells; count its area once with DFS.',
+`int maxAreaOfIsland(vector<vector<int>>&g){int m=g.size(),n=g[0].size(),best=0;function<int(int,int)>dfs=[&](int r,int c){if(r<0||r>=m||c<0||c>=n||g[r][c]==0)return 0;g[r][c]=0;return 1+dfs(r+1,c)+dfs(r-1,c)+dfs(r,c+1)+dfs(r,c-1);};for(int r=0;r<m;r++)for(int c=0;c<n;c++)if(g[r][c])best=max(best,dfs(r,c));return best;}`,'https://leetcode.com/problems/max-area-of-island/',{statement:'Return the number of cells in the largest four-directionally connected component of land (1) in a binary grid.',example:{input:'[[0,0,1],[1,1,1],[0,1,0]]',output:'5',explanation:'The connected land region contains five cells.'},steps:['Scan every cell.','On unseen land, DFS and mark cells as water while summing one per cell.','Return the largest component sum.'],time:'O(RC)',space:'O(RC)'}),
+  gp('clone-graph','Clone Graph','medium','DFS with memoization','Create each node once and memoize original-to-copy pointers before cloning neighbors, which safely handles cycles.',
+`Node* cloneGraph(Node* node){if(!node)return nullptr;unordered_map<Node*,Node*>mp;function<Node*(Node*)>dfs=[&](Node*x)->Node*{if(mp.count(x))return mp[x];mp[x]=new Node(x->val);for(Node*y:x->neighbors)mp[x]->neighbors.push_back(dfs(y));return mp[x];};return dfs(node);}`,'https://leetcode.com/problems/clone-graph/',{statement:'Deep-copy a connected undirected graph, preserving every node value and neighbor relationship.',example:{input:'adjList=[[2,4],[1,3],[2,4],[1,3]]',output:'A distinct graph with the same adjacency list',explanation:'Every original node maps to exactly one newly allocated node.'},steps:['Return null for a null input.','Memoize a new node before exploring its neighbors.','Recursively clone each neighbor and append its copy.'],time:'O(V+E)',space:'O(V)'}),
+  gp('walls-and-gates','Walls and Gates','medium','Multi-source BFS','Begin BFS from every gate; first arrival gives each empty room its shortest distance to a gate.',
+`void wallsAndGates(vector<vector<int>>&rooms){int m=rooms.size();if(!m)return;int n=rooms[0].size();queue<pair<int,int>>q;for(int r=0;r<m;r++)for(int c=0;c<n;c++)if(rooms[r][c]==0)q.push({r,c});int dr[]={1,-1,0,0},dc[]={0,0,1,-1};while(!q.empty()){auto[r,c]=q.front();q.pop();for(int d=0;d<4;d++){int x=r+dr[d],y=c+dc[d];if(x>=0&&x<m&&y>=0&&y<n&&rooms[x][y]==INT_MAX){rooms[x][y]=rooms[r][c]+1;q.push({x,y});}}}}`,'https://leetcode.com/problems/walls-and-gates/',{statement:'Fill each empty room with its distance to the nearest gate; walls remain -1 and gates remain 0.',example:{input:'[[2147483647,-1,0],[2147483647,2147483647,2147483647]]',output:'[[3,-1,0],[2,1,2]]'},steps:['Queue all gates at distance zero.','Expand into unvisited empty rooms, assigning parent distance plus one.','Never enter walls or already assigned cells.'],time:'O(RC)',space:'O(RC)'}),
+  gp('surrounded-regions','Surrounded Regions','medium','Boundary DFS','Only O-regions connected to the border are safe; mark those first and flip all remaining O cells.',
+`void solve(vector<vector<char>>&b){int m=b.size();if(!m)return;int n=b[0].size();function<void(int,int)>dfs=[&](int r,int c){if(r<0||r>=m||c<0||c>=n||b[r][c]!='O')return;b[r][c]='#';dfs(r+1,c);dfs(r-1,c);dfs(r,c+1);dfs(r,c-1);};for(int r=0;r<m;r++){dfs(r,0);dfs(r,n-1);}for(int c=0;c<n;c++){dfs(0,c);dfs(m-1,c);}for(auto&row:b)for(char&x:row)if(x=='O')x='X';else if(x=='#')x='O';}`,'https://leetcode.com/problems/surrounded-regions/',{statement:'Capture every O region not connected to the board boundary by changing its cells to X.',example:{input:'[[X,X,X],[X,O,X],[X,X,X]]',output:'[[X,X,X],[X,X,X],[X,X,X]]'},steps:['DFS from every boundary O and temporarily mark it safe.','Flip unmarked O cells to X.','Restore temporary marks to O.'],time:'O(RC)',space:'O(RC)'}),
+  gp('pacific-atlantic-water-flow','Pacific Atlantic Water Flow','medium','Reverse grid traversal','Instead of flowing downhill from each cell, traverse uphill from both oceans; their reachable-cell intersection is the answer.',
+`vector<vector<int>> pacificAtlantic(vector<vector<int>>&h){int m=h.size(),n=h[0].size();vector<vector<int>>a(m,vector<int>(n)),b=a;function<void(int,int,vector<vector<int>>&)>dfs=[&](int r,int c,auto&v){v[r][c]=1;int dr[]={1,-1,0,0},dc[]={0,0,1,-1};for(int d=0;d<4;d++){int x=r+dr[d],y=c+dc[d];if(x>=0&&x<m&&y>=0&&y<n&&!v[x][y]&&h[x][y]>=h[r][c])dfs(x,y,v);}};for(int r=0;r<m;r++){dfs(r,0,a);dfs(r,n-1,b);}for(int c=0;c<n;c++){dfs(0,c,a);dfs(m-1,c,b);}vector<vector<int>>out;for(int r=0;r<m;r++)for(int c=0;c<n;c++)if(a[r][c]&&b[r][c])out.push_back({r,c});return out;}`,'https://leetcode.com/problems/pacific-atlantic-water-flow/',{statement:'Return grid coordinates from which water can flow to both the Pacific (top/left) and Atlantic (bottom/right) oceans, moving only to equal or lower heights.',example:{input:'[[1,2],[4,3]]',output:'[[0,1],[1,0],[1,1]]'},steps:['Run reverse DFS/BFS from each ocean boundary, moving to equal or higher cells.','Record reachability for both oceans.','Return cells marked reachable by both traversals.'],time:'O(RC)',space:'O(RC)'}),
+  gp('keys-and-rooms','Keys and Rooms','medium','DFS / BFS','A key in a reachable room unlocks another vertex; graph reachability determines whether all rooms can be entered.',
+`bool canVisitAllRooms(vector<vector<int>>&rooms){vector<char>v(rooms.size());stack<int>s;s.push(0);v[0]=1;int count=0;while(!s.empty()){int u=s.top();s.pop();count++;for(int x:rooms[u])if(!v[x])v[x]=1,s.push(x);}return count==(int)rooms.size();}`,'https://leetcode.com/problems/keys-and-rooms/',{statement:'Starting in room 0, determine whether keys allow you to visit every room.',example:{input:'[[1],[2],[3],[]]',output:'true'},steps:['Treat rooms as vertices and keys as directed edges.','Traverse from room 0 while marking rooms when scheduled.','Compare the visited count with the number of rooms.'],time:'O(V+E)',space:'O(V)'}),
+  gp('all-paths-source-target','All Paths From Source to Target','medium','DFS backtracking in a DAG','DFS explores each path prefix and appends a copy when the target is reached.',
+`vector<vector<int>> allPathsSourceTarget(vector<vector<int>>&g){vector<vector<int>>ans;vector<int>path{0};function<void(int)>dfs=[&](int u){if(u==(int)g.size()-1){ans.push_back(path);return;}for(int v:g[u]){path.push_back(v);dfs(v);path.pop_back();}};dfs(0);return ans;}`,'https://leetcode.com/problems/all-paths-from-source-to-target/',{statement:'List every directed path from vertex 0 to vertex n-1 in a DAG.',example:{input:'[[1,2],[3],[3],[]]',output:'[[0,1,3],[0,2,3]]'},steps:['Start a path with vertex 0.','For each outgoing edge, append the neighbor and recurse.','When target is reached, save the current path; backtrack afterward.'],time:'O(P·L)',space:'O(L) auxiliary, excluding output'}),
+  gp('closed-islands','Number of Closed Islands','medium','Grid DFS','A land component is closed exactly when none of its cells touches the grid boundary.',
+`int closedIsland(vector<vector<int>>&g){int m=g.size(),n=g[0].size();function<bool(int,int)>dfs=[&](int r,int c){if(r<0||r>=m||c<0||c>=n)return false;if(g[r][c])return true;g[r][c]=1;bool ok=true;ok=dfs(r+1,c)&&ok;ok=dfs(r-1,c)&&ok;ok=dfs(r,c+1)&&ok;ok=dfs(r,c-1)&&ok;return ok;};int ans=0;for(int r=0;r<m;r++)for(int c=0;c<n;c++)if(!g[r][c]&&dfs(r,c))ans++;return ans;}`,'https://leetcode.com/problems/number-of-closed-islands/',{statement:'Count connected components of zero-valued land that do not touch any grid boundary.',example:{input:'[[1,1,1],[1,0,1],[1,1,1]]',output:'1'},steps:['DFS each unseen land cell, marking the entire component.','Propagate whether any explored cell or neighbor reaches outside the grid.','Count a component only if every branch remains inside.'],time:'O(RC)',space:'O(RC)'}),
+  gp('shortest-path-binary-matrix','Shortest Path in Binary Matrix','medium','BFS on 8 directions','In an unweighted grid, BFS visits cells in increasing path length and finds the shortest valid route.',
+`int shortestPathBinaryMatrix(vector<vector<int>>&g){int n=g.size();if(!n||g[0][0]||g[n-1][n-1])return -1;queue<pair<int,int>>q;q.push({0,0});g[0][0]=1;int dr[]={-1,-1,-1,0,0,1,1,1},dc[]={-1,0,1,-1,1,-1,0,1},len=1;while(!q.empty()){int z=q.size();while(z--){auto[r,c]=q.front();q.pop();if(r==n-1&&c==n-1)return len;for(int d=0;d<8;d++){int x=r+dr[d],y=c+dc[d];if(x>=0&&x<n&&y>=0&&y<n&&!g[x][y])g[x][y]=1,q.push({x,y});}}len++;}return -1;}`,'https://leetcode.com/problems/shortest-path-in-binary-matrix/',{statement:'Find the shortest 8-directional path of open cells from the top-left to bottom-right of a square binary grid; return -1 if impossible.',example:{input:'[[0,1],[1,0]]',output:'2'},steps:['Reject blocked start or end.','Run level-order BFS over all eight neighboring cells.','Return the level when the destination is dequeued.'],time:'O(N²)',space:'O(N²)'}),
+];
+
+graphChecklistTopics.push(
+  gp('minimum-height-trees','Minimum Height Trees','medium','Topological leaf trimming','Repeatedly remove current leaves; the one or two final vertices are the center(s) of every minimum-height tree.',
+`vector<int> findMinHeightTrees(int n,vector<vector<int>>&edges){if(n==1)return{0};vector<vector<int>>g(n);vector<int>d(n);for(auto&e:edges){g[e[0]].push_back(e[1]);g[e[1]].push_back(e[0]);d[e[0]]++;d[e[1]]++;}queue<int>q;for(int i=0;i<n;i++)if(d[i]==1)q.push(i);int left=n;while(left>2){int z=q.size();left-=z;while(z--){int u=q.front();q.pop();for(int v:g[u])if(--d[v]==1)q.push(v);}}vector<int>a;while(!q.empty())a.push_back(q.front()),q.pop();return a;}`,'https://leetcode.com/problems/minimum-height-trees/',{statement:'Return the root labels that produce minimum possible tree height for an undirected tree.',example:{input:'n=4, edges=[[1,0],[1,2],[1,3]]',output:'[1]'},steps:['Queue all degree-one leaves.','Remove one complete layer of leaves and decrement neighbors’ degrees.','Stop with at most two vertices; those are the tree centers.'],time:'O(V+E)',space:'O(V+E)'}),
+  gp('eventual-safe-states','Find Eventual Safe States','medium','Reverse graph and topological sort','A node is safe if all paths eventually end; reverse edges so terminal nodes propagate safety to their predecessors.',
+`vector<int> eventualSafeNodes(vector<vector<int>>&g){int n=g.size();vector<vector<int>>r(n);vector<int>out(n);for(int u=0;u<n;u++)for(int v:g[u])r[v].push_back(u),out[u]++;queue<int>q;for(int i=0;i<n;i++)if(!out[i])q.push(i);vector<int>a;while(!q.empty()){int u=q.front();q.pop();a.push_back(u);for(int p:r[u])if(--out[p]==0)q.push(p);}sort(a.begin(),a.end());return a;}`,'https://leetcode.com/problems/find-eventual-safe-states/',{statement:'Return all vertices from which every possible path terminates at a terminal node rather than entering a cycle.',example:{input:'[[1,2],[2,3],[5],[0],[5],[],[]]',output:'[2,4,5,6]'},steps:['Reverse every directed edge and compute each node’s original outdegree.','Queue terminal nodes and process them in reverse topological order.','A predecessor becomes safe when all of its outgoing edges lead to safe nodes.'],time:'O(V+E)',space:'O(V+E)'}),
+  gp('parallel-courses','Parallel Courses','medium','Topological BFS by semesters','Process all current zero-indegree courses as one semester; an incomplete traversal means a prerequisite cycle.',
+`int minimumSemesters(int n,vector<vector<int>>&relations){vector<vector<int>>g(n+1);vector<int>d(n+1);for(auto&e:relations)g[e[0]].push_back(e[1]),d[e[1]]++;queue<int>q;for(int i=1;i<=n;i++)if(!d[i])q.push(i);int done=0,terms=0;while(!q.empty()){int z=q.size();terms++;while(z--){int u=q.front();q.pop();done++;for(int v:g[u])if(--d[v]==0)q.push(v);}}return done==n?terms:-1;}`,'https://leetcode.com/problems/parallel-courses/',{statement:'Given course prerequisites, return the minimum semesters needed when any number of currently available courses can be taken in parallel, or -1 if impossible.',example:{input:'n=3, relations=[[1,3],[2,3]]',output:'2'},steps:['Build prerequisite edges and indegrees.','Process one BFS layer as a semester.','Return number of layers if all courses are completed; otherwise -1.'],time:'O(V+E)',space:'O(V+E)'}),
+  gp('path-with-maximum-probability','Path with Maximum Probability','medium','Dijkstra with maximum-product priority','The best probability to a node is the maximum product of an incoming path and edge probability; a max-heap explores the best candidate first.',
+`double maxProbability(int n,vector<vector<int>>&edges,vector<double>&succProb,int start,int end){vector<vector<pair<int,double>>>g(n);for(int i=0;i<edges.size();i++){int u=edges[i][0],v=edges[i][1];g[u].push_back({v,succProb[i]});g[v].push_back({u,succProb[i]});}vector<double>best(n);priority_queue<pair<double,int>>q;best[start]=1;q.push({1,start});while(!q.empty()){auto[p,u]=q.top();q.pop();if(p<best[u])continue;if(u==end)return p;for(auto[v,w]:g[u])if(p*w>best[v])best[v]=p*w,q.push({best[v],v});}return 0;}`,'https://leetcode.com/problems/path-with-maximum-probability/',{statement:'Find the path between start and end with the greatest product of edge success probabilities.',example:{input:'edges=[[0,1],[1,2],[0,2]], probabilities=[0.5,0.5,0.2]',output:'0.25'},steps:['Build an undirected weighted adjacency list.','Initialize source probability to 1 and use a max-priority queue.','Relax a neighbor when current probability times edge probability improves its best value.'],time:'O((V+E) log V)',space:'O(V+E)'}),
+  gp('swim-in-rising-water','Swim in Rising Water','hard','Dijkstra minimax path','For each path, its required water level is its maximum cell elevation; minimize that maximum using a Dijkstra-style relaxation.',
+`int swimInWater(vector<vector<int>>&g){int n=g.size();vector<vector<int>>d(n,vector<int>(n,INT_MAX));priority_queue<tuple<int,int,int>,vector<tuple<int,int,int>>,greater<>>q;d[0][0]=g[0][0];q.push({d[0][0],0,0});int dr[]={1,-1,0,0},dc[]={0,0,1,-1};while(!q.empty()){auto[t,r,c]=q.top();q.pop();if(t!=d[r][c])continue;if(r==n-1&&c==n-1)return t;for(int k=0;k<4;k++){int x=r+dr[k],y=c+dc[k];if(x>=0&&x<n&&y>=0&&y<n){int nt=max(t,g[x][y]);if(nt<d[x][y])d[x][y]=nt,q.push({nt,x,y});}}}return -1;}`,'https://leetcode.com/problems/swim-in-rising-water/',{statement:'Find the minimum water level that allows travel from the top-left to bottom-right, where a cell is traversable when its elevation is at most that level.',example:{input:'[[0,2],[1,3]]',output:'3'},steps:['Set each cell’s cost to the minimum possible maximum elevation along a path to it.','Use a min-heap and relax neighbor cost as max(current cost, neighbor elevation).','Return the cost when the destination is finalized.'],time:'O(N² log N)',space:'O(N²)'}),
+  gp('find-city-threshold','Find the City With the Smallest Number of Neighbors at a Threshold Distance','medium','Floyd-Warshall','All-pairs shortest paths allow each city’s reachable-neighbor count to be computed directly.',
+`int findTheCity(int n,vector<vector<int>>&edges,int threshold){vector<vector<int>>d(n,vector<int>(n,1e9));for(int i=0;i<n;i++)d[i][i]=0;for(auto&e:edges)d[e[0]][e[1]]=d[e[1]][e[0]]=e[2];for(int k=0;k<n;k++)for(int i=0;i<n;i++)for(int j=0;j<n;j++)d[i][j]=min(d[i][j],d[i][k]+d[k][j]);int ans=-1,best=INT_MAX;for(int i=0;i<n;i++){int c=0;for(int j=0;j<n;j++)if(i!=j&&d[i][j]<=threshold)c++;if(c<=best)best=c,ans=i;}return ans;}`,'https://leetcode.com/problems/find-the-city-with-the-smallest-number-of-neighbors-at-a-threshold-distance/',{statement:'Among cities, choose the one with the fewest other cities reachable within the distance threshold; break ties by largest index.',example:{input:'n=4, edges=[[0,1,3],[1,2,1],[2,3,1]], threshold=4',output:'3'},steps:['Initialize an all-pairs distance matrix from weighted edges.','Run Floyd-Warshall through every intermediate vertex.','Count threshold-reachable cities and update on ties toward larger index.'],time:'O(V³)',space:'O(V²)'}),
+  gp('minimum-cost-valid-path-grid','Minimum Cost to Make at Least One Valid Path in a Grid','hard','0-1 BFS','Following a cell’s arrow costs zero; changing direction costs one, so 0-1 BFS handles the two edge weights.',
+`int minCost(vector<vector<int>>&g){int m=g.size(),n=g[0].size();deque<pair<int,int>>q;vector<vector<int>>d(m,vector<int>(n,1e9));d[0][0]=0;q.push_front({0,0});int dr[]={0,0,1,-1},dc[]={1,-1,0,0};while(!q.empty()){auto[r,c]=q.front();q.pop_front();for(int k=0;k<4;k++){int x=r+dr[k],y=c+dc[k];if(x<0||x>=m||y<0||y>=n)continue;int w=(g[r][c]==k+1)?0:1;if(d[r][c]+w<d[x][y]){d[x][y]=d[r][c]+w;if(w)q.push_back({x,y});else q.push_front({x,y});}}}return d[m-1][n-1];}`,'https://leetcode.com/problems/minimum-cost-to-make-at-least-one-valid-path-in-a-grid/',{statement:'Each grid cell points in one direction. Return the minimum number of arrow changes required to create a path from top-left to bottom-right.',example:{input:'[[1,1,3],[3,2,2],[1,1,4]]',output:'0'},steps:['Model moving along the indicated arrow as a zero-cost edge and other moves as cost one.','Run 0-1 BFS, pushing zero-cost relaxations to the deque front and one-cost relaxations to the back.','Return the destination distance.'],time:'O(RC)',space:'O(RC)'}),
+  gp('shortest-path-visiting-all-nodes','Shortest Path Visiting All Nodes','hard','BFS over (node, visited-mask)','For a small graph, each state is the current vertex plus the subset already visited; multi-source BFS finds the minimum walk.',
+`int shortestPathLength(vector<vector<int>>&g){int n=g.size(),all=(1<<n)-1;queue<pair<int,int>>q;vector<vector<int>>d(n,vector<int>(1<<n,-1));for(int i=0;i<n;i++)q.push({i,1<<i}),d[i][1<<i]=0;while(!q.empty()){auto[u,m]=q.front();q.pop();if(m==all)return d[u][m];for(int v:g[u]){int nm=m|(1<<v);if(d[v][nm]<0)d[v][nm]=d[u][m]+1,q.push({v,nm});}}return 0;}`,'https://leetcode.com/problems/shortest-path-visiting-all-nodes/',{statement:'Return the shortest walk length that visits every node in a connected undirected graph; nodes and edges may be revisited.',example:{input:'[[1,2,3],[0],[0],[0]]',output:'4'},steps:['Start BFS from each node with a mask containing only that node.','Visit states (node, mask), adding the neighbor bit on each edge.','The first state whose mask contains every node is optimal.'],time:'O(2^V(V+E))',space:'O(2^V V)'}),
+);
+
+const graphProblemIds = new Set([
+  'find-if-path-exists','number-of-provinces','number-of-islands','max-area-island','flood-fill','clone-graph','rotten-oranges','walls-and-gates','surrounded-regions','pacific-atlantic-water-flow','keys-and-rooms','all-paths-source-target','closed-islands','shortest-path-binary-matrix','01-matrix',
+  'course-schedule','course-schedule-2','minimum-height-trees','eventual-safe-states','alien-dictionary','parallel-courses','sort-items-by-groups',
+  'network-delay-time','cheapest-flights-k-stops','path-with-min-effort','path-with-maximum-probability','swim-in-rising-water','find-city-threshold','minimum-cost-valid-path-grid','shortest-path-visiting-all-nodes',
+  'redundant-connection','accounts-merge','network-connected','most-stones-removed','equations-possible','smallest-string-swaps','regions-cut-by-slashes','minimize-malware-spread',
+  'min-cost-connect-points','connecting-cities-min-cost','water-distribution-village',
+  'critical-connections','minimum-days-disconnect-island','longest-cycle',
+]);
+
+graphsSection.subsections![1].topics.push(...graphChecklistTopics, ...[
+  gp('sort-items-by-groups','Sort Items by Groups Respecting Dependencies','hard','Two-level topological sort','Topologically sort the group graph and each group’s item graph separately, then concatenate group orders.',
+`vector<int> sortItems(int n,int m,vector<int>&group,vector<vector<int>>&before){for(int&i:group)if(i==-1)i=m++;vector<vector<int>>ig(n),gg(m);vector<int>id(n),gd(m);for(int v=0;v<n;v++)for(int u:before[v]){ig[u].push_back(v);id[v]++;if(group[u]!=group[v])gg[group[u]].push_back(group[v]),gd[group[v]]++;}auto topo=[](auto&g,auto d){queue<int>q;for(int i=0;i<d.size();i++)if(!d[i])q.push(i);vector<int>r;while(!q.empty()){int u=q.front();q.pop();r.push_back(u);for(int v:g[u])if(--d[v]==0)q.push(v);}return r.size()==g.size()?r:vector<int>{};};auto go=topo(gg,gd);auto io=topo(ig,id);if(go.size()!=m||io.size()!=n)return{};vector<vector<int>>bucket(m);for(int x:io)bucket[group[x]].push_back(x);vector<int>ans;for(int x:go)for(int y:bucket[x])ans.push_back(y);return ans;}`,'https://leetcode.com/problems/sort-items-by-groups-respecting-dependencies/'),
+  gp('redundant-connection','Redundant Connection','medium','Disjoint Set Union','The first edge whose endpoints already share a component closes a cycle and is redundant.',
+`vector<int> findRedundantConnection(vector<vector<int>>&e){int n=e.size();vector<int>p(n+1);iota(p.begin(),p.end(),0);function<int(int)>f=[&](int x){return p[x]==x?x:p[x]=f(p[x]);};for(auto&a:e){int x=f(a[0]),y=f(a[1]);if(x==y)return a;p[x]=y;}return{};}`,'https://leetcode.com/problems/redundant-connection/'),
+  gp('network-connected','Number of Operations to Make Network Connected','medium','DSU + component count','A connected network needs n-1 cables; spare cables can connect the existing components.',
+`int makeConnected(int n,vector<vector<int>>&c){if(c.size()<n-1)return-1;vector<int>p(n);iota(p.begin(),p.end(),0);function<int(int)>f=[&](int x){return p[x]==x?x:p[x]=f(p[x]);};int components=n;for(auto&e:c){int a=f(e[0]),b=f(e[1]);if(a!=b)p[a]=b,components--;}return components-1;}`,'https://leetcode.com/problems/number-of-operations-to-make-network-connected/'),
+  gp('most-stones-removed','Most Stones Removed with Same Row or Column','medium','Connected components / DSU','Within each row-column connected component, all but one stone can be removed.',
+`int removeStones(vector<vector<int>>&s){int n=s.size();vector<int>p(n);iota(p.begin(),p.end(),0);function<int(int)>f=[&](int x){return p[x]==x?x:p[x]=f(p[x]);};for(int i=0;i<n;i++)for(int j=0;j<i;j++)if(s[i][0]==s[j][0]||s[i][1]==s[j][1])p[f(i)]=f(j);unordered_set<int>roots;for(int i=0;i<n;i++)roots.insert(f(i));return n-roots.size();}`,'https://leetcode.com/problems/most-stones-removed-with-same-row-or-column/'),
+  gp('equations-possible','Satisfiability of Equality Equations','medium','Disjoint Set Union','Apply all equalities first; then every inequality must connect distinct representatives.',
+`bool equationsPossible(vector<string>&e){vector<int>p(26);iota(p.begin(),p.end(),0);function<int(int)>f=[&](int x){return p[x]==x?x:p[x]=f(p[x]);};for(auto&s:e)if(s[1]=='=')p[f(s[0]-'a')]=f(s[3]-'a');for(auto&s:e)if(s[1]=='!'&&f(s[0]-'a')==f(s[3]-'a'))return false;return true;}`,'https://leetcode.com/problems/satisfiability-of-equality-equations/'),
+  gp('smallest-string-swaps','Smallest String With Swaps','medium','Connected components + sorting','Indices in a connected component can be permuted arbitrarily; sort its characters and assign them in index order.',
+`string smallestStringWithSwaps(string s,vector<vector<int>>&pairs){int n=s.size();vector<int>p(n);iota(p.begin(),p.end(),0);function<int(int)>f=[&](int x){return p[x]==x?x:p[x]=f(p[x]);};for(auto&e:pairs)p[f(e[0])]=f(e[1]);unordered_map<int,vector<int>>g;for(int i=0;i<n;i++)g[f(i)].push_back(i);for(auto&[r,v]:g){string t;for(int i:v)t+=s[i];sort(t.begin(),t.end());sort(v.begin(),v.end());for(int i=0;i<v.size();i++)s[v[i]]=t[i];}return s;}`,'https://leetcode.com/problems/smallest-string-with-swaps/'),
+  gp('regions-cut-by-slashes','Regions Cut By Slashes','medium','Grid expansion + DSU','Expand each cell into a 3-by-3 bitmap; slash pixels divide open areas, whose connected components are regions.',
+`int regionsBySlashes(vector<string>&grid){int n=grid.size(),N=3*n;vector<vector<int>>a(N,vector<int>(N));for(int r=0;r<n;r++)for(int c=0;c<n;c++){if(grid[r][c]=='/')for(int k=0;k<3;k++)a[3*r+k][3*c+2-k]=1;if(grid[r][c]=='\\\\')for(int k=0;k<3;k++)a[3*r+k][3*c+k]=1;}int ans=0;function<void(int,int)>dfs=[&](int r,int c){if(r<0||r>=N||c<0||c>=N||a[r][c])return;a[r][c]=1;dfs(r+1,c);dfs(r-1,c);dfs(r,c+1);dfs(r,c-1);};for(int r=0;r<N;r++)for(int c=0;c<N;c++)if(!a[r][c])ans++,dfs(r,c);return ans;}`,'https://leetcode.com/problems/regions-cut-by-slashes/'),
+  gp('min-cost-connect-points','Min Cost to Connect All Points','medium','Prim minimum spanning tree','Prim’s algorithm grows an MST using Manhattan distances between all pairs of points.',
+`int minCostConnectPoints(vector<vector<int>>&p){int n=p.size(),ans=0;vector<int>d(n,INT_MAX);vector<char>used(n);d[0]=0;for(int z=0;z<n;z++){int u=-1;for(int i=0;i<n;i++)if(!used[i]&&(u<0||d[i]<d[u]))u=i;used[u]=1;ans+=d[u];for(int v=0;v<n;v++)if(!used[v])d[v]=min(d[v],abs(p[u][0]-p[v][0])+abs(p[u][1]-p[v][1]));}return ans;}`,'https://leetcode.com/problems/min-cost-to-connect-all-points/'),
+  gp('water-distribution-village','Optimize Water Distribution in a Village','hard','MST with virtual source','Treat wells as edges from a virtual source to each house; an MST chooses the cheapest connected water plan.',
+`int minCostToSupplyWater(int n,vector<int>&wells,vector<vector<int>>&pipes){vector<array<int,3>>e;for(int i=1;i<=n;i++)e.push_back({wells[i-1],0,i});for(auto&x:pipes)e.push_back({x[2],x[0],x[1]});sort(e.begin(),e.end());vector<int>p(n+1);iota(p.begin(),p.end(),0);function<int(int)>f=[&](int x){return p[x]==x?x:p[x]=f(p[x]);};int ans=0;for(auto[c,u,v]:e){int a=f(u),b=f(v);if(a!=b)ans+=c,p[a]=b;}return ans;}`,'https://leetcode.com/problems/optimize-water-distribution-in-a-village/'),
+  gp('minimize-malware-spread','Minimize Malware Spread','hard','DSU + infected counts by component','Removing a uniquely infected component saves its full size; if no such component exists, remove the smallest-index infected node.',
+`int minMalwareSpread(vector<vector<int>>&g,vector<int>&initial){int n=g.size();vector<int>p(n),sz(n,1);iota(p.begin(),p.end(),0);function<int(int)>f=[&](int x){return p[x]==x?x:p[x]=f(p[x]);};for(int i=0;i<n;i++)for(int j=i+1;j<n;j++)if(g[i][j]){int a=f(i),b=f(j);if(a!=b)p[a]=b,sz[b]+=sz[a];}vector<int>cnt(n);for(int x:initial)cnt[f(x)]++;sort(initial.begin(),initial.end());int ans=initial[0],saved=-1;for(int x:initial)if(cnt[f(x)]==1&&sz[f(x)]>saved)saved=sz[f(x)],ans=x;return ans;}`,'https://leetcode.com/problems/minimize-malware-spread/',{statement:'Remove one initially infected node before malware spreads through an undirected graph; choose the removal minimizing the final infected count, breaking ties by smallest index.',example:{input:'graph=[[1,1,0],[1,1,0],[0,0,1]], initial=[0,1]',output:'0'},steps:['Union all connected vertices.','Count initial infections and component size for each DSU root.','Choose the smallest index whose component has exactly one infection and largest size saved; otherwise choose the smallest initial node.'],time:'O(V² α(V))',space:'O(V)'}),
+  gp('critical-connections','Critical Connections in a Network','hard','Tarjan low-link DFS','An edge is a bridge when a child subtree has no back edge reaching the parent or an ancestor.',
+`vector<vector<int>> criticalConnections(int n,vector<vector<int>>&connections){vector<vector<int>>g(n);for(auto&e:connections)g[e[0]].push_back(e[1]),g[e[1]].push_back(e[0]);vector<int>tin(n,-1),low(n);vector<vector<int>>ans;int timer=0;function<void(int,int)>dfs=[&](int u,int p){tin[u]=low[u]=timer++;for(int v:g[u])if(v!=p){if(tin[v]>=0)low[u]=min(low[u],tin[v]);else{dfs(v,u);low[u]=min(low[u],low[v]);if(low[v]>tin[u])ans.push_back({u,v});}}};dfs(0,-1);return ans;}`,'https://leetcode.com/problems/critical-connections-in-a-network/'),
+  gp('minimum-days-disconnect-island','Minimum Number of Days to Disconnect Island','hard','Articulation point / bounded brute force','Removing any one cell that disconnects the island solves this; otherwise at most two removals suffice for a nonempty grid.',
+`int minDays(vector<vector<int>>&g){int m=g.size(),n=g[0].size();auto count=[&](){vector<vector<int>>v(m,vector<int>(n));int c=0;function<void(int,int)>d=[&](int r,int x){if(r<0||r>=m||x<0||x>=n||!g[r][x]||v[r][x])return;v[r][x]=1;d(r+1,x);d(r-1,x);d(r,x+1);d(r,x-1);};for(int r=0;r<m;r++)for(int x=0;x<n;x++)if(g[r][x]&&!v[r][x])c++,d(r,x);return c;};if(count()!=1)return 0;for(int r=0;r<m;r++)for(int c=0;c<n;c++)if(g[r][c]){g[r][c]=0;if(count()!=1)return 1;g[r][c]=1;}return 2;}`,'https://leetcode.com/problems/minimum-number-of-days-to-disconnect-island/'),
+  gp('longest-cycle','Longest Cycle in a Graph','hard','DFS timestamping','For each functional-graph walk, record the step at which each node is first seen; revisiting a node in this walk reveals a cycle length.',
+`int longestCycle(vector<int>&e){int n=e.size(),ans=-1,stamp=0;vector<int>seen(n);for(int s=0;s<n;s++)if(!seen[s]){++stamp;int u=s;while(u!=-1&&!seen[u])seen[u]=stamp,u=e[u];if(u!=-1&&seen[u]==stamp){int len=1;for(int v=e[u];v!=u;v=e[v])len++;ans=max(ans,len);}}return ans;}`,'https://leetcode.com/problems/longest-cycle-in-a-graph/'),
+]);
+
+graphsSection.subsections!.forEach((subsection) => {
+  subsection.topics = subsection.topics.filter((topic) => topic.type !== 'problem' || graphProblemIds.has(topic.id));
+});
+
+const retainedGraphDetails: Record<string, ProblemDetails> = {
+  'number-of-provinces': { statement: 'Count connected components in an undirected city-connectivity matrix.', example: { input: '[[1,1,0],[1,1,0],[0,0,1]]', output: '2' }, steps: ['Start a traversal at each unvisited city.', 'Mark every directly or indirectly connected city.', 'Count how many traversals were started.'], time: 'O(n²)', space: 'O(n)' },
+  'number-of-islands': { statement: 'Count four-directionally connected groups of land cells in a grid.', example: { input: '[[1,1,0],[0,1,0],[1,0,1]]', output: '3' }, steps: ['Scan every cell.', 'DFS/BFS from each unseen land cell and mark the component.', 'Count each component once.'], time: 'O(RC)', space: 'O(RC)' },
+  'flood-fill': { statement: 'Replace the starting pixel and every four-directionally connected pixel of its original color with a new color.', example: { input: 'image=[[1,1,1],[1,1,0]], start=(0,0), color=2', output: '[[2,2,2],[2,2,0]]' }, steps: ['Save the original starting color.', 'Traverse only cells with that original color, recoloring as they are visited.', 'Return the modified image; skip traversal if old and new colors match.'], time: 'O(RC)', space: 'O(RC)' },
+  '01-matrix': { statement: 'For every cell in a binary matrix, return the distance to its nearest zero.', example: { input: '[[0,0,0],[0,1,0],[1,1,1]]', output: '[[0,0,0],[0,1,0],[1,2,1]]' }, steps: ['Enqueue all zero cells as distance-zero sources.', 'Run multi-source BFS over four-directional neighbors.', 'The first assigned distance is the shortest distance.'], time: 'O(RC)', space: 'O(RC)' },
+  'rotten-oranges': { statement: 'Compute minutes until no fresh orange remains when rotten oranges infect adjacent fresh oranges each minute, or return -1 if impossible.', example: { input: '[[2,1,1],[1,1,0],[0,1,1]]', output: '4' }, steps: ['Queue all initially rotten oranges and count fresh ones.', 'Process BFS one level per minute, converting adjacent fresh oranges.', 'Return elapsed levels if fresh count becomes zero; otherwise -1.'], time: 'O(RC)', space: 'O(RC)' },
+  'course-schedule': { statement: 'Given prerequisite pairs, determine whether all courses can be completed.', example: { input: 'numCourses=2, prerequisites=[[1,0]]', output: 'true' }, steps: ['Create prerequisite-to-course edges and indegrees.', 'Run Kahn’s topological traversal from all zero-indegree courses.', 'The schedule is possible exactly when all courses were removed.'], time: 'O(V+E)', space: 'O(V+E)' },
+  'course-schedule-2': { statement: 'Return any valid order to complete every course given prerequisite pairs, or an empty list if a cycle exists.', example: { input: 'numCourses=2, prerequisites=[[1,0]]', output: '[0,1]' }, steps: ['Build the directed prerequisite graph and indegrees.', 'Append zero-indegree courses to a queue and release dependents.', 'Return the order only if it contains every course.'], time: 'O(V+E)', space: 'O(V+E)' },
+  'alien-dictionary': { statement: 'Infer a valid character order from a lexicographically sorted list of words in an unknown alphabet.', example: { input: '["wrt","wrf","er","ett","rftt"]', output: '"wertf"' }, steps: ['Compare adjacent words and add an edge at their first differing character.', 'Reject a longer word appearing before its strict prefix.', 'Topologically sort all observed characters and reject cycles.'], time: 'O(total characters + alphabet edges)', space: 'O(alphabet + edges)' },
+  'path-with-min-effort': { statement: 'Find a path from the top-left to bottom-right minimizing the largest adjacent height difference along the path.', example: { input: '[[1,2,2],[3,8,2],[5,3,5]]', output: '2' }, steps: ['Use a min-heap ordered by the best known effort to a cell.', 'Relax a neighbor with max(current effort, height difference).', 'Return when the destination is removed with its finalized minimum effort.'], time: 'O(RC log(RC))', space: 'O(RC)' },
+  'cheapest-flights-k-stops': { statement: 'Find the cheapest source-to-destination flight route using at most k intermediate stops, or return -1.', example: { input: 'n=3, flights=[[0,1,100],[1,2,100],[0,2,500]], src=0, dst=2, k=1', output: '200' }, steps: ['Initialize source cost to zero.', 'Perform k+1 rounds of edge relaxation using a copied previous-round distance array.', 'Return the destination cost or -1 if unreachable.'], time: 'O((k+1)E)', space: 'O(V)' },
+  'network-delay-time': { statement: 'Find how long a signal from source k takes to reach every node in a directed weighted graph, or return -1 if some node is unreachable.', example: { input: 'times=[[2,1,1],[2,3,1],[3,4,1]], n=4, k=2', output: '2' }, steps: ['Build directed weighted adjacency lists.', 'Run Dijkstra from k, ignoring stale heap entries.', 'Return the maximum shortest distance if all vertices were reached.'], time: 'O((V+E) log V)', space: 'O(V+E)' },
+  'accounts-merge': { statement: 'Merge account records that share an email address and return each owner with sorted unique emails.', example: { input: '[["A","a@x","b@x"],["A","b@x","c@x"]]', output: '[["A","a@x","b@x","c@x"]]' }, steps: ['Map every email to a disjoint-set representative and union emails within an account.', 'Group emails by final representative.', 'Sort each group and prepend its account name.'], time: 'O(N α(N) + E log E)', space: 'O(N)' },
+  'connecting-cities-min-cost': { statement: 'Connect all cities using the minimum total cost from available undirected links, or report impossible.', example: { input: 'n=3, connections=[[1,2,5],[1,3,6],[2,3,1]]', output: '6' }, steps: ['Sort candidate links by cost.', 'Add an edge only when it joins two DSU components.', 'Return the total once n-1 edges are selected, or -1 if disconnected.'], time: 'O(E log E)', space: 'O(V)' },
+  'sort-items-by-groups': { statement: 'Order items so prerequisites come first and items from each group are contiguous; return an empty list if constraints contain a cycle.', example: { input: 'n=3, groups=[0,0,1], beforeItems=[[],[0],[1]]', output: 'A valid grouped topological order' }, steps: ['Assign a unique group to each ungrouped item.', 'Build and topologically sort item and inter-group dependency graphs.', 'Emit each group’s items in item-topological order.'], time: 'O(V+E)', space: 'O(V+E)' },
+  'redundant-connection': { statement: 'Return the edge that can be removed from a tree plus one extra edge to restore a tree.', example: { input: '[[1,2],[1,3],[2,3]]', output: '[2,3]' }, steps: ['Initialize each vertex as its own component.', 'Process edges in input order and union distinct components.', 'The first edge joining vertices already connected is redundant.'], time: 'O(E α(V))', space: 'O(V)' },
+  'network-connected': { statement: 'Find the minimum cable moves needed to connect n computers, where a cable can be repositioned; return -1 if there are too few cables.', example: { input: 'n=4, connections=[[0,1],[0,2],[1,2]]', output: '-1' }, steps: ['If fewer than n-1 cables exist, return -1.', 'Union cable endpoints and count components.', 'Return component count minus one.'], time: 'O((V+E) α(V))', space: 'O(V)' },
+  'most-stones-removed': { statement: 'Remove the maximum number of stones such that each removed stone shares its row or column with a remaining stone.', example: { input: '[[0,0],[0,1],[1,0],[1,2],[2,1],[2,2]]', output: '5' }, steps: ['Connect stones that share a row or column.', 'Count connected components.', 'One stone must remain per component, so return stones minus components.'], time: 'O(n² α(n))', space: 'O(n)' },
+  'equations-possible': { statement: 'Determine whether a collection of equalities and inequalities between lowercase variables can all hold simultaneously.', example: { input: '["a==b","b!=a"]', output: 'false' }, steps: ['Union variables from every equality.', 'Check each inequality after all unions.', 'An inequality inside one component makes the system impossible.'], time: 'O(n α(26))', space: 'O(26)' },
+  'smallest-string-swaps': { statement: 'Apply any number of swaps at given index pairs and return the lexicographically smallest reachable string.', example: { input: 's="dcab", pairs=[[0,3],[1,2]]', output: '"bacd"' }, steps: ['Union indices connected by allowed swaps.', 'Collect indices and characters in each component.', 'Sort both and assign the smallest characters to the smallest indices.'], time: 'O((n+p) α(n) + n log n)', space: 'O(n)' },
+  'regions-cut-by-slashes': { statement: 'Count regions formed by slash characters in an n×n grid.', example: { input: '[" /","/ "]', output: '2' }, steps: ['Expand every cell to 3×3 so a slash becomes a wall of pixels.', 'Flood-fill every unblocked pixel component.', 'Count the components.'], time: 'O(n²)', space: 'O(n²)' },
+  'min-cost-connect-points': { statement: 'Connect all points with minimum total Manhattan-distance edges.', example: { input: '[[0,0],[2,2],[3,10],[5,2],[7,0]]', output: '20' }, steps: ['Start Prim’s MST from any point.', 'Repeatedly add the unvisited point with the cheapest edge to the current tree.', 'Update each remaining point’s best connection distance.'], time: 'O(n²)', space: 'O(n)' },
+  'water-distribution-village': { statement: 'Supply water to every house at minimum cost using a well or a pipe between houses.', example: { input: 'n=3, wells=[1,2,2], pipes=[[1,2,1],[2,3,1]]', output: '3' }, steps: ['Add a virtual source with a well-cost edge to each house.', 'Treat pipes as ordinary graph edges and sort all edges by cost.', 'Run Kruskal’s algorithm to connect every house to the virtual source.'], time: 'O((n+p) log(n+p))', space: 'O(n+p)' },
+  'critical-connections': { statement: 'Find every edge whose removal increases the number of connected components in a connected undirected network.', example: { input: 'n=4, connections=[[0,1],[1,2],[2,0],[1,3]]', output: '[[1,3]]' }, steps: ['DFS while recording discovery times and low-link values.', 'For a DFS tree edge u-v, propagate low[v] to low[u].', 'The edge is a bridge when low[v] is greater than discovery time of u.'], time: 'O(V+E)', space: 'O(V+E)' },
+  'minimum-days-disconnect-island': { statement: 'Return the minimum land cells to change to water so the grid has zero or multiple islands.', example: { input: '[[1,1]]', output: '2' }, steps: ['Count current islands; if the count is not one, return zero.', 'Try removing each land cell and count components again.', 'Return one if any removal disconnects the island; otherwise the theorem guarantees two.'], time: 'O((RC)²)', space: 'O(RC)' },
+  'longest-cycle': { statement: 'In a directed graph where each node has at most one outgoing edge, return the length of its longest cycle or -1.', example: { input: '[3,3,4,2,3]', output: '3' }, steps: ['Walk from each unvisited node and assign a unique traversal stamp.', 'If the walk reaches a node with the same stamp, the difference in path positions gives a cycle length.', 'Mark completed nodes globally so they are not processed again.'], time: 'O(V)', space: 'O(V)' },
+};
+
+graphsSection.subsections!.forEach((subsection) => subsection.topics.forEach((topic) => {
+  const details = retainedGraphDetails[topic.id];
+  if (!details || topic.type !== 'problem') return;
+  topic.problemStatement = details.statement;
+  topic.examples = [details.example];
+  topic.approaches = topic.approaches?.map((approach) => ({ ...approach, steps: details.steps, complexity: { time: details.time, space: details.space } }));
+  topic.solutionExplanation = details.steps.join(' ');
+}));
+
+graphsSection.subsections![0].topics.push({
+  id: 'shortest-paths-and-connectivity-theory',
+  slug: 'shortest-paths-and-connectivity-theory',
+  title: 'Shortest-Path and Connectivity Algorithm Guide',
+  type: 'lesson',
+  difficulty: 'medium',
+  introduction: 'Choose a graph algorithm by its edge weights, graph direction, and whether one or all source pairs need answers.',
+  theory: `**Algorithm selection:**\n\n| Situation | Tool | Main idea | Typical cost |\n| --- | --- | --- | --- |\n| Unweighted edges | BFS | Explore increasing edge-count layers | O(V+E) |\n| Weights are only 0 or 1 | 0–1 BFS | Put zero-cost relaxations at deque front | O(V+E) |\n| Nonnegative weights | Dijkstra | Finalize the smallest tentative distance | O((V+E) log V) |\n| Negative edges from one source | Bellman–Ford | Relax every edge V−1 times and test once more | O(VE) |\n| Every vertex pair, small V | Floyd–Warshall | Allow each vertex as an intermediate | O(V³) |\n| Directed graph components | Kosaraju / Tarjan | Finish-time order or low-link discovery times | O(V+E) |\n\nA shortest-path method must match the weight assumptions. Dijkstra is not correct with negative edges. Bellman–Ford detects reachable negative cycles. In an undirected graph, DSU can detect cycles and maintain components; in a DAG, topological order enables linear-time shortest-path relaxation.`,
+  codeExamples: [{
+    title: 'Kosaraju: count strongly connected components',
+    language: 'cpp',
+    code: `int kosaraju(int n, vector<vector<int>>& graph) {
+    vector<char> seen(n);
+    vector<int> order;
+    function<void(int)> first = [&](int u) {
+        seen[u] = true;
+        for (int v : graph[u]) if (!seen[v]) first(v);
+        order.push_back(u);
+    };
+    for (int u = 0; u < n; ++u) if (!seen[u]) first(u);
+
+    vector<vector<int>> reverseGraph(n);
+    for (int u = 0; u < n; ++u)
+        for (int v : graph[u]) reverseGraph[v].push_back(u);
+    fill(seen.begin(), seen.end(), false);
+    int components = 0;
+    function<void(int)> second = [&](int u) {
+        seen[u] = true;
+        for (int v : reverseGraph[u]) if (!seen[v]) second(v);
+    };
+    reverse(order.begin(), order.end());
+    for (int u : order) if (!seen[u]) { ++components; second(u); }
+    return components;
+}`,
+    explanation: 'The first DFS orders vertices by finishing time. Traversing the reversed graph in reverse finish order discovers one strongly connected component at a time.',
+  }, {
+    title: 'Bellman–Ford with reachable negative-cycle detection',
+    language: 'cpp',
+    code: `vector<long long> bellmanFord(int n, vector<tuple<int,int,int>>& edges, int source) {
+    const long long INF = (1LL << 60);
+    vector<long long> dist(n, INF);
+    dist[source] = 0;
+    for (int pass = 1; pass < n; ++pass) {
+        bool changed = false;
+        for (auto [u, v, weight] : edges) {
+            if (dist[u] != INF && dist[u] + weight < dist[v]) {
+                dist[v] = dist[u] + weight;
+                changed = true;
+            }
+        }
+        if (!changed) break;
+    }
+    for (auto [u, v, weight] : edges)
+        if (dist[u] != INF && dist[u] + weight < dist[v])
+            throw runtime_error("reachable negative cycle");
+    return dist;
+}`,
+    explanation: 'Relaxing all edges n-1 times is sufficient for shortest simple paths. A further possible relaxation proves a reachable negative cycle.',
+  }, {
+    title: 'Floyd–Warshall all-pairs shortest paths',
+    language: 'cpp',
+    code: `void floydWarshall(vector<vector<long long>>& dist) {
+    int n = dist.size();
+    const long long INF = (1LL << 60);
+    for (int mid = 0; mid < n; ++mid)
+        for (int from = 0; from < n; ++from)
+            for (int to = 0; to < n; ++to)
+                if (dist[from][mid] != INF && dist[mid][to] != INF)
+                    dist[from][to] = min(dist[from][to],
+                                         dist[from][mid] + dist[mid][to]);
+}`,
+    explanation: 'The intermediate-vertex loop is outermost so each stage considers paths whose allowed intermediate vertices come from a growing prefix.',
+  }, {
+    title: '0–1 BFS for edge weights zero or one',
+    language: 'cpp',
+    code: `vector<int> zeroOneBfs(vector<vector<pair<int,int>>>& graph, int source) {
+    const int INF = 1e9;
+    vector<int> dist(graph.size(), INF);
+    deque<int> dq;
+    dist[source] = 0;
+    dq.push_front(source);
+    while (!dq.empty()) {
+        int u = dq.front();
+        dq.pop_front();
+        for (auto [v, weight] : graph[u]) {
+            if (dist[u] + weight >= dist[v]) continue;
+            dist[v] = dist[u] + weight;
+            if (weight == 0) dq.push_front(v);
+            else dq.push_back(v);
+        }
+    }
+    return dist;
+}`,
+    explanation: 'Zero-cost improvements go to the front of the deque and unit-cost improvements go to the back, preserving increasing-distance processing without a heap.',
+  }],
+  commonMistakes: ['Applying Dijkstra to graphs with negative edge weights.', 'Forgetting to ignore stale priority-queue entries.', 'Using a parent-only visited check for directed cycles.'],
+  revisionNotes: ['BFS is shortest path when every edge has equal cost.', 'Dijkstra requires nonnegative weights.', 'Bellman–Ford handles negative edges; Floyd–Warshall solves all pairs.'],
+  keyTakeaways: ['Select shortest-path algorithms from weight constraints.', 'DSU is for connectivity; low-link algorithms identify bridges and strongly connected structure.'],
+});

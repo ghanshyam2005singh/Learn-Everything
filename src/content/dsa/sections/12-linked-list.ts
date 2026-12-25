@@ -78,107 +78,7 @@ void printList(ListNode* head) {
             'Traversal is O(N) — there is no random access.',
           ],
           revisionNotes: ['Node = data + next pointer', 'Head = first node, next of last = nullptr', 'O(1) insert at head, O(N) access by index'],
-        },
-        {
-          id: 'll-insert-head',
-          slug: 'll-insert-head',
-          title: 'Insert a Node at the Head',
-          type: 'problem',
-          difficulty: 'easy',
-          pattern: 'Linked List Manipulation',
-          conceptsRequired: ['linked list', 'pointers'],
-          approaches: [
-            {
-              name: 'Create New Node and Update Head',
-              intuition: 'Create a new node, point its next to the current head, and update head to the new node.',
-              steps: ['Create node with val.', 'newNode->next = head.', 'head = newNode.', 'Return new head.'],
-              complexity: { time: 'O(1)', space: 'O(1)' },
-              code: `ListNode* insertHead(ListNode* head, int val) {
-    ListNode* node = new ListNode(val);
-    node->next = head;
-    return node;
-}`,
-            },
-          ],
-          hints: ['Set the new node next to the old head before updating head.', 'Return the new node as the new head.', 'This is O(1) — the key advantage of linked lists over arrays for front insertion.'],
-          solution: `ListNode* insertHead(ListNode* head, int val){ListNode* n=new ListNode(val);n->next=head;return n;}`,
-        },
-        {
-          id: 'll-delete-head',
-          slug: 'll-delete-head',
-          title: 'Delete the Head Node',
-          type: 'problem',
-          difficulty: 'easy',
-          pattern: 'Linked List Manipulation',
-          conceptsRequired: ['linked list', 'pointers'],
-          approaches: [
-            {
-              name: 'Advance Head and Free',
-              intuition: 'Store the current head, advance head to head->next, delete the old head, return new head.',
-              steps: ['If head is null: return null.', 'temp = head. head = head->next. delete temp. Return head.'],
-              complexity: { time: 'O(1)', space: 'O(1)' },
-              code: `ListNode* deleteHead(ListNode* head) {
-    if (!head) return nullptr;
-    ListNode* temp = head;
-    head = head->next;
-    delete temp;
-    return head;
-}`,
-            },
-          ],
-          hints: ['Always check for empty list first.', 'Save the old head before advancing.', 'Free memory to avoid leaks (important in C++).'],
-          solution: `ListNode* deleteHead(ListNode* head){if(!head)return nullptr;auto t=head;head=head->next;delete t;return head;}`,
-        },
-        {
-          id: 'll-length',
-          slug: 'll-length',
-          title: 'Find Length of Linked List',
-          type: 'problem',
-          difficulty: 'easy',
-          pattern: 'Linear Traversal',
-          conceptsRequired: ['linked list'],
-          approaches: [
-            {
-              name: 'Count While Traversing',
-              intuition: 'Walk the list from head to null, counting nodes.',
-              steps: ['count = 0, curr = head.', 'While curr != null: count++, curr = curr->next.', 'Return count.'],
-              complexity: { time: 'O(N)', space: 'O(1)' },
-              code: `int length(ListNode* head) {
-    int count = 0;
-    while (head) { count++; head = head->next; }
-    return count;
-}`,
-            },
-          ],
-          hints: ['Simply count nodes during a single traversal.', 'Length requires visiting every node — O(N) is optimal.', 'Handle empty list (returns 0).'],
-          solution: `int length(ListNode* h){int c=0;while(h){c++;h=h->next;}return c;}`,
-        },
-        {
-          id: 'll-search',
-          slug: 'll-search',
-          title: 'Search a Node in Linked List',
-          type: 'problem',
-          difficulty: 'easy',
-          pattern: 'Linear Search',
-          conceptsRequired: ['linked list'],
-          approaches: [
-            {
-              name: 'Linear Traversal with Comparison',
-              intuition: 'Walk the list; return true as soon as the target value is found.',
-              steps: ['curr = head.', 'While curr != null: if curr->val == target return true. curr = curr->next.', 'Return false.'],
-              complexity: { time: 'O(N)', space: 'O(1)' },
-              code: `bool search(ListNode* head, int target) {
-    while (head) {
-        if (head->val == target) return true;
-        head = head->next;
-    }
-    return false;
-}`,
-            },
-          ],
-          hints: ['No binary search here — linked lists lack random access.', 'Return early on finding the target.', 'Return false after full traversal without finding target.'],
-          solution: `bool search(ListNode* h,int t){while(h){if(h->val==t)return true;h=h->next;}return false;}`,
-        },
+        }
       ],
     },
     {
@@ -220,87 +120,7 @@ Operations:
           ],
           keyTakeaways: ['DLL allows O(1) deletion with only a node pointer.', 'Both prev and next must be updated on every insertion/deletion.', 'DLL is the backbone of LRU/LFU cache implementations.'],
           revisionNotes: ['Node has prev and next pointers', 'Head->prev = nullptr, Tail->next = nullptr', 'Both pointers must be updated on modification'],
-        },
-        {
-          id: 'dll-insert-head',
-          slug: 'dll-insert-head',
-          title: 'Insert at Head of DLL',
-          type: 'problem',
-          difficulty: 'easy',
-          pattern: 'DLL Manipulation',
-          conceptsRequired: ['doubly linked list', 'pointers'],
-          approaches: [
-            {
-              name: 'Update Both Prev and Next',
-              intuition: 'Create new node, link its next to old head, update old head prev to new node, update head.',
-              steps: ['newNode->next = head.', 'If head != null: head->prev = newNode.', 'head = newNode.'],
-              complexity: { time: 'O(1)', space: 'O(1)' },
-              code: `DLLNode* insertHead(DLLNode* head, int val) {
-    DLLNode* node = new DLLNode(val);
-    node->next = head;
-    if (head) head->prev = node;
-    return node;
-}`,
-            },
-          ],
-          hints: ['Link new node forward before updating old head backward.', 'Check if old head is null before setting its prev.', 'Return new node as the new head.'],
-          solution: `DLLNode* insertHead(DLLNode* head,int v){DLLNode* n=new DLLNode(v);n->next=head;if(head)head->prev=n;return n;}`,
-        },
-        {
-          id: 'dll-delete-head',
-          slug: 'dll-delete-head',
-          title: 'Delete Head of DLL',
-          type: 'problem',
-          difficulty: 'easy',
-          pattern: 'DLL Manipulation',
-          conceptsRequired: ['doubly linked list', 'pointers'],
-          approaches: [
-            {
-              name: 'Advance Head and Nullify Prev',
-              intuition: 'Move head to next node, nullify its prev pointer, delete old head.',
-              steps: ['If head null: return null.', 'temp = head. head = head->next. If head: head->prev = null. Delete temp. Return head.'],
-              complexity: { time: 'O(1)', space: 'O(1)' },
-              code: `DLLNode* deleteHead(DLLNode* head) {
-    if (!head) return nullptr;
-    DLLNode* temp = head;
-    head = head->next;
-    if (head) head->prev = nullptr;
-    delete temp;
-    return head;
-}`,
-            },
-          ],
-          hints: ['Set the new head prev to nullptr.', 'Free memory of deleted node.', 'Handle the case where the list had only one node.'],
-          solution: `DLLNode* deleteHead(DLLNode* h){if(!h)return nullptr;auto t=h;h=h->next;if(h)h->prev=nullptr;delete t;return h;}`,
-        },
-        {
-          id: 'dll-reverse',
-          slug: 'dll-reverse',
-          title: 'Reverse a Doubly Linked List',
-          type: 'problem',
-          difficulty: 'easy',
-          pattern: 'DLL Manipulation',
-          conceptsRequired: ['doubly linked list', 'pointers'],
-          approaches: [
-            {
-              name: 'Swap Prev and Next for Every Node',
-              intuition: 'For each node, swap its prev and next pointers. The old tail becomes the new head.',
-              steps: ['curr = head.', 'For each node: swap(curr->prev, curr->next). Move curr to curr->prev (was next before swap).', 'Update head to the last node visited.'],
-              complexity: { time: 'O(N)', space: 'O(1)' },
-              code: `DLLNode* reverseDLL(DLLNode* head) {
-    DLLNode* curr = head, *temp = nullptr;
-    while (curr) {
-        swap(curr->prev, curr->next);
-        temp = curr;
-        curr = curr->prev; // was next before swap
-    }
-    return temp; // temp is the new head
-}`,
-            },
-          ],
-          hints: ['Swap prev and next pointers at each node.', 'After swapping, the old next is now prev — use prev to advance.', 'The last node visited (temp) becomes the new head.'],
-          solution: `DLLNode* reverseDLL(DLLNode* h){DLLNode* c=h,*t=nullptr;while(c){swap(c->prev,c->next);t=c;c=c->prev;}return t;}`,
-        },
+        }
       ],
     },
     {
@@ -334,6 +154,9 @@ Operations:
           ],
           hints: ['Slow pointer moves 1 step, fast pointer moves 2 steps.', 'When fast reaches null or last node, slow is at the middle.', 'For even-length lists, this gives the second middle node.'],
           solution: `ListNode* middleNode(ListNode* h){ListNode* s=h,*f=h;while(f&&f->next){s=s->next;f=f->next->next;}return s;}`,
+
+          problemStatement: "Return the middle node of a singly linked list; if there are two middle nodes, return the second one.",
+          examples: [{ input: "head = [1,2,3,4,5]", output: "node with value 3" }]
         },
         {
           id: 'll-reverse-iterative',
@@ -364,6 +187,9 @@ Operations:
           ],
           hints: ['Save next before overwriting it.', 'Redirect current node backward (curr->next = prev).', 'Advance all three pointers before moving to next iteration.'],
           solution: `ListNode* reverseList(ListNode* h){ListNode* p=nullptr,*c=h;while(c){auto n=c->next;c->next=p;p=c;c=n;}return p;}`,
+
+          problemStatement: "Reverse a singly linked list and return the new head.",
+          examples: [{ input: "head = [1,2,3,4,5]", output: "[5,4,3,2,1]" }]
         },
         {
           id: 'll-reverse-recursive',
@@ -391,6 +217,9 @@ Operations:
           ],
           hints: ['Recurse all the way to the last node first.', 'On the way back, fix each link to point backward.', 'Nullify head->next to avoid cycles.'],
           solution: `ListNode* reverseList(ListNode* h){if(!h||!h->next)return h;auto nh=reverseList(h->next);h->next->next=h;h->next=nullptr;return nh;}`,
+
+          problemStatement: "Reverse a singly linked list using recursion and return the new head.",
+          examples: [{ input: "head = [1,2,3]", output: "[3,2,1]" }]
         },
         {
           id: 'll-detect-cycle',
@@ -420,6 +249,9 @@ Operations:
           ],
           hints: ['Slow moves 1 step, fast moves 2. In a cycle they must meet.', 'If fast reaches null, there is no cycle.', 'Mathematical proof: when they meet, the distance from head to cycle start equals the distance from meeting point to cycle start.'],
           solution: `bool hasCycle(ListNode* h){ListNode* s=h,*f=h;while(f&&f->next){s=s->next;f=f->next->next;if(s==f)return true;}return false;}`,
+
+          problemStatement: "Determine whether a singly linked list contains a cycle.",
+          examples: [{ input: "head = [3,2,0,-4], tail connects to index 1", output: "true" }]
         },
         {
           id: 'll-cycle-start',
@@ -453,39 +285,9 @@ Operations:
           ],
           hints: ['First find the meeting point (phase 1 of Floyd).', 'Then reset one pointer to head and move both at speed 1.', 'They will meet exactly at the cycle start.'],
           solution: `ListNode* detectCycle(ListNode* h){ListNode* s=h,*f=h;while(f&&f->next){s=s->next;f=f->next->next;if(s==f){s=h;while(s!=f){s=s->next;f=f->next;}return s;}}return nullptr;}`,
-        },
-        {
-          id: 'll-loop-length',
-          slug: 'll-loop-length',
-          title: 'Find Length of Loop in Linked List',
-          type: 'problem',
-          difficulty: 'medium',
-          pattern: 'Fast & Slow Pointers',
-          conceptsRequired: ['linked list', 'two pointers'],
-          approaches: [
-            {
-              name: 'Meet Inside Loop, Count Loop Length',
-              intuition: 'After finding the meeting point via Floyd, keep one pointer fixed and count steps until the other returns to the same point.',
-              steps: ['Find meeting point via Floyd.', 'Hold slow fixed. Move fast one step at a time, counting.', 'When fast returns to slow, count = loop length.'],
-              complexity: { time: 'O(N)', space: 'O(1)' },
-              code: `int loopLength(ListNode* head) {
-    ListNode* slow = head, *fast = head;
-    while (fast && fast->next) {
-        slow = slow->next;
-        fast = fast->next->next;
-        if (slow == fast) {
-            int count = 1;
-            fast = fast->next;
-            while (slow != fast) { fast = fast->next; count++; }
-            return count;
-        }
-    }
-    return 0;
-}`,
-            },
-          ],
-          hints: ['Use Floyd to find any point inside the loop.', 'Keep one pointer fixed, advance the other and count steps until they meet again.', 'Count = loop length.'],
-          solution: `int loopLength(ListNode* h){ListNode* s=h,*f=h;while(f&&f->next){s=s->next;f=f->next->next;if(s==f){int c=1;f=f->next;while(s!=f){f=f->next;c++;}return c;}}return 0;}`,
+
+          problemStatement: "Return the node where a linked-list cycle begins, or null if there is no cycle.",
+          examples: [{ input: "head = [3,2,0,-4], tail connects to index 1", output: "node at index 1" }]
         },
         {
           id: 'll-palindrome',
@@ -520,6 +322,9 @@ Operations:
           ],
           hints: ['Find the middle, then reverse the second half in-place.', 'Compare the original first half with the reversed second half.', 'The second half may be shorter for odd-length lists — compare until right is null.'],
           solution: `bool isPalindrome(ListNode* h){ListNode* s=h,*f=h;while(f&&f->next){s=s->next;f=f->next->next;}ListNode* p=nullptr,*c=s;while(c){auto n=c->next;c->next=p;p=c;c=n;}ListNode* l=h,*r=p;while(r){if(l->val!=r->val)return false;l=l->next;r=r->next;}return true;}`,
+
+          problemStatement: "Determine whether a singly linked list reads the same forward and backward.",
+          examples: [{ input: "head = [1,2,2,1]", output: "true" }]
         },
         {
           id: 'll-segregate-odd-even',
@@ -552,6 +357,9 @@ Operations:
           ],
           hints: ['Maintain two pointers for odd and even chains.', 'Connect each odd node to the next odd, each even to the next even.', 'Connect the tail of the odd chain to the head of the even chain.'],
           solution: `ListNode* oddEvenList(ListNode* h){if(!h||!h->next)return h;ListNode* o=h,*e=h->next,*eh=e;while(e&&e->next){o->next=e->next;o=o->next;e->next=o->next;e=e->next;}o->next=eh;return h;}`,
+
+          problemStatement: "Group nodes at odd indices followed by nodes at even indices, preserving relative order within each group.",
+          examples: [{ input: "head = [1,2,3,4,5]", output: "[1,3,5,2,4]" }]
         },
         {
           id: 'll-remove-nth-back',
@@ -583,38 +391,9 @@ Operations:
           ],
           hints: ['Use a dummy node to simplify edge cases (removing the head).', 'Advance fast n+1 steps (not n) so slow stops just before the target.', 'When fast is null, slow->next is the node to remove.'],
           solution: `ListNode* removeNthFromEnd(ListNode* h,int n){ListNode d(0);d.next=h;auto s=&d,f=&d;for(int i=0;i<=n;i++)f=f->next;while(f){s=s->next;f=f->next;}auto t=s->next;s->next=s->next->next;delete t;return d.next;}`,
-        },
-        {
-          id: 'll-delete-middle',
-          slug: 'll-delete-middle',
-          title: 'Delete the Middle Node',
-          type: 'problem',
-          difficulty: 'medium',
-          pattern: 'Fast & Slow Pointers',
-          conceptsRequired: ['linked list', 'two pointers'],
-          leetcodeUrl: 'https://leetcode.com/problems/delete-the-middle-node-of-a-linked-list/',
-          approaches: [
-            {
-              name: 'Find Node Before Middle, Skip It',
-              intuition: 'Find the node just before the middle using slow/fast. Then skip the middle node.',
-              steps: ['Use dummy->head. slow=dummy, fast=head.', 'While fast && fast->next: slow=slow->next, fast=fast->next->next.', 'slow->next = slow->next->next.'],
-              complexity: { time: 'O(N)', space: 'O(1)' },
-              code: `ListNode* deleteMiddle(ListNode* head) {
-    if (!head || !head->next) return nullptr;
-    ListNode dummy(0);
-    dummy.next = head;
-    ListNode* slow = &dummy, *fast = head;
-    while (fast && fast->next) {
-        slow = slow->next;
-        fast = fast->next->next;
-    }
-    slow->next = slow->next->next;
-    return dummy.next;
-}`,
-            },
-          ],
-          hints: ['Use a dummy node before head so slow starts before head.', 'When fast reaches end, slow is just before the middle.', 'Skip the middle by setting slow->next = slow->next->next.'],
-          solution: `ListNode* deleteMiddle(ListNode* h){if(!h||!h->next)return nullptr;ListNode d(0);d.next=h;auto s=&d,f=h;while(f&&f->next){s=s->next;f=f->next->next;}s->next=s->next->next;return d.next;}`,
+
+          problemStatement: "Remove the nth node from the end of a singly linked list and return the head.",
+          examples: [{ input: "head = [1,2,3,4,5], n = 2", output: "[1,2,3,5]" }]
         },
         {
           id: 'll-sort',
@@ -654,39 +433,9 @@ ListNode* sortList(ListNode* head) {
           ],
           hints: ['Split using slow/fast (fast starts at head->next to get correct split for even length).', 'Merge is the standard merge of two sorted lists.', 'This achieves O(N log N) time with O(log N) space for recursion.'],
           solution: `ListNode* sortList(ListNode* h){if(!h||!h->next)return h;ListNode* s=h,*f=h->next;while(f&&f->next){s=s->next;f=f->next->next;}auto m=s->next;s->next=nullptr;auto merge=[](auto& self,ListNode* a,ListNode* b)->ListNode*{ListNode d(0);auto c=&d;while(a&&b){if(a->val<=b->val){c->next=a;a=a->next;}else{c->next=b;b=b->next;}c=c->next;}c->next=a?a:b;return d.next;};return merge(merge,sortList(h),sortList(m));}`,
-        },
-        {
-          id: 'll-sort-012',
-          slug: 'll-sort-012',
-          title: 'Sort a Linked List of 0s, 1s, and 2s',
-          type: 'problem',
-          difficulty: 'medium',
-          pattern: 'Three Separate Lists',
-          conceptsRequired: ['linked list'],
-          approaches: [
-            {
-              name: 'Collect into Three Lists, Reconnect',
-              intuition: 'Create three dummy heads for 0s, 1s, and 2s. Traverse the list, appending each node to its corresponding list. Connect the three lists.',
-              steps: ['Three dummy nodes: d0, d1, d2.', 'Traverse original list, appending to appropriate list.', 'Connect: d0_tail->next=d1.next, d1_tail->next=d2.next. d2_tail->next=null.', 'Return d0.next.'],
-              complexity: { time: 'O(N)', space: 'O(1)' },
-              code: `ListNode* sortList012(ListNode* head) {
-    ListNode d0(0), d1(0), d2(0);
-    ListNode *t0 = &d0, *t1 = &d1, *t2 = &d2;
-    while (head) {
-        if (head->val == 0) { t0->next = head; t0 = t0->next; }
-        else if (head->val == 1) { t1->next = head; t1 = t1->next; }
-        else { t2->next = head; t2 = t2->next; }
-        head = head->next;
-    }
-    t2->next = nullptr;
-    t1->next = d2.next;
-    t0->next = d1.next;
-    return d0.next;
-}`,
-            },
-          ],
-          hints: ['Create three separate chains for 0s, 1s, and 2s.', 'Traverse and append each node to its chain.', 'Connect the chains and terminate the last with null.'],
-          solution: `ListNode* sortList012(ListNode* h){ListNode d0(0),d1(0),d2(0);auto t0=&d0,t1=&d1,t2=&d2;while(h){if(!h->val){t0->next=h;t0=t0->next;}else if(h->val==1){t1->next=h;t1=t1->next;}else{t2->next=h;t2=t2->next;}h=h->next;}t2->next=nullptr;t1->next=d2.next;t0->next=d1.next;return d0.next;}`,
+
+          problemStatement: "Sort a singly linked list in O(N log N) time.",
+          examples: [{ input: "head = [4,2,1,3]", output: "[1,2,3,4]" }]
         },
         {
           id: 'll-intersection',
@@ -715,44 +464,9 @@ ListNode* sortList(ListNode* head) {
           ],
           hints: ['Both pointers travel M+N total distance before meeting at the intersection (or both reach null simultaneously).', 'When a pointer reaches null, redirect it to the other list head.', 'They meet at the intersection or both become null if no intersection.'],
           solution: `ListNode* getIntersectionNode(ListNode* a,ListNode* b){auto p=a,q=b;while(p!=q){p=p?p->next:b;q=q?q->next:a;}return p;}`,
-        },
-        {
-          id: 'll-add-one',
-          slug: 'll-add-one',
-          title: 'Add 1 to a Number Represented as Linked List',
-          type: 'problem',
-          difficulty: 'medium',
-          pattern: 'Recursion / Reversal',
-          conceptsRequired: ['linked list', 'recursion'],
-          approaches: [
-            {
-              name: 'Reverse, Add, Reverse Back',
-              intuition: 'Reverse the list, add 1 with carry propagation (like grade school addition), then reverse again.',
-              steps: ['Reverse the list.', 'Add 1: carry = 1. For each node: sum = val + carry. Update val = sum%10. carry = sum/10.', 'If carry remains: add new node at end.', 'Reverse back.'],
-              complexity: { time: 'O(N)', space: 'O(1)' },
-              code: `ListNode* addOne(ListNode* head) {
-    // Reverse
-    ListNode* prev = nullptr, *curr = head;
-    while (curr) { auto n = curr->next; curr->next = prev; prev = curr; curr = n; }
-    head = prev;
-    // Add 1
-    int carry = 1; curr = head;
-    while (curr && carry) {
-        int sum = curr->val + carry;
-        curr->val = sum % 10;
-        carry = sum / 10;
-        if (!curr->next && carry) { curr->next = new ListNode(carry); carry = 0; }
-        curr = curr->next;
-    }
-    // Reverse back
-    prev = nullptr; curr = head;
-    while (curr) { auto n = curr->next; curr->next = prev; prev = curr; curr = n; }
-    return prev;
-}`,
-            },
-          ],
-          hints: ['Reverse the list to process least significant digit first.', 'Add 1 with carry propagation like standard addition.', 'Reverse again to restore the original order.'],
-          solution: `ListNode* addOne(ListNode* h){auto rev=[](ListNode* x){ListNode* p=nullptr;while(x){auto n=x->next;x->next=p;p=x;x=n;}return p;};h=rev(h);int c=1;auto cur=h;while(cur&&c){int s=cur->val+c;cur->val=s%10;c=s/10;if(!cur->next&&c){cur->next=new ListNode(c);c=0;}cur=cur->next;}return rev(h);}`,
+
+          problemStatement: "Return the first shared node by reference in two singly linked lists, or null if they do not intersect.",
+          examples: [{ input: "A = [4,1,8,4,5], B = [5,6,1,8,4,5]", output: "shared node with value 8" }]
         },
         {
           id: 'll-add-two-numbers',
@@ -787,111 +501,287 @@ ListNode* sortList(ListNode* head) {
           ],
           hints: ['Lists are already in reverse order — process from head (least significant digit).', 'Sum both current digits plus carry. New digit = sum%10, new carry = sum/10.', 'Continue while either list has remaining nodes or carry is non-zero.'],
           solution: `ListNode* addTwoNumbers(ListNode* l1,ListNode* l2){ListNode d(0);auto c=&d;int carry=0;while(l1||l2||carry){int s=carry;if(l1){s+=l1->val;l1=l1->next;}if(l2){s+=l2->val;l2=l2->next;}c->next=new ListNode(s%10);c=c->next;carry=s/10;}return d.next;}`,
+
+          problemStatement: "Two linked lists store non-negative integers in reverse digit order. Add them and return the sum in the same representation.",
+          examples: [{ input: "l1 = [2,4,3], l2 = [5,6,4]", output: "[7,0,8]" }]
         },
+        {
+          "id": "ll-merge-two-sorted",
+          "slug": "ll-merge-two-sorted",
+          "title": "Merge Two Sorted Lists",
+          "type": "problem",
+          "difficulty": "easy",
+          "pattern": "Linked List",
+          "conceptsRequired": [
+            "linked list",
+            "pointers"
+          ],
+          "problemStatement": "Given the heads of two sorted singly linked lists, merge them into one sorted list by reusing the existing nodes. Return the merged head.",
+          "examples": [
+            {
+              "input": "list1 = [1,2,4], list2 = [1,3,4]",
+              "output": "[1,1,2,3,4]"
+            }
+          ],
+          "leetcodeUrl": "https://leetcode.com/problems/merge-two-sorted-lists/",
+          "approaches": [
+            {
+              "name": "Pointer manipulation",
+              "intuition": "At each step the smallest remaining value must be one of the two current heads. A dummy node gives a stable place to attach the result.",
+              "steps": [
+                "Create a dummy head and a tail pointer.",
+                "Attach the smaller current node and advance that input.",
+                "Attach the remaining suffix and return dummy.next."
+              ],
+              "complexity": {
+                "time": "O(M+N)",
+                "space": "O(1)"
+              },
+              "code": "ListNode* mergeTwoLists(ListNode* a,ListNode* b){ListNode d(0),*t=&d;while(a&&b){if(a->val<=b->val){t->next=a;a=a->next;}else{t->next=b;b=b->next;}t=t->next;}t->next=a?a:b;return d.next;}"
+            }
+          ],
+          "hints": [
+            "Create a dummy head and a tail pointer.",
+            "Attach the smaller current node and advance that input.",
+            "Attach the remaining suffix and return dummy.next."
+          ],
+          "solution": "ListNode* mergeTwoLists(ListNode* a,ListNode* b){ListNode d(0),*t=&d;while(a&&b){if(a->val<=b->val){t->next=a;a=a->next;}else{t->next=b;b=b->next;}t=t->next;}t->next=a?a:b;return d.next;}",
+          "keyTakeaways": [
+            "At each step the smallest remaining value must be one of the two current heads. A dummy node gives a stable place to attach the result."
+          ]
+        },
+        {
+          "id": "ll-remove-duplicates",
+          "slug": "ll-remove-duplicates",
+          "title": "Remove Duplicates from Sorted List",
+          "type": "problem",
+          "difficulty": "easy",
+          "pattern": "Linked List",
+          "conceptsRequired": [
+            "linked list",
+            "pointers"
+          ],
+          "problemStatement": "Given the head of a sorted list, remove repeated values so that each value appears once, and return the head.",
+          "examples": [
+            {
+              "input": "head = [1,1,2,3,3]",
+              "output": "[1,2,3]"
+            }
+          ],
+          "leetcodeUrl": "https://leetcode.com/problems/remove-duplicates-from-sorted-list/",
+          "approaches": [
+            {
+              "name": "Pointer manipulation",
+              "intuition": "Sorted duplicates are adjacent, so compare each node with its successor and bypass equal nodes in place.",
+              "steps": [
+                "Walk while curr and curr->next exist.",
+                "If their values match, link curr to curr->next->next.",
+                "Otherwise advance curr."
+              ],
+              "complexity": {
+                "time": "O(N)",
+                "space": "O(1)"
+              },
+              "code": "ListNode* deleteDuplicates(ListNode* head){for(ListNode* c=head;c&&c->next;){if(c->val==c->next->val)c->next=c->next->next;else c=c->next;}return head;}"
+            }
+          ],
+          "hints": [
+            "Walk while curr and curr->next exist.",
+            "If their values match, link curr to curr->next->next.",
+            "Otherwise advance curr."
+          ],
+          "solution": "ListNode* deleteDuplicates(ListNode* head){for(ListNode* c=head;c&&c->next;){if(c->val==c->next->val)c->next=c->next->next;else c=c->next;}return head;}",
+          "keyTakeaways": [
+            "Sorted duplicates are adjacent, so compare each node with its successor and bypass equal nodes in place."
+          ]
+        },
+        {
+          "id": "ll-reorder-list",
+          "slug": "ll-reorder-list",
+          "title": "Reorder List",
+          "type": "problem",
+          "difficulty": "medium",
+          "pattern": "Linked List",
+          "conceptsRequired": [
+            "linked list",
+            "pointers"
+          ],
+          "problemStatement": "Reorder a list from L0→L1→…→Ln to L0→Ln→L1→Ln-1→… in place, without changing node values.",
+          "examples": [
+            {
+              "input": "head = [1,2,3,4,5]",
+              "output": "[1,5,2,4,3]"
+            }
+          ],
+          "leetcodeUrl": "https://leetcode.com/problems/reorder-list/",
+          "approaches": [
+            {
+              "name": "Pointer manipulation",
+              "intuition": "Split at the middle, reverse the second half, then weave one node from each half.",
+              "steps": [
+                "Find the middle with slow/fast pointers and split the list.",
+                "Reverse the second half.",
+                "Alternately connect nodes from the first and reversed second halves."
+              ],
+              "complexity": {
+                "time": "O(N)",
+                "space": "O(1)"
+              },
+              "code": "void reorderList(ListNode* head){if(!head||!head->next)return;ListNode* slow=head,*fast=head;while(fast->next&&fast->next->next){slow=slow->next;fast=fast->next->next;}ListNode* second=slow->next;slow->next=nullptr;ListNode* prev=nullptr;while(second){ListNode* n=second->next;second->next=prev;prev=second;second=n;}ListNode* a=head,*b=prev;while(b){ListNode* an=a->next,*bn=b->next;a->next=b;b->next=an;a=an;b=bn;}}"
+            }
+          ],
+          "hints": [
+            "Find the middle with slow/fast pointers and split the list.",
+            "Reverse the second half.",
+            "Alternately connect nodes from the first and reversed second halves."
+          ],
+          "solution": "void reorderList(ListNode* head){if(!head||!head->next)return;ListNode* slow=head,*fast=head;while(fast->next&&fast->next->next){slow=slow->next;fast=fast->next->next;}ListNode* second=slow->next;slow->next=nullptr;ListNode* prev=nullptr;while(second){ListNode* n=second->next;second->next=prev;prev=second;second=n;}ListNode* a=head,*b=prev;while(b){ListNode* an=a->next,*bn=b->next;a->next=b;b->next=an;a=an;b=bn;}}",
+          "keyTakeaways": [
+            "Split at the middle, reverse the second half, then weave one node from each half."
+          ]
+        },
+        {
+          "id": "ll-swap-pairs",
+          "slug": "ll-swap-pairs",
+          "title": "Swap Nodes in Pairs",
+          "type": "problem",
+          "difficulty": "medium",
+          "pattern": "Linked List",
+          "conceptsRequired": [
+            "linked list",
+            "pointers"
+          ],
+          "problemStatement": "Swap every adjacent pair of nodes and return the new head. Nodes must be relinked rather than swapping values.",
+          "examples": [
+            {
+              "input": "head = [1,2,3,4]",
+              "output": "[2,1,4,3]"
+            }
+          ],
+          "leetcodeUrl": "https://leetcode.com/problems/swap-nodes-in-pairs/",
+          "approaches": [
+            {
+              "name": "Pointer manipulation",
+              "intuition": "A dummy node keeps the pointer to the first pair stable. Rewire the two nodes, then advance to the next pair.",
+              "steps": [
+                "Set prev to a dummy node before head.",
+                "For each pair a,b, connect prev→b→a→the following node.",
+                "Advance prev to a and continue."
+              ],
+              "complexity": {
+                "time": "O(N)",
+                "space": "O(1)"
+              },
+              "code": "ListNode* swapPairs(ListNode* head){ListNode dummy(0);dummy.next=head;ListNode* prev=&dummy;while(prev->next&&prev->next->next){ListNode* a=prev->next,*b=a->next;a->next=b->next;b->next=a;prev->next=b;prev=a;}return dummy.next;}"
+            }
+          ],
+          "hints": [
+            "Set prev to a dummy node before head.",
+            "For each pair a,b, connect prev→b→a→the following node.",
+            "Advance prev to a and continue."
+          ],
+          "solution": "ListNode* swapPairs(ListNode* head){ListNode dummy(0);dummy.next=head;ListNode* prev=&dummy;while(prev->next&&prev->next->next){ListNode* a=prev->next,*b=a->next;a->next=b->next;b->next=a;prev->next=b;prev=a;}return dummy.next;}",
+          "keyTakeaways": [
+            "A dummy node keeps the pointer to the first pair stable. Rewire the two nodes, then advance to the next pair."
+          ]
+        },
+        {
+          "id": "ll-merge-k-sorted-lists",
+          "slug": "ll-merge-k-sorted-lists",
+          "title": "Merge k Sorted Lists",
+          "type": "problem",
+          "difficulty": "hard",
+          "pattern": "Linked List",
+          "conceptsRequired": [
+            "linked list",
+            "pointers"
+          ],
+          "problemStatement": "Given k sorted linked lists, merge them into one sorted linked list.",
+          "examples": [
+            {
+              "input": "lists = [[1,4,5],[1,3,4],[2,6]]",
+              "output": "[1,1,2,3,4,4,5,6]"
+            }
+          ],
+          "leetcodeUrl": "https://leetcode.com/problems/merge-k-sorted-lists/",
+          "approaches": [
+            {
+              "name": "Pointer manipulation",
+              "intuition": "A min-heap always exposes the smallest current head among all lists. After removing one node, insert only its successor.",
+              "steps": [
+                "Push each non-null head into a min-priority queue.",
+                "Pop the smallest node and append it to the output.",
+                "Push its next node, if present; repeat until empty."
+              ],
+              "complexity": {
+                "time": "O(N log K)",
+                "space": "O(K)"
+              },
+              "code": "ListNode* mergeKLists(vector<ListNode*>& lists){auto cmp=[](ListNode* a,ListNode* b){return a->val>b->val;};priority_queue<ListNode*,vector<ListNode*>,decltype(cmp)> q(cmp);for(auto p:lists)if(p)q.push(p);ListNode dummy(0),*tail=&dummy;while(!q.empty()){ListNode* p=q.top();q.pop();tail->next=p;tail=p;if(p->next)q.push(p->next);}return dummy.next;}"
+            }
+          ],
+          "hints": [
+            "Push each non-null head into a min-priority queue.",
+            "Pop the smallest node and append it to the output.",
+            "Push its next node, if present; repeat until empty."
+          ],
+          "solution": "ListNode* mergeKLists(vector<ListNode*>& lists){auto cmp=[](ListNode* a,ListNode* b){return a->val>b->val;};priority_queue<ListNode*,vector<ListNode*>,decltype(cmp)> q(cmp);for(auto p:lists)if(p)q.push(p);ListNode dummy(0),*tail=&dummy;while(!q.empty()){ListNode* p=q.top();q.pop();tail->next=p;tail=p;if(p->next)q.push(p->next);}return dummy.next;}",
+          "keyTakeaways": [
+            "A min-heap always exposes the smallest current head among all lists. After removing one node, insert only its successor."
+          ]
+        },
+        {
+          "id": "ll-reverse-between",
+          "slug": "ll-reverse-between",
+          "title": "Reverse Linked List II",
+          "type": "problem",
+          "difficulty": "medium",
+          "pattern": "In-place Sublist Reversal",
+          "conceptsRequired": [
+            "linked list",
+            "pointers"
+          ],
+          "problemStatement": "Given the head of a singly linked list and positions left and right (1-indexed), reverse the nodes from left through right and return the list.",
+          "examples": [
+            {
+              "input": "head = [1,2,3,4,5], left = 2, right = 4",
+              "output": "[1,4,3,2,5]"
+            }
+          ],
+          "leetcodeUrl": "https://leetcode.com/problems/reverse-linked-list-ii/",
+          "approaches": [
+            {
+              "name": "Head-insertion within the range",
+              "intuition": "A dummy node gives a stable predecessor even when the range begins at the head. Repeatedly move the node after the sublist head to the front of the sublist.",
+              "steps": [
+                "Advance prev to the node immediately before left.",
+                "Keep curr at the first node in the range.",
+                "For each remaining position, detach curr->next and insert it immediately after prev.",
+                "Return dummy.next."
+              ],
+              "complexity": {
+                "time": "O(N)",
+                "space": "O(1)"
+              },
+              "code": "ListNode* reverseBetween(ListNode* head,int left,int right){ListNode dummy(0);dummy.next=head;ListNode* prev=&dummy;for(int i=1;i<left;i++)prev=prev->next;ListNode* curr=prev->next;for(int i=0;i<right-left;i++){ListNode* move=curr->next;curr->next=move->next;move->next=prev->next;prev->next=move;}return dummy.next;}"
+            }
+          ],
+          "hints": [
+            "Use a dummy node to handle left == 1.",
+            "Keep the first node of the range as the moving tail.",
+            "Each iteration moves its next node to the front of the sublist."
+          ],
+          "solution": "ListNode* reverseBetween(ListNode* h,int l,int r){ListNode d(0);d.next=h;ListNode*p=&d;for(int i=1;i<l;i++)p=p->next;ListNode*c=p->next;for(int i=0;i<r-l;i++){ListNode*m=c->next;c->next=m->next;m->next=p->next;p->next=m;}return d.next;}",
+          "keyTakeaways": [
+            "A dummy node simplifies sublist rewiring at the head."
+          ]
+        }
       ],
     },
     {
       id: 'medium-dll',
       title: 'Medium Problems of DLL',
-      topics: [
-        {
-          id: 'dll-delete-all-key',
-          slug: 'dll-delete-all-key',
-          title: 'Delete All Occurrences of a Key in DLL',
-          type: 'problem',
-          difficulty: 'medium',
-          pattern: 'DLL Traversal',
-          conceptsRequired: ['doubly linked list', 'pointers'],
-          approaches: [
-            {
-              name: 'Traverse and Relink',
-              intuition: 'Walk through the DLL. When a node with the key is found, relink prev and next around it and delete it.',
-              steps: ['curr = head.', 'While curr: if curr->val==key: fix prev/next links. delete curr. Else: move to next.', 'Handle head update.'],
-              complexity: { time: 'O(N)', space: 'O(1)' },
-              code: `DLLNode* deleteAllKey(DLLNode* head, int key) {
-    DLLNode* curr = head;
-    while (curr) {
-        if (curr->val == key) {
-            if (curr->prev) curr->prev->next = curr->next;
-            else head = curr->next;
-            if (curr->next) curr->next->prev = curr->prev;
-            DLLNode* del = curr;
-            curr = curr->next;
-            delete del;
-        } else curr = curr->next;
-    }
-    return head;
-}`,
-            },
-          ],
-          hints: ['Handle head deletion separately (update head pointer).', 'Relink both prev and next pointers around the deleted node.', 'Advance curr before deleting to avoid use-after-free.'],
-          solution: `DLLNode* deleteAllKey(DLLNode* h,int k){auto c=h;while(c){if(c->val==k){if(c->prev)c->prev->next=c->next;else h=c->next;if(c->next)c->next->prev=c->prev;auto d=c;c=c->next;delete d;}else c=c->next;}return h;}`,
-        },
-        {
-          id: 'dll-pairs-given-sum',
-          slug: 'dll-pairs-given-sum',
-          title: 'Find All Pairs with Given Sum in DLL',
-          type: 'problem',
-          difficulty: 'medium',
-          pattern: 'Two Pointers on DLL',
-          conceptsRequired: ['doubly linked list', 'two pointers'],
-          approaches: [
-            {
-              name: 'Two Pointers (Head and Tail)',
-              intuition: 'Since DLL allows backward traversal, use two pointers starting at head and tail. Move them inward based on the sum comparison.',
-              steps: ['left=head, find tail (right).', 'While left != right and left->prev != right: sum=left->val+right->val.', 'If sum==target: record pair, left++, right--. If sum<target: left++. Else: right--.'],
-              complexity: { time: 'O(N)', space: 'O(1) extra' },
-              code: `vector<pair<int,int>> pairsWithSum(DLLNode* head, int target) {
-    DLLNode* right = head;
-    while (right->next) right = right->next;
-    DLLNode* left = head;
-    vector<pair<int,int>> res;
-    while (left != right && left->prev != right) {
-        int s = left->val + right->val;
-        if (s == target) { res.push_back({left->val, right->val}); left = left->next; right = right->prev; }
-        else if (s < target) left = left->next;
-        else right = right->prev;
-    }
-    return res;
-}`,
-            },
-          ],
-          hints: ['DLL allows starting one pointer at the tail (use prev pointers).', 'Move left right when sum is too small, move right left when too large.', 'Stop when pointers meet or cross.'],
-          solution: `vector<pair<int,int>> pairsWithSum(DLLNode* h,int t){auto r=h;while(r->next)r=r->next;auto l=h;vector<pair<int,int>>res;while(l!=r&&l->prev!=r){int s=l->val+r->val;if(s==t){res.push_back({l->val,r->val});l=l->next;r=r->prev;}else if(s<t)l=l->next;else r=r->prev;}return res;}`,
-        },
-        {
-          id: 'dll-remove-duplicates',
-          slug: 'dll-remove-duplicates',
-          title: 'Remove Duplicates from Sorted DLL',
-          type: 'problem',
-          difficulty: 'medium',
-          pattern: 'DLL Traversal',
-          conceptsRequired: ['doubly linked list', 'pointers'],
-          approaches: [
-            {
-              name: 'Traverse and Skip Duplicates',
-              intuition: 'Since the DLL is sorted, duplicates are adjacent. For each node, skip all following nodes with the same value.',
-              steps: ['curr = head.', 'While curr: while curr->next && curr->next->val == curr->val: remove curr->next.', 'Move curr to next.'],
-              complexity: { time: 'O(N)', space: 'O(1)' },
-              code: `DLLNode* removeDups(DLLNode* head) {
-    DLLNode* curr = head;
-    while (curr) {
-        while (curr->next && curr->next->val == curr->val) {
-            DLLNode* dup = curr->next;
-            curr->next = dup->next;
-            if (dup->next) dup->next->prev = curr;
-            delete dup;
-        }
-        curr = curr->next;
-    }
-    return head;
-}`,
-            },
-          ],
-          hints: ['Sorted DLL: duplicates are always adjacent.', 'For each node, remove all immediately following nodes with the same value.', 'Update both next and prev pointers when removing.'],
-          solution: `DLLNode* removeDups(DLLNode* h){auto c=h;while(c){while(c->next&&c->next->val==c->val){auto d=c->next;c->next=d->next;if(d->next)d->next->prev=c;delete d;}c=c->next;}return h;}`,
-        },
-      ],
+      topics: [],
     },
     {
       id: 'hard-ll',
@@ -938,6 +828,9 @@ ListNode* sortList(ListNode* head) {
           ],
           hints: ['First verify at least k nodes remain before reversing.', 'After reversing a group, the old head becomes the new tail of that group.', 'Track groupPrev to connect consecutive reversed groups.'],
           solution: `ListNode* reverseKGroup(ListNode* h,int k){ListNode d(0);d.next=h;auto gp=&d;while(true){auto kth=gp;for(int i=0;i<k;i++){kth=kth->next;if(!kth)return d.next;}auto gn=kth->next,p=gn,c=gp->next;while(c!=gn){auto n=c->next;c->next=p;p=c;c=n;}auto t=gp->next;gp->next=kth;gp=t;}}`,
+
+          problemStatement: "Reverse nodes in groups of k; leave a final group shorter than k unchanged.",
+          examples: [{ input: "head = [1,2,3,4,5], k = 2", output: "[2,1,4,3,5]" }]
         },
         {
           id: 'll-rotate',
@@ -971,48 +864,9 @@ ListNode* sortList(ListNode* head) {
           ],
           hints: ['Reduce k modulo n to handle large k.', 'Make the list circular, then find the new head position.', 'New tail is at index n-k-1 (0-indexed).'],
           solution: `ListNode* rotateRight(ListNode* h,int k){if(!h||!h->next||!k)return h;int n=1;auto t=h;while(t->next){t=t->next;n++;}k%=n;if(!k)return h;t->next=h;auto nt=h;for(int i=0;i<n-k-1;i++)nt=nt->next;auto nh=nt->next;nt->next=nullptr;return nh;}`,
-        },
-        {
-          id: 'll-flatten',
-          slug: 'll-flatten',
-          title: 'Flatten a Multilevel Linked List',
-          type: 'problem',
-          difficulty: 'hard',
-          pattern: 'DFS / Recursion',
-          conceptsRequired: ['linked list', 'recursion'],
-          leetcodeUrl: 'https://leetcode.com/problems/flatten-a-multilevel-doubly-linked-list/',
-          approaches: [
-            {
-              name: 'DFS Inline Flattening',
-              intuition: 'When a node has a child, flatten the child list and insert it between the current node and its next. Recursively flatten.',
-              steps: ['For each node: if child exists: flatten child. Connect current->next = child. Set child->prev. Find child tail. Connect tail->next = old next.', 'Continue traversal.'],
-              complexity: { time: 'O(N)', space: 'O(depth) recursion' },
-              code: `// Using the LeetCode multilevel DLL node
-struct Node { int val; Node* prev; Node* next; Node* child; };
 
-Node* flatten(Node* head) {
-    Node* curr = head;
-    while (curr) {
-        if (curr->child) {
-            Node* child = curr->child;
-            Node* next = curr->next;
-            curr->next = child;
-            child->prev = curr;
-            curr->child = nullptr;
-            // Find tail of child list
-            Node* tail = child;
-            while (tail->next) tail = tail->next;
-            tail->next = next;
-            if (next) next->prev = tail;
-        }
-        curr = curr->next;
-    }
-    return head;
-}`,
-            },
-          ],
-          hints: ['When a child is found, splice the entire child list between current and next.', 'Find the tail of the child list to reconnect to the original next.', 'Nullify the child pointer after flattening.'],
-          solution: `Node* flatten(Node* h){auto c=h;while(c){if(c->child){auto ch=c->child,nx=c->next;c->next=ch;ch->prev=c;c->child=nullptr;auto t=ch;while(t->next)t=t->next;t->next=nx;if(nx)nx->prev=t;}c=c->next;}return h;}`,
+          problemStatement: "Rotate a linked list right by k positions.",
+          examples: [{ input: "head = [1,2,3,4,5], k = 2", output: "[4,5,1,2,3]" }]
         },
         {
           id: 'll-clone-random',
@@ -1062,7 +916,58 @@ Node* copyRandomList(Node* head) {
           ],
           hints: ['Interleaving avoids extra hash map space: clone[i] is always original[i]->next.', 'Set random of clone: clone->random = original->random->next.', 'Carefully separate the two interleaved lists in the final pass.'],
           solution: `Node* copyRandomList(Node* h){if(!h)return nullptr;auto c=h;while(c){auto cl=new Node{c->val};cl->next=c->next;c->next=cl;c=cl->next;}c=h;while(c){if(c->random)c->next->random=c->random->next;c=c->next->next;}Node d{0};auto cc=&d;c=h;while(c){cc->next=c->next;c->next=c->next->next;cc=cc->next;c=c->next;}return d.next;}`,
+
+          problemStatement: "Deep-copy a linked list where each node has next and random pointers; random may point anywhere in the list or be null.",
+          examples: [{ input: "list = [[7,null],[13,0],[11,4],[10,2],[1,0]]", output: "an independent copy with identical next/random links" }]
         },
+        {
+          "id": "ll-lru-cache",
+          "slug": "ll-lru-cache",
+          "title": "LRU Cache",
+          "type": "problem",
+          "difficulty": "medium",
+          "pattern": "Hash Map + Doubly Linked List",
+          "conceptsRequired": [
+            "hash map",
+            "doubly linked list",
+            "cache design"
+          ],
+          "problemStatement": "Design a cache with get and put operations in average O(1). When inserting beyond capacity, evict the least recently used key. A successful get and every put mark the key as most recently used.",
+          "examples": [
+            {
+              "input": "capacity=2; put(1,1), put(2,2), get(1), put(3,3), get(2)",
+              "output": "get(1)=1, get(2)=-1",
+              "explanation": "Accessing key 1 makes it recent, so inserting key 3 evicts key 2."
+            }
+          ],
+          "leetcodeUrl": "https://leetcode.com/problems/lru-cache/",
+          "approaches": [
+            {
+              "name": "Hash map and recency list",
+              "intuition": "The map finds a node in O(1); a doubly linked list moves or removes any node in O(1). Keep most-recent at the front and least-recent at the back.",
+              "steps": [
+                "Store key→list iterator in an unordered_map.",
+                "On get, return -1 if absent; otherwise splice node to the front.",
+                "On put, update/move existing keys or insert a new front node.",
+                "If over capacity, remove the back node and erase its key."
+              ],
+              "complexity": {
+                "time": "O(1) average per operation",
+                "space": "O(capacity)"
+              },
+              "code": "class LRUCache { int cap; list<pair<int,int>> items; unordered_map<int,list<pair<int,int>>::iterator> pos; public: LRUCache(int capacity):cap(capacity){} int get(int key){auto it=pos.find(key);if(it==pos.end())return -1;items.splice(items.begin(),items,it->second);return it->second->second;} void put(int key,int value){auto it=pos.find(key);if(it!=pos.end()){it->second->second=value;items.splice(items.begin(),items,it->second);return;}items.emplace_front(key,value);pos[key]=items.begin();if((int)items.size()>cap){int old=items.back().first;items.pop_back();pos.erase(old);}} };"
+            }
+          ],
+          "hints": [
+            "Use a map for lookup and a DLL for order.",
+            "std::list::splice moves a node in constant time.",
+            "Evict the back node because it is least recently used."
+          ],
+          "solution": "class LRUCache { int cap; list<pair<int,int>> items; unordered_map<int,list<pair<int,int>>::iterator> pos; public: LRUCache(int capacity):cap(capacity){} int get(int key){auto it=pos.find(key);if(it==pos.end())return -1;items.splice(items.begin(),items,it->second);return it->second->second;} void put(int key,int value){auto it=pos.find(key);if(it!=pos.end()){it->second->second=value;items.splice(items.begin(),items,it->second);return;}items.emplace_front(key,value);pos[key]=items.begin();if((int)items.size()>cap){int old=items.back().first;items.pop_back();pos.erase(old);}} };",
+          "keyTakeaways": [
+            "A map plus a doubly linked list supports both O(1) lookup and O(1) recency updates."
+          ]
+        }
       ],
     },
   ],

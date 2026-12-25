@@ -17,6 +17,7 @@ const ROADMAP_IDS = [
   'behavioral',
   'ai-engineering',
   'engineering-practice',
+  'aws',
 ];
 
 const features = [
@@ -36,6 +37,8 @@ const features = [
     description: 'Use tests, profiling, latency measurements, and debugging to make changes based on evidence.',
   },
 ];
+
+const COMPUTER_FUNDAMENTALS_IDS = ['operating-systems', 'dbms', 'oops', 'computer-networks'];
 
 function TrackCard({ track }: { track: Track }) {
   const content = (
@@ -65,7 +68,12 @@ export default function HomePage() {
   const roadmapTracks = ROADMAP_IDS
     .map((id) => tracks.find((track) => track.id === id))
     .filter((track): track is Track => Boolean(track));
-  const supplementaryTracks = tracks.filter((track) => !ROADMAP_IDS.includes(track.id));
+  const computerFundamentalsTracks = COMPUTER_FUNDAMENTALS_IDS
+    .map((id) => tracks.find((track) => track.id === id))
+    .filter((track): track is Track => Boolean(track));
+  const supplementaryTracks = tracks.filter(
+    (track) => !ROADMAP_IDS.includes(track.id) && !COMPUTER_FUNDAMENTALS_IDS.includes(track.id)
+  );
 
   const stats = [
     { label: 'Lessons', value: '400+' },
@@ -86,6 +94,7 @@ export default function HomePage() {
           </Link>
           <nav aria-label="Main navigation" className="flex items-center gap-5 text-sm text-slate-300">
             <a href="#roadmap" className="transition-colors hover:text-cyan-200">Roadmap</a>
+            <a href="#computer-fundamentals" className="hidden transition-colors hover:text-cyan-200 sm:inline">Computer fundamentals</a>
             <a href="#approach" className="transition-colors hover:text-cyan-200">Approach</a>
             <a href="#supplementary" className="hidden transition-colors hover:text-cyan-200 sm:inline">More tracks</a>
           </nav>
@@ -126,7 +135,7 @@ export default function HomePage() {
           <aside className="rounded-r-xl border-l-2 border-amber-300/80 bg-slate-900/45 py-4 pl-5 pr-4 md:mb-1">
             <p className="font-mono text-xs uppercase tracking-widest text-amber-200">Suggested starting sequence</p>
             <ol className="mt-4 space-y-2 text-sm text-slate-200">
-              {['JavaScript', 'Node.js', 'System Design', 'Databases', 'DSA', 'TypeScript'].map((step, index) => (
+              {['JavaScript', 'Node.js', 'System Design (HLD, LLD)', 'Databases', 'DSA', 'TypeScript'].map((step, index) => (
                 <li key={step} className="flex gap-3">
                   <span className="font-mono text-xs text-slate-500">{String(index + 1).padStart(2, '0')}</span>
                   {step}
@@ -176,6 +185,21 @@ export default function HomePage() {
                 </span>
               </Link>
             ))}
+          </div>
+        </section>
+
+        <section id="computer-fundamentals" className="scroll-mt-8 border-t border-slate-800/80 py-16 sm:py-20">
+          <div className="mb-8 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+            <div>
+              <p className="mb-2 font-mono text-xs font-semibold uppercase tracking-[0.18em] text-cyan-200">02 / Core computer science</p>
+              <h2 className="text-3xl font-semibold tracking-tight text-white">Computer Fundamentals</h2>
+            </div>
+            <p className="max-w-md text-sm leading-6 text-slate-300">
+              Build a deeper understanding of the systems behind applications: operating systems, databases, object-oriented design, and networks.
+            </p>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {computerFundamentalsTracks.map((track) => <TrackCard key={track.id} track={track} />)}
           </div>
         </section>
 

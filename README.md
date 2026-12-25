@@ -12,7 +12,9 @@ https://www.techinterviewhandbook.org/software-engineering-interview-guide/
 
 ## Learning sequence
 
-The main roadmap is ordered as JavaScript → Node.js → System Design → Databases → DSA → TypeScript, followed by React, Next.js, Full Stack Engineering, DevOps, interview preparation, AI Engineering, and Engineering Practice.
+The main roadmap is ordered as JavaScript → Node.js → System Design (HLD, LLD) → Databases → DSA → TypeScript, followed by React, Next.js, Full Stack Engineering, DevOps, interview preparation, AI Engineering, Engineering Practice, and finally AWS Notes. A separate Computer Fundamentals section immediately follows the roadmap and contains Operating Systems, DBMS Fundamentals, Object-Oriented Programming, and Computer Networks.
+
+The DSA track follows a focused sequence from C++/complexity/STL foundations through sorting, arrays, strings, two pointers and sliding windows, hashing, binary search, linked lists, stacks and queues, recursion, trees, heaps, greedy algorithms, intervals, bit manipulation, graphs, dynamic programming, tries, math, and advanced problem-solving patterns. Its practice set is curated from the accompanying DSA checklist.
 
 The Engineering Practice track contains 36 hands-on projects/labs in this order (see [`src/content/engineering-practice/projects/index.ts`](./src/content/engineering-practice/projects/index.ts)):
 

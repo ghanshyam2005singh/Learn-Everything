@@ -1,15 +1,15 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import Link from 'next/link';
+import { IntentLink as Link } from '@/components/navigation/IntentLink';
 import { usePathname } from 'next/navigation';
-import type { Lesson } from '@/types';
+import type { LessonNavigationItem } from '@/types';
 import { getCompletedLessons } from '@/lib/progress';
 import { ProgressBar } from '@/components/ui/ProgressBar';
 
 interface SidebarProps {
   track: string;
-  lessons: Lesson[];
+  lessons: LessonNavigationItem[];
   visibleSections: string[];
   onCloseMobile?: () => void;
 }
@@ -39,7 +39,7 @@ export function Sidebar({ track, lessons, visibleSections, onCloseMobile }: Side
     if (!acc[lesson.category]) acc[lesson.category] = [];
     acc[lesson.category].push(lesson);
     return acc;
-  }, {} as Record<string, Lesson[]>);
+  }, {} as Record<string, LessonNavigationItem[]>);
 
   const progress = Math.round((completed.length / Math.max(lessons.length, 1)) * 100);
 

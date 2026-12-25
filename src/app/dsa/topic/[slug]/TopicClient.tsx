@@ -1,18 +1,15 @@
 'use client';
 
 import { useState } from 'react';
-import dynamic from 'next/dynamic';
-import Link from 'next/link';
+import { IntentLink as Link } from '@/components/navigation/IntentLink';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-import type { DSATopic, DSASection } from '@/types/dsa';
+import type { DSATopic } from '@/types/dsa';
 import { explainCppLines, formatCppCode } from '@/content/dsa/code-explanations';
-
-const MonacoEditor = dynamic(() => import('@monaco-editor/react'), { ssr: false });
 
 interface Props {
   topic: DSATopic;
-  section: DSASection;
+  section: { title: string; icon: string; color: string };
 }
 
 /* ─── helpers ───────────────────────────────────────────────────────── */
@@ -30,27 +27,15 @@ function CopyBtn({ text }: { text: string }) {
 }
 
 function ReadonlyCode({ code, language = 'cpp' }: { code: string; language?: string }) {
-  const lines = code.split('\n').length;
-  const height = Math.min(Math.max(lines * 20 + 16, 80), 500);
   return (
     <div className="rounded-xl overflow-hidden border border-gray-700/50">
       <div className="flex items-center justify-between px-4 py-2 bg-[#1e1e2e]">
         <span className="text-[11px] text-gray-400 font-mono uppercase tracking-wide">{language}</span>
         <CopyBtn text={code} />
       </div>
-      <MonacoEditor
-        height={height}
-        language={language}
-        value={code}
-        theme="vs-dark"
-        options={{
-          readOnly: true, minimap: { enabled: false }, scrollBeyondLastLine: false,
-          fontSize: 13, lineNumbers: 'on', folding: false,
-          scrollbar: { vertical: 'hidden', horizontal: 'hidden' },
-          renderLineHighlight: 'none', overviewRulerBorder: false,
-          wordWrap: 'on',
-        }}
-      />
+      <pre className="max-h-[500px] overflow-auto bg-[#1e1e2e] p-4 text-xs leading-5 text-slate-200">
+        <code className="font-mono">{code}</code>
+      </pre>
     </div>
   );
 }

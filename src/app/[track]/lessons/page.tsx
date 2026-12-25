@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { IntentLink as Link } from '@/components/navigation/IntentLink';
 import { getLessons } from '@/lib/content';
 import { Badge } from '@/components/ui/Badge';
 import { formatTime } from '@/lib/utils';

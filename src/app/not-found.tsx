@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { IntentLink as Link } from '@/components/navigation/IntentLink';
 
 export default function NotFound() {
   return (

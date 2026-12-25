@@ -1,12 +1,12 @@
 'use client';
 
 import { useState } from 'react';
-import Link from 'next/link';
+import { IntentLink as Link } from '@/components/navigation/IntentLink';
 import { usePathname } from 'next/navigation';
-import type { DSASection } from '@/types/dsa';
+import type { DSANavSection } from '@/types/dsa';
 
 interface Props {
-  sections: DSASection[];
+  sections: DSANavSection[];
 }
 
 function toRoman(n: number): string {
@@ -20,7 +20,7 @@ function toRoman(n: number): string {
 }
 
 function SectionItem({ section, index, isOpen, onToggle }: {
-  section: DSASection;
+  section: DSANavSection;
   index: number;
   isOpen: boolean;
   onToggle: () => void;

@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import { IntentLink as Link } from '@/components/navigation/IntentLink';
 import type { Challenge } from '@/types';
 import type { Exercise as ExerciseType } from '@/types';
 import { Exercise } from '@/components/lesson/Exercise';

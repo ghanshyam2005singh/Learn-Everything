@@ -89,6 +89,28 @@ export interface DSASubsection {
   topics: DSATopic[];
 }
 
+export interface DSANavTopic {
+  id: string;
+  slug: string;
+  title: string;
+  type: 'lesson' | 'problem';
+}
+
+export interface DSANavSubsection {
+  id: string;
+  title: string;
+  topics: DSANavTopic[];
+}
+
+export interface DSANavSection {
+  id: string;
+  title: string;
+  icon: string;
+  color: string;
+  topics?: DSANavTopic[];
+  subsections?: DSANavSubsection[];
+}
+
 export interface DSASection {
   id: string;
   slug: string;

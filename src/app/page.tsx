@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { IntentLink as Link } from '@/components/navigation/IntentLink';
 import { tracks } from '@/content/tracks';
 import type { Track } from '@/types';
 

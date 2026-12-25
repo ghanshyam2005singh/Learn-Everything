@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import Link from 'next/link';
+import { IntentLink as Link } from '@/components/navigation/IntentLink';
 
 const notes = [
   { title: '1. What is Cloud Computing', file: '01 - What is cloud computing.pdf', icon: 'CL' },

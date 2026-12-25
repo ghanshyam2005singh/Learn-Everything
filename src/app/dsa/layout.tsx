@@ -1,8 +1,8 @@
 import DSASidebar from '@/components/dsa/DSASidebar';
-import { getDSASections } from '@/lib/dsa';
+import { getDSANavigation } from '@/lib/dsa';
 
 export default function DSALayout({ children }: { children: React.ReactNode }) {
-  const sections = getDSASections();
+  const sections = getDSANavigation();
 
   return (
     <div className="flex h-screen overflow-hidden bg-gray-50 dark:bg-gray-950">

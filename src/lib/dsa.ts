@@ -1,8 +1,31 @@
 import { dsaSections } from '@/content/dsa';
-import type { DSASection, DSATopic } from '@/types/dsa';
+import type { DSASection, DSANavSection, DSATopic } from '@/types/dsa';
 
 export function getDSASections(): DSASection[] {
   return dsaSections;
+}
+
+export function getDSANavigation(): DSANavSection[] {
+  return dsaSections.map((section) => ({
+    id: section.id,
+    title: section.title,
+    icon: section.icon,
+    color: section.color,
+    ...(section.topics
+      ? {
+          topics: section.topics.map(({ id, slug, title, type }) => ({ id, slug, title, type })),
+        }
+      : {}),
+    ...(section.subsections
+      ? {
+          subsections: section.subsections.map((subsection) => ({
+            id: subsection.id,
+            title: subsection.title,
+            topics: subsection.topics.map(({ id, slug, title, type }) => ({ id, slug, title, type })),
+          })),
+        }
+      : {}),
+  }));
 }
 
 export function getDSASectionBySlug(slug: string): DSASection | undefined {

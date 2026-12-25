@@ -1,15 +1,15 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
-import Link from 'next/link';
+import { IntentLink as Link } from '@/components/navigation/IntentLink';
 import { usePathname } from 'next/navigation';
 import { Sidebar } from './Sidebar';
-import type { Lesson } from '@/types';
+import type { LessonNavigationItem } from '@/types';
 
 interface TrackLayoutProps {
   children: React.ReactNode;
   track: string;
-  lessons: Lesson[];
+  lessons: LessonNavigationItem[];
   visibleSections: string[];
 }
 

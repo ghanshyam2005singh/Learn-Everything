@@ -21,6 +21,13 @@ export default async function TrackRootLayout({
   if (!VALID_TRACKS.includes(track)) notFound();
 
   const lessons = getLessons(track);
+  const lessonNavigation = lessons.map(({ id, slug, title, category, order }) => ({
+    id,
+    slug,
+    title,
+    category,
+    order,
+  }));
   const visibleSections = [
     ...(lessons.length > 0 ? ['Lessons', 'Revision', 'Playground'] : []),
     ...(getChallenges(track).length > 0 ? ['Practice'] : []),
@@ -29,7 +36,7 @@ export default async function TrackRootLayout({
   ];
 
   return (
-    <TrackLayout track={track} lessons={lessons} visibleSections={visibleSections}>
+    <TrackLayout track={track} lessons={lessonNavigation} visibleSections={visibleSections}>
       {children}
     </TrackLayout>
   );

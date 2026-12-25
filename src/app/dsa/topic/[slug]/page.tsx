@@ -26,5 +26,6 @@ export default async function TopicPage({ params }: Props) {
   const result = getDSATopicBySlug(slug);
   if (!result) notFound();
 
-  return <TopicClient topic={result.topic} section={result.section} />;
+  const { title, icon, color } = result.section;
+  return <TopicClient topic={result.topic} section={{ title, icon, color }} />;
 }

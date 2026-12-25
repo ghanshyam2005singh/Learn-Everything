@@ -37,6 +37,11 @@ export interface Lesson {
   prevLesson?: string;
 }
 
+export type LessonNavigationItem = Pick<
+  Lesson,
+  'id' | 'slug' | 'title' | 'category' | 'order'
+>;
+
 export interface Challenge {
   id: string;
   slug: string;

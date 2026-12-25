@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { IntentLink as Link } from '@/components/navigation/IntentLink';
 import { getLessons, getChallenges, getProjects, getInterviewQuestions } from '@/lib/content';
 import { notFound } from 'next/navigation';
 

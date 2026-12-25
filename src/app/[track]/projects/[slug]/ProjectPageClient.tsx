@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import Link from 'next/link';
+import { IntentLink as Link } from '@/components/navigation/IntentLink';
 import type { Project } from '@/types';
 import { Badge } from '@/components/ui/Badge';
 import { CodeBlock } from '@/components/lesson/CodeBlock';

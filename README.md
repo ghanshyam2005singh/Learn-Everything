@@ -1,5 +1,7 @@
 Important: https://backend-from-first-principle.vercel.app/
 
+https://www.ask03.in/dsa/
+
 https://www.hellointerview.com/learn/system-design/in-a-hurry/introduction
 
 https://neetcode.io/roadmap
